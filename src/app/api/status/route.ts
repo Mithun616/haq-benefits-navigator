@@ -1,11 +1,24 @@
 import { NextResponse } from 'next/server';
 
 export async function GET() {
-  const geminiConfigured = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'your_gemini_api_key');
-  const grokConfigured = Boolean(process.env.GROK_API_KEY && process.env.GROK_API_KEY !== 'your_grok_api_key');
+  const geminiKey = process.env.GEMINI_API_KEY;
+  const grokKey = process.env.GROK_API_KEY;
+
+  const geminiConfigured = Boolean(
+    geminiKey &&
+    geminiKey !== 'your_gemini_api_key' &&
+    geminiKey !== 'your_gemini_api_key_here'
+  );
+
+  const grokConfigured = Boolean(
+    grokKey &&
+    grokKey !== 'your_grok_api_key' &&
+    grokKey !== 'your_xai_grok_api_key_here'
+  );
 
   return NextResponse.json({
     geminiConfigured,
-    grokConfigured
+    grokConfigured,
+    timestamp: new Date().toISOString()
   });
 }

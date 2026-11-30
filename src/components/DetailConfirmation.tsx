@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { UserProfile, SupportedLanguage, IncomeLevel, FamilySituation } from '../lib/types';
-import { getEssentialFollowUpQuestion, FollowUpQuestion, extractProfileFromText } from '../lib/extractor';
+import { UserProfile, SupportedLanguage, IncomeLevel, FamilySituation, SupportType } from '../lib/types';
+import { getSmartFollowUpQuestion, SmartFollowUp, extractProfileFromText } from '../lib/extractor';
 import { useTranslation } from '../lib/i18n/useTranslation';
 import {
   Edit3,
@@ -16,7 +16,12 @@ import {
   MapPin,
   IndianRupee,
   Users,
-  Award
+  Award,
+  GraduationCap,
+  Sprout,
+  Store,
+  Home as HomeIcon,
+  RotateCcw
 } from 'lucide-react';
 
 interface DetailConfirmationProps {
@@ -44,21 +49,29 @@ export function DetailConfirmation({
     transcript || profile.rawTranscript || ''
   );
 
-  const followUpQuestion: FollowUpQuestion | null = getEssentialFollowUpQuestion(currentProfile, language);
+  const smartFollowUp: SmartFollowUp | null = getSmartFollowUpQuestion(currentProfile, language);
 
   const handleQuickAnswer = (field: string, value: any) => {
     const updated = { ...currentProfile };
-    if (field === 'age') updated.age = value;
-    if (field === 'state') updated.state = value;
-    if (field === 'incomeLevel') updated.incomeLevel = value;
-    if (field === 'existingBenefits') updated.existingBenefits = value;
-    if (field === 'disabilityStatus') updated.disabilityStatus = value;
+    if (field === 'age') updated.age = parseInt(value, 10);
+    else if (field === 'state') updated.state = value;
+    else if (field === 'incomeLevel') updated.incomeLevel = value;
+    else if (field === 'supportType') updated.supportType = value as SupportType;
+    else if (field === 'landHolding') updated.landHolding = value;
+    else if (field === 'housingType') updated.housingType = value;
+    else if (field === 'existingBenefits') updated.existingBenefits = [value];
+    else if (field === 'disabilityStatus') updated.disabilityStatus = value === 'yes';
+
+    // Auto-align familySituation / flags based on answer
+    if (value === 'scholarship') updated.studentStatus = true;
+    if (value === 'agriculture') updated.isFarmer = true;
+
     setCurrentProfile(updated);
   };
 
   const handleSaveTranscript = () => {
     setIsEditingTranscript(false);
-    const reExtracted = extractProfileFromText(editableTranscript, language);
+    const reExtracted = extractProfileFromText(editableTranscript, language, currentProfile);
     setCurrentProfile({
       ...reExtracted,
       rawTranscript: editableTranscript
@@ -87,8 +100,18 @@ export function DetailConfirmation({
           {t.confirm.subtitle}
         </p>
 
+        {/* Real-time Correction Notice if applicable */}
+        {currentProfile.correctionsHistory && currentProfile.correctionsHistory.length > 0 && (
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-civic-emerald-50 border border-civic-emerald-200 text-xs font-semibold text-civic-emerald-800 mt-2">
+            <CheckCircle2 className="w-4 h-4 text-civic-emerald-600 shrink-0" />
+            <span>
+              {currentProfile.correctionsHistory[currentProfile.correctionsHistory.length - 1]}
+            </span>
+          </div>
+        )}
+
         {profile.isAiGenerated && (
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-medium text-slate-700 mt-1">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-medium text-slate-700 mt-1 ml-2">
             <Sparkles className="w-3.5 h-3.5 text-civic-teal-600" />
             <span>AI Verified</span>
           </div>
@@ -99,78 +122,87 @@ export function DetailConfirmation({
       <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-card space-y-3">
         <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-100 pb-2">
           <span>{t.confirm.transcriptTitle}</span>
-          <div className="flex items-center gap-3">
+          {!isEditingTranscript ? (
             <button
               type="button"
-              onClick={() => setIsEditingTranscript(!isEditingTranscript)}
-              className="text-civic-teal-700 hover:text-civic-teal-800 font-semibold flex items-center gap-1 text-xs"
+              onClick={() => setIsEditingTranscript(true)}
+              className="text-civic-teal-700 hover:text-civic-teal-800 font-bold flex items-center gap-1 normal-case"
             >
               <Edit3 className="w-3.5 h-3.5" />
-              <span>{isEditingTranscript ? t.confirm.cancelEdit : t.confirm.editTranscript}</span>
+              <span>{t.confirm.editTranscript}</span>
             </button>
-            <button
-              type="button"
-              onClick={onSpeakAgain}
-              className="text-slate-600 hover:text-civic-navy font-semibold flex items-center gap-1 text-xs"
-            >
-              <Mic className="w-3.5 h-3.5" />
-              <span>{t.confirm.speakAgain}</span>
-            </button>
-          </div>
-        </div>
-
-        {isEditingTranscript ? (
-          <div className="space-y-3">
-            <textarea
-              value={editableTranscript}
-              onChange={(e) => setEditableTranscript(e.target.value)}
-              rows={3}
-              className="w-full text-sm p-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-civic-teal-500"
-            />
+          ) : (
             <button
               type="button"
               onClick={handleSaveTranscript}
-              className="px-4 py-2 rounded-xl bg-civic-navy text-white text-xs font-bold hover:bg-civic-navy-hover flex items-center gap-1.5 shadow-xs"
+              className="text-civic-emerald-700 hover:text-civic-emerald-800 font-bold flex items-center gap-1 normal-case"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{t.confirm.saveTranscript}</span>
             </button>
+          )}
+        </div>
+
+        {isEditingTranscript ? (
+          <div className="space-y-2">
+            <textarea
+              value={editableTranscript}
+              onChange={(e) => setEditableTranscript(e.target.value)}
+              rows={3}
+              className="w-full text-sm sm:text-base p-3 rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-civic-teal-500 text-slate-800 font-normal"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setIsEditingTranscript(false)}
+                className="px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100"
+              >
+                {t.confirm.cancelEdit}
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveTranscript}
+                className="px-3 py-1 rounded-lg text-xs font-bold bg-civic-navy text-white hover:bg-civic-navy-hover"
+              >
+                {t.confirm.saveTranscript}
+              </button>
+            </div>
           </div>
         ) : (
-          <p className={`font-medium text-slate-800 italic ${isSenior ? 'text-xl' : 'text-sm sm:text-base'}`}>
-            "{editableTranscript || 'No speech recorded'}"
+          <p className={`text-slate-800 italic font-medium leading-relaxed ${isSenior ? 'text-lg' : 'text-sm sm:text-base'}`}>
+            "{editableTranscript || profile.rawTranscript || t.confirm.notSpecified}"
           </p>
         )}
       </div>
 
-      {/* Single Essential Follow-Up Question Card */}
-      {followUpQuestion && (
-        <div className="rounded-3xl border border-civic-amber-200 bg-civic-amber-50/70 p-5 sm:p-6 shadow-card space-y-3">
-          <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-civic-amber-100 flex items-center justify-center shrink-0">
-              <HelpCircle className="w-5 h-5 text-civic-amber-700" />
+      {/* Smart Context-Sensitive Follow-Up Question */}
+      {smartFollowUp && (
+        <div className="rounded-3xl border border-civic-teal-200 bg-civic-teal-50/50 p-5 sm:p-6 space-y-3.5 shadow-card">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-full bg-civic-teal-600 text-white flex items-center justify-center shrink-0">
+              <HelpCircle className="w-3.5 h-3.5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-civic-amber-200 text-civic-amber-900">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-civic-teal-800">
                 {t.confirm.followUpBadge}
               </span>
-              <p className={`font-bold text-slate-900 mt-1 ${isSenior ? 'text-xl' : 'text-base'}`}>
-                {followUpQuestion.questionByLang?.[language] || followUpQuestion.questionEn}
-              </p>
+              <h3 className={`font-bold text-civic-navy ${isSenior ? 'text-xl' : 'text-base'}`}>
+                {smartFollowUp.question[language] || smartFollowUp.question.en}
+              </h3>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 pt-1 pl-12">
-            {followUpQuestion.quickOptions.map((opt, i) => (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {smartFollowUp.options.map((opt, i) => (
               <button
                 key={i}
                 type="button"
-                onClick={() => handleQuickAnswer(followUpQuestion.field, opt.value)}
-                className={`rounded-xl border border-civic-amber-300 bg-white hover:bg-civic-amber-100 text-slate-900 font-semibold shadow-xs transition-all ${
-                  isSenior ? 'text-base px-5 py-3' : 'text-xs px-3.5 py-2'
+                onClick={() => handleQuickAnswer(smartFollowUp.field, opt.value)}
+                className={`px-4 py-2 rounded-xl border border-slate-200 bg-white hover:border-civic-teal-400 hover:bg-civic-teal-50 text-slate-800 font-bold transition-all shadow-2xs hover:shadow-xs ${
+                  isSenior ? 'text-base py-3' : 'text-xs sm:text-sm'
                 }`}
               >
-                {opt.labelByLang?.[language] || opt.labelEn}
+                {opt.label[language] || opt.label.en}
               </button>
             ))}
           </div>
@@ -178,27 +210,22 @@ export function DetailConfirmation({
       )}
 
       {/* Extracted Details Grid */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-card space-y-5">
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-card space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {t.confirm.extractedTitle}
-            </h3>
-            <p className="text-xs text-slate-500">
-              {t.confirm.editManualPrompt}
-            </p>
-          </div>
+          <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">
+            {t.confirm.extractedTitle}
+          </h3>
           <button
             type="button"
             onClick={() => setIsEditingFields(!isEditingFields)}
-            className="text-xs font-semibold text-civic-teal-700 hover:text-civic-teal-800 flex items-center gap-1"
+            className="text-xs font-bold text-civic-teal-700 hover:text-civic-teal-800 flex items-center gap-1"
           >
             <Edit3 className="w-3.5 h-3.5" />
-            <span>{isEditingFields ? t.actionPlan.closeButton : t.confirm.editTranscript}</span>
+            <span>{isEditingFields ? t.confirm.saveTranscript : t.confirm.editManualPrompt}</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {/* Age */}
           <div className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
@@ -215,7 +242,7 @@ export function DetailConfirmation({
                     age: e.target.value ? parseInt(e.target.value, 10) : null
                   })
                 }
-                placeholder="e.g. 68"
+                placeholder="e.g. 65"
                 className="mt-1 w-full text-sm p-2 rounded-lg border border-slate-300 bg-white"
               />
             ) : (
@@ -238,7 +265,7 @@ export function DetailConfirmation({
                 onChange={(e) =>
                   setCurrentProfile({ ...currentProfile, state: e.target.value || null })
                 }
-                placeholder="e.g. Uttar Pradesh"
+                placeholder="e.g. Tamil Nadu / Uttar Pradesh"
                 className="mt-1 w-full text-sm p-2 rounded-lg border border-slate-300 bg-white"
               />
             ) : (
@@ -268,6 +295,7 @@ export function DetailConfirmation({
                 <option value="low">{t.confirm.lowIncomeLabel}</option>
                 <option value="bpl">{t.confirm.bplLabel}</option>
                 <option value="moderate">{t.confirm.moderateIncomeLabel}</option>
+                <option value="none">{t.confirm.noIncomeLabel}</option>
               </select>
             ) : (
               <p className={`font-bold text-slate-900 mt-1 ${isSenior ? 'text-xl' : 'text-sm'}`}>
@@ -275,12 +303,16 @@ export function DetailConfirmation({
                   ? t.confirm.bplLabel
                   : currentProfile.incomeLevel === 'moderate'
                   ? t.confirm.moderateIncomeLabel
-                  : t.confirm.lowIncomeLabel}
+                  : currentProfile.incomeLevel === 'none'
+                  ? t.confirm.noIncomeLabel
+                  : currentProfile.incomeLevel === 'low'
+                  ? t.confirm.lowIncomeLabel
+                  : t.confirm.notSpecified}
               </p>
             )}
           </div>
 
-          {/* Beneficiary */}
+          {/* Category / Situation */}
           <div className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
               <Users className="w-3.5 h-3.5 text-civic-teal-600" />
@@ -288,7 +320,7 @@ export function DetailConfirmation({
             </div>
             {isEditingFields ? (
               <select
-                value={currentProfile.familySituation ?? 'elderly'}
+                value={currentProfile.familySituation ?? 'individual'}
                 onChange={(e) =>
                   setCurrentProfile({
                     ...currentProfile,
@@ -297,15 +329,22 @@ export function DetailConfirmation({
                 }
                 className="mt-1 w-full text-sm p-2 rounded-lg border border-slate-300 bg-white capitalize"
               >
-                <option value="widow">{t.confirm.widowLabel}</option>
-                <option value="elderly">{t.confirm.elderlyLabel}</option>
-                <option value="farmer">{t.confirm.farmerLabel}</option>
                 <option value="student">{t.confirm.studentLabel}</option>
+                <option value="farmer">{t.confirm.farmerLabel}</option>
+                <option value="elderly">{t.confirm.elderlyLabel}</option>
+                <option value="widow">{t.confirm.widowLabel}</option>
+                <option value="street_vendor">Street Vendor / सूक्ष्म व्यवसायी</option>
                 <option value="individual">{t.confirm.individualLabel}</option>
               </select>
             ) : (
               <p className={`font-bold text-slate-900 mt-1 capitalize ${isSenior ? 'text-xl' : 'text-sm'}`}>
-                {currentProfile.familySituation === 'widow'
+                {currentProfile.studentStatus
+                  ? `${t.confirm.studentLabel}${currentProfile.educationLevel ? ` (${currentProfile.educationLevel})` : ''}`
+                  : currentProfile.isFarmer
+                  ? `${t.confirm.farmerLabel}${currentProfile.landHolding ? ` (${currentProfile.landHolding})` : ''}`
+                  : currentProfile.isStreetVendor
+                  ? 'Street Vendor (रेहड़ी-पटरी)'
+                  : currentProfile.familySituation === 'widow'
                   ? t.confirm.widowLabel
                   : currentProfile.familySituation === 'elderly'
                   ? t.confirm.elderlyLabel
@@ -318,24 +357,34 @@ export function DetailConfirmation({
             )}
           </div>
 
-          {/* Existing Pension/Benefits */}
-          <div className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 sm:col-span-2">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-              <Award className="w-3.5 h-3.5 text-civic-teal-600" />
-              <span>{t.confirm.fieldExistingBenefits}</span>
+          {/* Support Type Requested */}
+          {currentProfile.supportType && (
+            <div className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 sm:col-span-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                <Award className="w-3.5 h-3.5 text-civic-teal-600" />
+                <span>Requested Welfare Category</span>
+              </div>
+              <p className={`font-bold text-civic-navy mt-1 capitalize ${isSenior ? 'text-xl' : 'text-sm'}`}>
+                {currentProfile.supportType === 'scholarship'
+                  ? 'Student Scholarship & Education'
+                  : currentProfile.supportType === 'agriculture'
+                  ? 'Agriculture & Farmers Income / Insurance'
+                  : currentProfile.supportType === 'pension'
+                  ? 'Monthly Pension Support'
+                  : currentProfile.supportType === 'healthcare'
+                  ? 'Healthcare & Hospitalization Coverage (PM-JAY)'
+                  : currentProfile.supportType === 'housing'
+                  ? 'Pucca House Construction Grant (PMAY)'
+                  : currentProfile.supportType === 'ration'
+                  ? 'Free Foodgrains & Ration Security (PMGKAY)'
+                  : currentProfile.supportType === 'skill_training'
+                  ? 'Industry Skill Training & Apprenticeship (PMKVY)'
+                  : currentProfile.supportType === 'micro_business'
+                  ? 'Street Vendor Working Capital Loan (PM SVANidhi)'
+                  : currentProfile.supportType}
+              </p>
             </div>
-            <p className={`font-bold text-slate-900 mt-1 ${isSenior ? 'text-xl' : 'text-sm'}`}>
-              {currentProfile.existingBenefits.includes('no-pension') ? (
-                <span className="text-civic-emerald-700 font-semibold">
-                  {t.confirm.noIncomeLabel} (Eligible for fresh pension)
-                </span>
-              ) : currentProfile.existingBenefits.length > 0 ? (
-                currentProfile.existingBenefits.join(', ')
-              ) : (
-                t.confirm.noIncomeLabel
-              )}
-            </p>
-          </div>
+          )}
         </div>
 
         {/* Action Controls */}

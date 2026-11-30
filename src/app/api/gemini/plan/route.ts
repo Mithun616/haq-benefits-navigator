@@ -1,68 +1,91 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { callGemini } from '../../../../lib/geminiClient';
+import { SupportedLanguage } from '../../../../lib/types';
 
 export async function POST(req: NextRequest) {
   try {
     const { scheme, profile, language } = await req.json();
 
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey || apiKey === 'your_gemini_api_key') {
-      return NextResponse.json({
-        usedFallback: true,
-        notice: 'AI assistance is limited because an API key is not configured.'
-      });
+    if (!scheme || !profile) {
+      return NextResponse.json({ error: 'Scheme and Profile are required' }, { status: 400 });
     }
 
-    const systemPrompt = `You are an expert civic action plan generator for HAQ.
-Given the verified scheme record and applicant profile, generate a refined, step-by-step application plan.
-Return a valid JSON object matching:
-{
-  "immediateNextAction": "A specific action for the citizen today or tomorrow",
-  "orderedSteps": [
-    { "stepNumber": 1, "title": "...", "description": "...", "timeline": "Day 1" },
-    { "stepNumber": 2, "title": "...", "description": "...", "timeline": "Days 2-4" },
-    { "stepNumber": 3, "title": "...", "description": "...", "timeline": "Days 5-7" },
-    { "stepNumber": 4, "title": "...", "description": "...", "timeline": "2-4 Weeks" }
-  ],
-  "warnings": ["Warning 1", "Warning 2"]
-}
-STRICT: Rely only on the scheme record. Do not invent links or extra requirements. Return ONLY JSON.`;
+    const lang: SupportedLanguage = language || 'en';
 
-    const userPrompt = `Scheme: ${scheme.name}
+    const systemInstruction = `You are an expert Indian civic tech action-plan generator for HAQ.
+Given the verified government scheme and the applicant's specific profile, generate a highly practical, tailored application roadmap.
+
+Return a valid JSON object strictly matching this schema:
+{
+  "immediateNextAction": "A single specific, actionable step for the citizen to take in the next 24-48 hours",
+  "orderedSteps": [
+    {
+      "stepNumber": 1,
+      "title": "Short title",
+      "description": "Specific action referencing the citizen's documents and nearest government touchpoint (CSC, Panchayat, BDO, or Portal)",
+      "timeline": "Day 1-2"
+    },
+    {
+      "stepNumber": 2,
+      "title": "Short title",
+      "description": "Verification / e-KYC or submission step",
+      "timeline": "Days 3-5"
+    },
+    {
+      "stepNumber": 3,
+      "title": "Short title",
+      "description": "Acknowledgement tracking or inspection step",
+      "timeline": "Days 6-10"
+    },
+    {
+      "stepNumber": 4,
+      "title": "Short title",
+      "description": "Benefit disbursal / card issuance verification via DBT",
+      "timeline": "2-4 Weeks"
+    }
+  ],
+  "warnings": [
+    "Warning 1 regarding official eligibility rules or scams",
+    "Warning 2 regarding banking / Aadhaar seeding"
+  ]
+}
+
+STRICT: Grounded strictly in the scheme record. Do not invent links or paid requirements. Return ONLY raw JSON.`;
+
+    const userPrompt = `Language: ${lang}
+Scheme: ${scheme.name} (${scheme.category})
 Benefit: ${scheme.benefit}
 Application Method: ${scheme.applicationMethod}
-Applicant: Age ${profile.age}, State ${profile.state}, Income ${profile.incomeLevel}
-Language: ${language}`;
+Official Portal: ${scheme.officialPortalUrl}
+Applicant: Age ${profile.age ?? 'Not specified'}, State ${profile.state ?? 'Not specified'}, District ${profile.district ?? 'Not specified'}, Income ${profile.incomeLevel ?? 'Not specified'}, Situation: ${profile.familySituation ?? 'Not specified'}, Student: ${profile.studentStatus ? 'Yes' : 'No'}, Farmer: ${profile.isFarmer ? 'Yes' : 'No'}, Disability: ${profile.disabilityStatus ? 'Yes' : 'No'}
+Available Documents: ${profile.documentsAvailable?.join(', ') || 'None stated'}`;
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            { role: 'user', parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }
-          ],
-          generationConfig: { temperature: 0.1, maxOutputTokens: 600 }
-        })
+    const geminiRes = await callGemini(userPrompt, systemInstruction, {
+      jsonMode: true,
+      temperature: 0.1,
+      maxOutputTokens: 800
+    });
+
+    if (geminiRes && geminiRes.text) {
+      try {
+        const cleanJson = geminiRes.text.replace(/^```json\s*/, '').replace(/```$/, '').trim();
+        const parsed = JSON.parse(cleanJson);
+
+        return NextResponse.json({
+          usedFallback: false,
+          planRefinements: parsed,
+          isAiGenerated: true,
+          aiProvider: 'Gemini',
+          model: geminiRes.model
+        });
+      } catch (err: any) {
+        console.warn('Failed to parse Gemini Plan JSON:', err?.message);
       }
-    );
-
-    if (!response.ok) {
-      return NextResponse.json({ usedFallback: true });
     }
 
-    const data = await response.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
-    const cleanJson = rawText.replace(/^```json\s*/, '').replace(/```$/, '').trim();
-    const parsed = JSON.parse(cleanJson);
-
-    return NextResponse.json({
-      usedFallback: false,
-      planRefinements: parsed,
-      isAiGenerated: true
-    });
+    return NextResponse.json({ usedFallback: true });
   } catch (error: any) {
-    console.warn('Gemini Plan error:', error?.message);
+    console.warn('Gemini Plan route error:', error?.message);
     return NextResponse.json({ usedFallback: true });
   }
 }

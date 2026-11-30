@@ -74,15 +74,27 @@ export default function HomePage() {
         const p = data.profile;
         const profile: UserProfile = {
           age: typeof p.age === 'number' ? p.age : null,
+          gender: p.gender || null,
           state: p.state || null,
+          district: p.district || null,
+          occupation: p.occupation || null,
+          employmentStatus: p.employmentStatus || null,
+          studentStatus: typeof p.studentStatus === 'boolean' ? p.studentStatus : null,
+          educationLevel: p.educationLevel || null,
+          isFarmer: typeof p.isFarmer === 'boolean' ? p.isFarmer : null,
+          isStreetVendor: typeof p.isStreetVendor === 'boolean' ? p.isStreetVendor : null,
+          isWidow: typeof p.isWidow === 'boolean' ? p.isWidow : null,
           incomeLevel: p.incomeLevel || null,
           familySituation: p.familySituation || null,
+          rationCardType: p.rationCardType || null,
+          housingType: p.housingType || null,
+          landHolding: p.landHolding || null,
+          casteCategory: p.casteCategory || null,
           disabilityStatus: typeof p.disabilityStatus === 'boolean' ? p.disabilityStatus : null,
           existingBenefits: Array.isArray(p.existingBenefits) ? p.existingBenefits : [],
           documentsAvailable: Array.isArray(p.documentsAvailable) ? p.documentsAvailable : [],
           supportType: p.supportType || null,
-          gender: p.gender || null,
-          isRural: null,
+          isRural: typeof p.isRural === 'boolean' ? p.isRural : null,
           rawTranscript: rawText,
           language,
           isAiGenerated: true
@@ -222,6 +234,27 @@ export default function HomePage() {
     setSavedSchemeIds((prev) =>
       prev.includes(schemeId) ? prev.filter((id) => id !== schemeId) : [...prev, schemeId]
     );
+  };
+
+  const handleProfileUpdate = (updatedProfile: UserProfile) => {
+    setUserProfile(updatedProfile);
+    const newMatches = matchSchemes(updatedProfile);
+    setMatchedSchemes(newMatches);
+    if (newMatches.length > 0 && (!activeSchemeForChat || !newMatches.some(m => m.scheme.id === activeSchemeForChat.id))) {
+      setActiveSchemeForChat(newMatches[0].scheme);
+    }
+  };
+
+  const handleRequestMoreSchemes = () => {
+    if (!userProfile) return;
+    const currentIds = matchedSchemes.map((m) => m.scheme.id);
+    const additionalMatches = matchSchemes(userProfile, {
+      excludeSchemeIds: currentIds,
+      limit: 3
+    });
+    if (additionalMatches.length > 0) {
+      setMatchedSchemes((prev) => [...prev, ...additionalMatches]);
+    }
   };
 
   const handleClearConversation = () => {
@@ -375,16 +408,57 @@ export default function HomePage() {
                   <>
                     {t.results.subtitle}:
                     <span className="font-semibold text-slate-800 ml-1">
-                      {userProfile.familySituation ? `${userProfile.familySituation}, ` : ''}
-                      {userProfile.age ? `Age ${userProfile.age}, ` : ''}
-                      {userProfile.state || 'All India'},
-                      {userProfile.incomeLevel ? ` ${userProfile.incomeLevel}` : ''}.
+                      {[
+                        userProfile.studentStatus ? 'Student' : userProfile.isFarmer ? 'Farmer' : userProfile.isStreetVendor ? 'Street Vendor' : userProfile.isWidow ? 'Widow' : (userProfile.familySituation && userProfile.familySituation !== 'student' && userProfile.familySituation !== 'farmer' ? userProfile.familySituation : null),
+                        userProfile.age ? `Age ${userProfile.age}` : null,
+                        userProfile.state || 'All India',
+                        userProfile.incomeLevel ? (userProfile.incomeLevel.toLowerCase() === 'bpl' ? 'BPL' : userProfile.incomeLevel.toLowerCase() === 'low' ? 'Low Income' : userProfile.incomeLevel) : null
+                      ].filter(Boolean).join(', ')}.
                     </span>
                   </>
                 ) : (
                   t.results.noMatchesDesc
                 )}
               </p>
+
+              {/* Dynamic Profile Tags */}
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {userProfile.studentStatus && (
+                  <span className="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
+                    🎓 Student
+                  </span>
+                )}
+                {userProfile.isFarmer && (
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+                    🌾 Farmer / Agriculture
+                  </span>
+                )}
+                {userProfile.isStreetVendor && (
+                  <span className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">
+                    🛒 Street Vendor / Micro-Business
+                  </span>
+                )}
+                {userProfile.isWidow && (
+                  <span className="px-2.5 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-700 text-xs font-semibold">
+                    🤝 Widow Assistance
+                  </span>
+                )}
+                {userProfile.disabilityStatus && (
+                  <span className="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold">
+                    ♿ Persons with Disability (PwD)
+                  </span>
+                )}
+                {userProfile.age && userProfile.age >= 60 && (
+                  <span className="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                    👴 Senior Citizen (60+)
+                  </span>
+                )}
+                {userProfile.housingType && (
+                  <span className="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">
+                    🏠 {userProfile.housingType}
+                  </span>
+                )}
+              </div>
 
               {/* Saved Schemes Counter if any */}
               {savedSchemeIds.length > 0 && (
@@ -398,23 +472,36 @@ export default function HomePage() {
             {/* Scheme Cards List */}
             <div className="space-y-6">
               {matchedSchemes.length > 0 ? (
-                matchedSchemes.map((match) => (
-                  <SchemeCard
-                    key={match.scheme.id}
-                    match={match}
-                    language={language}
-                    onSelectActionPlan={() => handleOpenActionPlan(match.scheme)}
-                    onQuickAsk={(q) => {
-                      setActiveSchemeForChat(match.scheme);
-                      const chatElem = document.getElementById('follow-up-chat');
-                      chatElem?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    onQuickDownload={() => handleQuickDownload(match.scheme)}
-                    isSaved={savedSchemeIds.includes(match.scheme.id)}
-                    onToggleSave={() => handleToggleSaveScheme(match.scheme.id)}
-                    isSenior={isSenior}
-                  />
-                ))
+                <>
+                  {matchedSchemes.map((match) => (
+                    <SchemeCard
+                      key={match.scheme.id}
+                      match={match}
+                      language={language}
+                      onSelectActionPlan={() => handleOpenActionPlan(match.scheme)}
+                      onQuickAsk={(q) => {
+                        setActiveSchemeForChat(match.scheme);
+                        const chatElem = document.getElementById('follow-up-chat');
+                        chatElem?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      onQuickDownload={() => handleQuickDownload(match.scheme)}
+                      isSaved={savedSchemeIds.includes(match.scheme.id)}
+                      onToggleSave={() => handleToggleSaveScheme(match.scheme.id)}
+                      isSenior={isSenior}
+                    />
+                  ))}
+
+                  {/* Load more matching schemes button */}
+                  <div className="text-center pt-2">
+                    <button
+                      type="button"
+                      onClick={handleRequestMoreSchemes}
+                      className="px-5 py-2.5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors shadow-2xs inline-flex items-center gap-2"
+                    >
+                      <span>🔍 Explore more matching welfare schemes</span>
+                    </button>
+                  </div>
+                </>
               ) : (
                 <div className="p-8 rounded-3xl border border-slate-200 bg-white text-center space-y-3">
                   <p className="text-base font-semibold text-slate-800">
@@ -438,6 +525,7 @@ export default function HomePage() {
             <div id="follow-up-chat" className="pt-2">
               <FollowUpChat
                 activeScheme={activeSchemeForChat}
+                allSchemes={matchedSchemes.map((m) => m.scheme)}
                 profile={userProfile}
                 language={language}
                 voiceGuideEnabled={voiceGuideEnabled}
@@ -447,6 +535,9 @@ export default function HomePage() {
                 onBackToResults={() => {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
+                onProfileUpdate={handleProfileUpdate}
+                onSelectScheme={(scheme) => setActiveSchemeForChat(scheme)}
+                onRequestMoreSchemes={handleRequestMoreSchemes}
                 isSenior={isSenior}
               />
             </div>

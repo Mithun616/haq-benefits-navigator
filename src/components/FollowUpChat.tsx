@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Scheme, UserProfile, SupportedLanguage, ChatMessage } from '../lib/types';
 import { answerUserQuestion } from '../lib/faqHelper';
+import { detectAndApplyCorrection } from '../lib/extractor';
 import { useTranslation } from '../lib/i18n/useTranslation';
 import { getLocalizedScheme } from '../lib/i18n/schemeTranslations';
 import {
@@ -12,11 +13,14 @@ import {
   Volume2,
   Sparkles,
   Loader2,
-  ArrowLeft
+  ArrowLeft,
+  CheckCircle2,
+  Layers
 } from 'lucide-react';
 
 interface FollowUpChatProps {
   activeScheme: Scheme | null;
+  allSchemes?: Scheme[];
   profile: UserProfile;
   language?: SupportedLanguage;
   voiceGuideEnabled: boolean;
@@ -24,11 +28,29 @@ interface FollowUpChatProps {
   onEditDetails: () => void;
   onStartAgain: () => void;
   onBackToResults?: () => void;
+  onProfileUpdate?: (updatedProfile: UserProfile) => void;
+  onSelectScheme?: (scheme: Scheme) => void;
+  onRequestMoreSchemes?: () => void;
   isSenior?: boolean;
+}
+
+function renderFormattedMessage(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={index} className="font-bold text-slate-900">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
 }
 
 export function FollowUpChat({
   activeScheme,
+  allSchemes = [],
   profile,
   language: propLanguage,
   voiceGuideEnabled,
@@ -36,6 +58,9 @@ export function FollowUpChat({
   onEditDetails,
   onStartAgain,
   onBackToResults,
+  onProfileUpdate,
+  onSelectScheme,
+  onRequestMoreSchemes,
   isSenior = false
 }: FollowUpChatProps) {
   const { t, language: contextLang, currentLanguageMeta } = useTranslation();
@@ -47,6 +72,14 @@ export function FollowUpChat({
   const [isLoading, setIsLoading] = useState(false);
   const [isVoiceInputActive, setIsVoiceInputActive] = useState(false);
 
+  // Dynamic quick prompt chips
+  const dynamicSuggestions = [
+    t.chat.promptDocs,
+    t.chat.promptWhere,
+    allSchemes.length > 1 ? 'What about the 2nd scheme?' : t.chat.promptOffline,
+    'Are there other schemes?'
+  ];
+
   // Initialize or update initial greeting when scheme or language changes
   useEffect(() => {
     const locScheme = activeScheme ? getLocalizedScheme(activeScheme, language) : null;
@@ -54,28 +87,28 @@ export function FollowUpChat({
 
     const greetingText =
       language === 'hi'
-        ? `मैं ${schemeDisplayName} के बारे में आपके सभी सवालों का उत्तर दे सकता हूँ। आप माइक दबाकर बोल सकते हैं या नीचे लिख सकते हैं।`
+        ? `मैं ${schemeDisplayName} के बारे में आपके सभी सवालों का उत्तर दे सकता हूँ। आप कोई भी सवाल पूछ सकते हैं या अपने विवरण सुधार सकते हैं (जैसे "मेरी उम्र 70 वर्ष है")।`
         : language === 'ta'
-        ? `நான் ${schemeDisplayName} குறித்த உங்கள் கேள்விகளுக்கு பதிலளிக்க முடியும். நீங்கள் மைக்கை அழுத்தி பேசலாம் அல்லது தட்டச்சு செய்யலாம்.`
+        ? `நான் ${schemeDisplayName} குறித்த உங்கள் கேள்விகளுக்கு பதிலளிக்க முடியும். நீங்கள் மைக்கை அழுத்தி பேசலாம் அல்லது ஏதேனும் விவரங்களை மாற்றலாம்.`
         : language === 'te'
-        ? `నేను ${schemeDisplayName} గురించిన మీ ప్రశ్నలకు సమాధానం ఇవ్వగలను. మీరు మైక్ నొక్కి మాట్లాడవచ్చు లేదా టైప్ చేయవచ్చు.`
+        ? `నేను ${schemeDisplayName} గురించిన మీ ప్రశ్నలకు సమాధానం ఇవ్వగలను. మీరు మైక్ నొక్కి మాట్లాడవచ్చు లేదా వివరాలు సవరించవచ్చు.`
         : language === 'ml'
-        ? `${schemeDisplayName} സംബന്ധിച്ച നിങ്ങളുടെ സംശയങ്ങൾക്ക് മറുപടി നൽകാൻ ഞാൻ ഇവിടെയുണ്ട്. മൈക്ക് അമർത്തി സംസാരിക്കുകയോ ടൈപ്പ് ചെയ്യുകയോ ചെയ്യാം.`
+        ? `${schemeDisplayName} സംബന്ധിച്ച നിങ്ങളുടെ സംശയങ്ങൾക്ക് മറുപടി നൽകാൻ ഞാൻ ഇവിടെയുണ്ട്. വിവരങ്ങൾ തിരുത്താനും ചോദിക്കാം.`
         : language === 'kn'
-        ? `ನಾನು ${schemeDisplayName} ಕುರಿತು ನಿಮ್ಮ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಬಲ್ಲೆ. ನೀವು ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಬಹುದು ಅಥವಾ ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಬಹುದು.`
+        ? `ನಾನು ${schemeDisplayName} ಕುರಿತು ನಿಮ್ಮ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಬಲ್ಲೆ. ನೀವು ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಬಹುದು.`
         : language === 'bn'
-        ? `আমি ${schemeDisplayName} সম্পর্কে আপনার প্রশ্নের উত্তর দিতে প্রস্তুত। মাইক চেপে কথা বলতে পারেন বা নিচে লিখতে পারেন।`
+        ? `আমি ${schemeDisplayName} সম্পর্কে আপনার প্রশ্নের উত্তর দিতে প্রস্তুত। মাইক চেপে কথা বলতে পারেন বা তথ্য সংশোধন করতে পারেন।`
         : language === 'mr'
-        ? `मी ${schemeDisplayName} बद्दलच्या आपल्या प्रश्नांची उत्तरे देऊ शकतो. आपण माइक दाबून बोलू शकता किंवा खाली लिहू शकता.`
+        ? `मी ${schemeDisplayName} बद्दलच्या आपल्या प्रश्नांची उत्तरे देऊ शकतो. आपण माहिती बदलण्यासाठीही सांगू शकता.`
         : language === 'gu'
-        ? `હું ${schemeDisplayName} વિશેના તમારા પ્રશ્નોના જવાબ આપી શકું છું. તમે માઇક દબાવીને બોલી શકો છો અથવા નીચે લખી શકો છો.`
+        ? `હું ${schemeDisplayName} વિશેના તમારા પ્રશ્નોના જવાબ આપી શકું છું. તમે વિગતો સુધારી પણ શકો છો.`
         : language === 'pa'
-        ? `ਮੈਂ ${schemeDisplayName} ਬਾਰੇ ਤੁਹਾਡੇ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਦੇ ਸਕਦਾ ਹਾਂ। ਤੁਸੀਂ ਮਾਈਕ ਦਬਾ ਕੇ ਬੋਲ ਸਕਦੇ ਹੋ ਜਾਂ ਹੇਠਾਂ ਲਿਖ ਸਕਦੇ ਹੋ।`
+        ? `ਮੈਂ ${schemeDisplayName} ਬਾਰੇ ਤੁਹਾਡੇ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਦੇ ਸਕਦਾ ਹਾਂ। ਤੁਸੀਂ ਵੇਰਵੇ ਸੋਧ ਵੀ ਸਕਦੇ ਹੋ।`
         : language === 'or'
-        ? `ମୁଁ ${schemeDisplayName} ବିଷୟରେ ଆପଣଙ୍କ ପ୍ରଶ୍ନର ଉତ୍ତର ଦେଇପାରିବି। ମାଇକ୍ ଦବାଇ କହିପାରିବେ କିମ୍ବା ଲେଖିପାରିବେ।`
+        ? `ମୁଁ ${schemeDisplayName} ବିଷୟରେ ଆପଣଙ୍କ ପ୍ରଶ୍ନର ଉତ୍ତର ଦେଇପାରିବି। ଆପଣ ବିବରଣୀ ସଂଶୋଧନ ବି କରିପାରିବେ।`
         : language === 'ur'
-        ? `میں ${schemeDisplayName} کے بارے میں آپ کے سوالات کے جوابات دے سکتا ہوں۔ آپ مائیک دبا کر بول سکتے ہیں یا نیچے ٹائپ کر سکتے ہیں۔`
-        : `I am here to answer any questions about ${schemeDisplayName}. You can speak using the microphone or type below.`;
+        ? `میں ${schemeDisplayName} کے بارے میں آپ کے سوالات کے جوابات دے سکتا ہوں۔ آپ تفصیلات درست بھی کر سکتے ہیں۔`
+        : `I am here to answer any questions about ${schemeDisplayName}. You can ask about eligibility, documents, or correct your details (e.g., "Actually, my father is 72, not 68").`;
 
     setMessages([
       {
@@ -83,29 +116,51 @@ export function FollowUpChat({
         sender: 'assistant',
         text: greetingText,
         timestamp: 'Just now',
-        actionSuggestions: [
-          t.chat.promptDocs,
-          t.chat.promptWhere,
-          t.chat.promptOffline,
-          t.chat.promptNext
-        ]
+        actionSuggestions: dynamicSuggestions
       }
     ]);
-  }, [activeScheme?.id, language, t.chat.promptDocs, t.chat.promptWhere, t.chat.promptOffline, t.chat.promptNext]);
+  }, [activeScheme?.id, language]);
 
   const handleSendQuestion = async (questionText: string) => {
     if (!questionText.trim() || isLoading) return;
 
+    const trimmed = questionText.trim();
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       sender: 'user',
-      text: questionText.trim(),
+      text: trimmed,
       timestamp: 'Just now'
     };
 
     setMessages((prev) => [...prev, userMsg]);
     setInputVal('');
     setIsLoading(true);
+
+    // 1. Detect if the user is making a correction (e.g. "Actually my father is 72, not 68")
+    const correctionResult = detectAndApplyCorrection(trimmed, profile);
+    let correctionNotice: string | null = null;
+    if (correctionResult.detectedCorrection && onProfileUpdate) {
+      onProfileUpdate(correctionResult.profile);
+      correctionNotice = `Noted your correction: ${correctionResult.detectedCorrection}. Recalculated your eligible schemes above!`;
+    }
+
+    // 2. Check if referencing second scheme:
+    const lower = trimmed.toLowerCase();
+    if (
+      allSchemes.length > 1 &&
+      (lower.includes('second scheme') || lower.includes('2nd scheme') || lower.includes('doosri yojana') || lower.includes('doosra') || lower.includes('இரண்டாவது'))
+    ) {
+      if (onSelectScheme) {
+        onSelectScheme(allSchemes[1]);
+      }
+    }
+
+    // 3. Check if asking for more schemes
+    if (lower.includes('other scheme') || lower.includes('aur yojana') || lower.includes('more scheme') || lower.includes('வேறு திட்டம்')) {
+      if (onRequestMoreSchemes) {
+        onRequestMoreSchemes();
+      }
+    }
 
     try {
       const endpoint = selectedAssistant === 'grok' ? '/api/grok' : '/api/gemini/chat';
@@ -114,10 +169,12 @@ export function FollowUpChat({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          question: questionText.trim(),
+          question: trimmed,
           scheme: activeScheme,
-          profile,
-          language
+          allSchemes,
+          profile: correctionResult.profile || profile,
+          language,
+          conversationHistory: messages.slice(-5)
         })
       });
 
@@ -132,10 +189,14 @@ export function FollowUpChat({
         isAi = true;
         provider = data.aiProvider || (selectedAssistant === 'grok' ? 'Grok' : 'Gemini');
       } else {
-        const local = answerUserQuestion(questionText, activeScheme, profile, language);
+        const local = answerUserQuestion(trimmed, activeScheme, correctionResult.profile || profile, language, allSchemes);
         finalText = local.answer || local.answerEn;
         isAi = false;
         provider = 'Local';
+      }
+
+      if (correctionNotice) {
+        finalText = `${correctionNotice}\n\n${finalText}`;
       }
 
       const asstMsg: ChatMessage = {
@@ -145,11 +206,8 @@ export function FollowUpChat({
         timestamp: 'Just now',
         isAiGenerated: isAi,
         aiProvider: provider,
-        actionSuggestions: [
-          t.chat.promptDocs,
-          t.chat.promptWhere,
-          t.chat.promptOffline
-        ]
+        isCorrectionNotice: Boolean(correctionNotice),
+        actionSuggestions: dynamicSuggestions
       };
 
       setMessages((prev) => [...prev, asstMsg]);
@@ -158,8 +216,12 @@ export function FollowUpChat({
         onSpeakText(finalText);
       }
     } catch {
-      const local = answerUserQuestion(questionText, activeScheme, profile, language);
-      const finalText = local.answer || local.answerEn;
+      const local = answerUserQuestion(trimmed, activeScheme, correctionResult.profile || profile, language, allSchemes);
+      let finalText = local.answer || local.answerEn;
+
+      if (correctionNotice) {
+        finalText = `${correctionNotice}\n\n${finalText}`;
+      }
 
       const asstMsg: ChatMessage = {
         id: `asst-${Date.now() + 1}`,
@@ -168,11 +230,8 @@ export function FollowUpChat({
         timestamp: 'Just now',
         isAiGenerated: false,
         aiProvider: 'Local',
-        actionSuggestions: [
-          t.chat.promptDocs,
-          t.chat.promptWhere,
-          t.chat.promptOffline
-        ]
+        isCorrectionNotice: Boolean(correctionNotice),
+        actionSuggestions: dynamicSuggestions
       };
 
       setMessages((prev) => [...prev, asstMsg]);
@@ -288,6 +347,8 @@ export function FollowUpChat({
               className={`max-w-[88%] p-4 rounded-2xl text-xs sm:text-sm leading-relaxed ${
                 msg.sender === 'user'
                   ? 'bg-civic-navy text-white rounded-tr-xs shadow-xs'
+                  : msg.isCorrectionNotice
+                  ? 'bg-civic-emerald-50 text-slate-800 border border-civic-emerald-200 rounded-tl-xs space-y-2'
                   : 'bg-slate-50 text-slate-800 border border-slate-200/80 rounded-tl-xs space-y-2'
               }`}
             >
@@ -298,8 +359,15 @@ export function FollowUpChat({
                 </div>
               )}
 
+              {msg.isCorrectionNotice && (
+                <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-civic-emerald-800 bg-civic-emerald-100 border border-civic-emerald-300 px-2 py-0.5 rounded-full">
+                  <CheckCircle2 className="w-2.5 h-2.5 text-civic-emerald-600" />
+                  <span>Profile Corrected</span>
+                </div>
+              )}
+
               <div className="flex items-start justify-between gap-2">
-                <p className={`font-normal ${isSenior ? 'text-lg' : 'text-xs sm:text-sm'}`}>{msg.text}</p>
+                <p className={`font-normal whitespace-pre-line ${isSenior ? 'text-lg' : 'text-xs sm:text-sm'}`}>{renderFormattedMessage(msg.text)}</p>
                 {msg.sender === 'assistant' && (
                   <button
                     type="button"
@@ -335,7 +403,7 @@ export function FollowUpChat({
         {isLoading && (
           <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 font-medium">
             <Loader2 className="w-4 h-4 animate-spin text-civic-teal-600" />
-            <span>Consulting {selectedAssistant === 'grok' ? 'Grok' : 'Gemini'}...</span>
+            <span>Consulting {selectedAssistant === 'grok' ? 'Grok' : 'Gemini'} with verified scheme facts...</span>
           </div>
         )}
       </div>
@@ -368,7 +436,7 @@ export function FollowUpChat({
           placeholder={
             isVoiceInputActive
               ? t.chat.listening
-              : t.chat.placeholder
+              : 'Ask a question or correct details (e.g., "Change age to 72")...'
           }
           className="flex-1 text-xs sm:text-sm p-3 rounded-2xl border border-slate-200 bg-slate-50/50 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-civic-teal-500 focus:border-civic-teal-500 transition-all"
         />

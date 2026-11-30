@@ -3,24 +3,30 @@
     "id": "ignoaps-old-age-pension",
     "name": "Indira Gandhi National Old Age Pension Scheme (IGNOAPS)",
     "nameHindi": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना",
+    "alternativeNames": ["IGNOAPS", "Old Age Pension", "Vridhavastha Pension", "NSAP Pension"],
     "category": "Old-Age Pension",
     "categoryHindi": "वृद्धावस्था पेंशन",
     "level": "Central & State Scheme (NSAP)",
+    "targetPopulation": "Elderly citizens aged 60+ from below poverty line (BPL) households",
     "benefit": "Monthly pension of ₹1,000 to ₹1,500 directly transferred to bank account (varies by state top-up). ₹500/month basic for age 60-79; ₹1,000/month basic for age 80+.",
     "benefitHindi": "प्रत्येक माह ₹1,000 से ₹1,500 की पेंशन सीधे बैंक खाते में (राज्य अंशदान सहित)। 60 से 79 वर्ष के लिए और 80 वर्ष से अधिक के लिए ₹1,000 प्रतिमाह।",
-    "eligibilitySummary": "Citizens aged 60 years or above living below the poverty line (BPL) or having low household income without government pension support.",
+    "eligibilitySummary": "Citizens aged 60 years or above living below the poverty line (BPL) or having low household income without existing civil service government pension support.",
     "eligibilitySummaryHindi": "60 वर्ष या उससे अधिक आयु के नागरिक जो गरीबी रेखा (BPL) से नीचे रहते हैं या जिनकी पारिवारिक आय बहुत कम है तथा जिन्हें कोई सरकारी पेंशन नहीं मिलती।",
     "lastUpdated": "Updated FY 2024–25",
     "criteria": {
       "minAge": 60,
       "maxAge": 120,
       "targetGroup": ["elderly", "senior-citizen", "father", "mother", "grandparent"],
-      "incomeLevel": ["bpl", "low", "very-low", "none"],
+      "incomeLevel": ["bpl", "low", "none"],
       "existingBenefitsAllowed": ["no-pension", "none"],
       "disabilityRequired": false,
       "requiresBplOrLowIncome": true,
-      "applicableStates": ["All India", "Uttar Pradesh", "Bihar", "Rajasthan", "Madhya Pradesh", "Maharashtra", "West Bengal", "Delhi"]
+      "applicableStates": ["All India"]
     },
+    "exclusions": [
+      "Individuals already receiving central or state government employee pensions",
+      "Individuals from households in non-BPL / high income brackets"
+    ],
     "requiredDocuments": [
       {
         "name": "Aadhaar Card",
@@ -29,7 +35,7 @@
         "mandatory": true
       },
       {
-        "name": "Age Proof (Voter ID / Birth Certificate / Medical Certificate)",
+        "name": "Age Proof (Voter ID / Birth Certificate / Matriculation Certificate)",
         "nameHindi": "आयु प्रमाण पत्र",
         "description": "Document confirming age is 60 or above",
         "mandatory": true
@@ -56,144 +62,230 @@
     "applicationMethod": "Online via National Social Assistance Programme (NSAP) portal or offline through Common Service Centre (CSC) / Gram Panchayat / Block Development Office (BDO).",
     "applicationMethodHindi": "NSAP पोर्टल के माध्यम से ऑनलाइन या अपने नजदीकी सीएससी (जन सेवा केंद्र), ग्राम पंचायत या ब्लॉक विकास कार्यालय में ऑफलाइन।",
     "officialPortalUrl": "https://nsap.nic.in",
+    "officialInfoUrl": "https://www.myscheme.gov.in/schemes/ignoaps",
     "sourceLink": "https://nsap.nic.in/guidelines.html",
-    "statePortals": {
-      "Uttar Pradesh": "https://sspy-up.gov.in",
-      "Bihar": "https://elabharthi.bih.nic.in",
-      "Rajasthan": "https://ssp.rajasthan.gov.in"
-    },
-    "notes": "State governments typically add top-up amounts (e.g. Uttar Pradesh provides total ₹1,000/month; Delhi provides ₹2,000–₹2,500/month). Applicant must not already receive state or central civil service pension.",
-    "urgentAction": "Visit your local Common Service Centre (CSC) or Gram Panchayat office with your Aadhaar and Bank Passbook to initiate the e-KYC and application."
+    "sourceReferences": ["Ministry of Rural Development, Government of India (NSAP Guidelines 2024)"],
+    "notes": "State governments provide additional supplementary contributions ranging from ₹500 to ₹2,000 depending on the state.",
+    "urgentAction": "Visit your nearest CSC or Gram Panchayat with Aadhaar and Bank Passbook to initiate NSAP e-KYC."
   },
   {
     "id": "pmjay-ayushman-bharat",
-    "name": "Ayushman Bharat - Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)",
+    "name": "Ayushman Bharat - Pradhan Mantri Jan Arogya Yojana (PM-JAY)",
     "nameHindi": "आयुष्मान भारत - प्रधानमंत्री जन आरोग्य योजना",
-    "category": "Health Insurance",
-    "categoryHindi": "स्वास्थ्य बीमा",
-    "level": "Central Scheme (National Health Authority)",
-    "benefit": "Free cashless health coverage of up to ₹5,00,000 per family per year for secondary and tertiary hospitalization across empaneled public and private hospitals.",
-    "benefitHindi": "प्रति वर्ष प्रति परिवार ₹5,00,000 तक का निःशुल्क कैशलेस स्वास्थ्य उपचार, सरकारी और सूचीबद्ध निजी अस्पतालों में।",
-    "eligibilitySummary": "Families identified in SECC 2011 deprivation criteria, active NFSA ration card holders, and all senior citizens aged 70+ regardless of income.",
-    "eligibilitySummaryHindi": "एसईसीसी 2011 या राशन कार्ड धारक वंचित परिवार, तथा 70 वर्ष से अधिक आयु के सभी वरिष्ठ नागरिक (बिना किसी आय सीमा के)।",
-    "lastUpdated": "Updated FY 2024–25",
+    "alternativeNames": ["PM-JAY", "Ayushman Card", "Golden Card", "National Health Protection Scheme"],
+    "category": "Healthcare & Hospitalization",
+    "categoryHindi": "स्वास्थ्य एवं चिकित्सा",
+    "level": "Central Government (National Health Authority)",
+    "targetPopulation": "Vulnerable low-income families identified by SECC 2011 & all senior citizens aged 70+ regardless of income",
+    "benefit": "Cashless hospitalization coverage of up to ₹5,00,000 per family per year for secondary and tertiary care across 29,000+ empaneled public and private hospitals across India.",
+    "benefitHindi": "प्रति वर्ष प्रति परिवार ₹5,00,000 तक का कैशलेस इलाज देश भर के 29,000+ पैनलबद्ध अस्पतालों में। सभी 70 वर्ष से अधिक के बुजुर्गों के लिए अलग से ₹5 लाख का टॉप-अप कवर।",
+    "eligibilitySummary": "Families identified under SECC 2011 database, NFSA ration card holders in most states, and ALL senior citizens aged 70 years and above irrespective of family income.",
+    "eligibilitySummaryHindi": "SECC 2011 में चिन्हित गरीब परिवार, राष्ट्रीय खाद्य सुरक्षा अधिनियम (NFSA) राशन कार्ड धारक तथा 70 वर्ष या उससे अधिक आयु के सभी वरिष्ठ नागरिक (बिना आय सीमा के)।",
+    "lastUpdated": "Updated FY 2024–25 (Includes 70+ Universal Senior Extension)",
     "criteria": {
       "minAge": 0,
       "maxAge": 120,
-      "targetGroup": ["family", "elderly", "father", "mother", "individual", "low-income"],
-      "incomeLevel": ["bpl", "low", "very-low", "none", "moderate-for-70plus"],
+      "targetGroup": ["family", "elderly", "low-income", "widow", "disabled", "farmer", "individual"],
+      "incomeLevel": ["bpl", "low", "moderate", "high"],
+      "existingBenefitsAllowed": ["all"],
       "disabilityRequired": false,
-      "requiresBplOrLowIncome": true,
-      "applicableStates": ["All India", "Uttar Pradesh", "Bihar", "Rajasthan", "Madhya Pradesh", "Maharashtra", "West Bengal", "Delhi"]
+      "requiresBplOrLowIncome": false,
+      "applicableStates": ["All India"]
     },
+    "exclusions": [
+      "Government employees entitled to CGHS/ECHS/State employee health schemes",
+      "Persons in top tax-paying brackets under age 70"
+    ],
     "requiredDocuments": [
       {
         "name": "Aadhaar Card",
         "nameHindi": "आधार कार्ड",
-        "description": "Required for individual identity and e-KYC verification",
+        "description": "Required for individual identity and biometric e-KYC verification",
         "mandatory": true
       },
       {
-        "name": "Ration Card / Family ID",
+        "name": "Ration Card / Family ID document",
         "nameHindi": "राशन कार्ड या परिवार पहचान पत्र",
         "description": "Document listing family members to link beneficiary status",
         "mandatory": true
       },
       {
-        "name": "Active Mobile Number",
+        "name": "Mobile Number",
         "nameHindi": "सक्रिय मोबाइल नंबर",
         "description": "Linked to Aadhaar for OTP verification",
         "mandatory": true
       }
     ],
-    "applicationMethod": "Check eligibility online at beneficiary.nha.gov.in or visit any government hospital, Ayushman Arogya Mandir, or CSC Kendra with Aadhaar and Ration Card to get your Ayushman Card generated.",
-    "applicationMethodHindi": "beneficiary.nha.gov.in पोर्टल पर या किसी भी सरकारी अस्पताल/सीएससी पर आधार व राशन कार्ड ले जाकर निःशुल्क आयुष्मान कार्ड बनवाएं।",
+    "applicationMethod": "Instant self-registration via Ayushman App / beneficiary.nha.gov.in portal or visit nearest Ayushman Mitra at any empaneled government/private hospital or CSC Kendra.",
+    "applicationMethodHindi": "आयुष्मान ऐप या beneficiary.nha.gov.in पोर्टल पर स्वयं पंजीकरण करें अथवा नजदीकी सरकारी अस्पताल/सीएससी में आयुष्मान मित्र से संपर्क करें।",
     "officialPortalUrl": "https://beneficiary.nha.gov.in",
-    "sourceLink": "https://pmjay.gov.in",
-    "notes": "Covers pre-existing diseases from day one. Includes 1,949 medical procedures including surgeries, ICU, oncology, and cardiac treatments. Senior citizens 70+ get dedicated Top-up Ayushman Vay Vandana Card.",
-    "urgentAction": "Check family name on beneficiary.nha.gov.in using Aadhaar or Ration Card number, or visit nearest Empaneled Hospital Ayushman Mitra desk."
+    "officialInfoUrl": "https://pmjay.gov.in",
+    "sourceLink": "https://nha.gov.in",
+    "sourceReferences": ["National Health Authority, Ministry of Health and Family Welfare, GoI"],
+    "notes": "Senior citizens aged 70+ receive an exclusive Ayushman Vay Vandana Card with a distinct ₹5 Lakh annual family cover.",
+    "urgentAction": "Check your family name or 70+ senior status at beneficiary.nha.gov.in using Aadhaar OTP."
   },
   {
     "id": "pmayg-housing-assistance",
-    "name": "Pradhan Mantri Awas Yojana - Gramin (PMAY-G)",
+    "name": "Pradhan Mantri Awaas Yojana - Gramin (PMAY-G)",
     "nameHindi": "प्रधानमंत्री आवास योजना - ग्रामीण",
-    "category": "Housing Assistance",
-    "categoryHindi": "आवास सहायता",
-    "level": "Central Scheme (Ministry of Rural Development)",
-    "benefit": "Financial assistance of ₹1,20,000 (in plains) to ₹1,30,000 (in hilly/difficult areas) to construct a permanent pucca house with toilet and clean cooking space.",
-    "benefitHindi": "पक्का मकान बनाने के लिए ₹1,20,000 (मैदानी क्षेत्र) से ₹1,30,000 (पहाड़ी क्षेत्र) की सीधी आर्थिक सहायता, साथ में शौचालय निर्माण राशि।",
-    "eligibilitySummary": "Rural homeless households and families living in kutcha, dilapidated, or zero/one-room temporary dwellings with kutcha roof and walls.",
-    "eligibilitySummaryHindi": "ग्रामीण क्षेत्रों के बेघर परिवार या कच्चे/जर्जर मकानों में रहने वाले बीपीएल और निम्न आय परिवार।",
+    "alternativeNames": ["PMAY-G", "Indira Awaas Yojana", "Rural Housing Scheme"],
+    "category": "Housing & Shelter",
+    "categoryHindi": "आवास एवं आश्रय",
+    "level": "Central & State Government",
+    "targetPopulation": "Rural homeless households or families living in kutcha/dilapidated houses",
+    "benefit": "Financial grant of ₹1,20,000 in plains and ₹1,30,000 in hilly/difficult areas for pucca house construction, plus ₹12,000 for toilet construction and 90-95 days of MGNREGA wages.",
+    "benefitHindi": "पक्के मकान के निर्माण के लिए मैदानी क्षेत्रों में ₹1,20,000 और पहाड़ी/दुर्गम क्षेत्रों में ₹1,30,000 की नकद सहायता। साथ ही शौचालय के लिए ₹12,000 और 90 दिन की मनरेगा मजदूरी।",
+    "eligibilitySummary": "Rural families having no pucca house of their own, living in kutcha or zero-room/one-room thatched houses as per SECC / Awaas+ survey lists.",
+    "eligibilitySummaryHindi": "ग्रामीण क्षेत्रों के ऐसे परिवार जिनके पास अपना पक्का मकान नहीं है और जो कच्चे या जीर्ण-शीर्ण मकानों में रह रहे हैं।",
     "lastUpdated": "Updated FY 2024–25",
     "criteria": {
       "minAge": 18,
       "maxAge": 120,
-      "targetGroup": ["family", "rural-resident", "farmer", "low-income"],
-      "incomeLevel": ["bpl", "low", "very-low", "none"],
+      "targetGroup": ["family", "widow", "elderly", "disabled", "farmer", "low-income"],
+      "incomeLevel": ["bpl", "low", "none"],
+      "existingBenefitsAllowed": ["none", "no-pucca-house"],
       "disabilityRequired": false,
       "requiresBplOrLowIncome": true,
-      "applicableStates": ["All India", "Uttar Pradesh", "Bihar", "Rajasthan", "Madhya Pradesh", "Maharashtra"]
+      "ruralOnly": true,
+      "applicableStates": ["All India"]
     },
+    "exclusions": [
+      "Households already owning a pucca house anywhere in India",
+      "Households owning motorized 3-wheelers/4-wheelers or agricultural equipment like tractors",
+      "Government employees or households paying income tax"
+    ],
     "requiredDocuments": [
       {
-        "name": "Aadhaar Card of Applicant & Family Members",
-        "nameHindi": "परिवार के सभी सदस्यों का आधार कार्ड",
-        "description": "Mandatory identity proof",
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Mandatory identity proof for all adult family members",
         "mandatory": true
       },
       {
-        "name": "Bank Passbook with Account Number & IFSC",
-        "nameHindi": "बैंक पासबुक",
-        "description": "For DBT installment credits",
+        "name": "Bank Account Details (Passbook)",
+        "nameHindi": "बैंक खाता पासबुक",
+        "description": "Aadhaar-seeded bank account for geo-tagged stage-wise installment credits",
         "mandatory": true
       },
       {
-        "name": "Land Records / Certificate of Land Possession",
-        "nameHindi": "जमीन के दस्तावेज या ग्राम सभा प्रमाण पत्र",
-        "description": "Proof of possession of building plot or patta",
-        "mandatory": true
-      },
-      {
-        "name": "MGNREGA Job Card (if available)",
-        "nameHindi": "मनरेगा जॉब कार्ड",
+        "name": "MGNREGA Job Card Number",
+        "nameHindi": "मनरेगा जॉब कार्ड संख्या",
         "description": "Entitles beneficiary to 90-95 days of unskilled labour wages for house construction",
-        "mandatory": false
+        "mandatory": true
+      },
+      {
+        "name": "Land / House Site Ownership Document (Patta / Khatauni)",
+        "nameHindi": "भूमि या पट्टा दस्तावेज",
+        "description": "Proof of possession of building plot or ancestral homestead land",
+        "mandatory": true
       }
     ],
-    "applicationMethod": "Beneficiary identification is done via Gram Sabha through Awaas+ survey and verified by Block Development Officer (BDO). You can register interest via Gram Pradhan or CSC.",
-    "applicationMethodHindi": "ग्राम सभा और आवास+ सर्वे के माध्यम से ब्लॉक अधिकारी द्वारा सत्यापन। ग्राम प्रधान या सीएससी केंद्र पर आवेदन दर्ज करें।",
+    "applicationMethod": "Beneficiaries are registered through the Gram Sabha via AwaasSoft by Gram Panchayat Secretary / Block Development Officer.",
+    "applicationMethodHindi": "ग्राम पंचायत सचिव / बीडीओ द्वारा ग्राम सभा की प्राथमिकता सूची (आवास सॉफ्ट / आवास+) के माध्यम से ऑनलाइन पंजीकरण।",
     "officialPortalUrl": "https://pmayg.nic.in",
-    "sourceLink": "https://pmayg.nic.in/netiay/about-pmayg.aspx",
-    "notes": "Money is disbursed in 3 verified construction installments directly into bank account via DBT. Beneficiary also receives ₹12,000 for toilet construction under Swachh Bharat Mission.",
-    "urgentAction": "Contact your Gram Panchayat Secretary (Panchayat Sachiv) or Gram Pradhan to check if your household is included in the Awaas+ beneficiary waiting list."
+    "officialInfoUrl": "https://rural.gov.in/en/scheme/pradhan-mantri-awaas-yojana-gramin",
+    "sourceLink": "https://awaassoft.nic.in",
+    "sourceReferences": ["Ministry of Rural Development, Guidelines for Pradhan Mantri Awaas Yojana - Gramin"],
+    "notes": "Houses are registered jointly in the name of husband and wife or solely in the woman's name.",
+    "urgentAction": "Visit your Gram Panchayat office to verify your household's inclusion in the Awaas+ priority list."
+  },
+  {
+    "id": "pmay-u-housing-urban",
+    "name": "Pradhan Mantri Awas Yojana - Urban (PMAY-U / Housing for All)",
+    "nameHindi": "प्रधानमंत्री आवास योजना - शहरी",
+    "alternativeNames": ["PMAY-U", "PMAY Urban 2.0", "Urban Housing Scheme"],
+    "category": "Housing & Shelter",
+    "categoryHindi": "आवास एवं आश्रय",
+    "level": "Central & Urban Local Body",
+    "targetPopulation": "Urban Economically Weaker Section (EWS) and Low Income Group (LIG) families without a pucca house",
+    "benefit": "Up to ₹2.5 Lakh financial grant for individual house construction / enhancement or interest subsidy of up to ₹1.80 Lakh on home loans under Credit Linked Subsidy.",
+    "benefitHindi": "शहरी गरीब परिवारों को पक्का मकान बनाने के लिए ₹1.5 लाख से ₹2.5 लाख तक की केंद्रीय/राज्य सहायता या होम लोन पर ब्याज सब्सिडी।",
+    "eligibilitySummary": "Urban households living in municipal corporation/council areas with annual family income up to ₹3 Lakh (EWS) or ₹6 Lakh (LIG) owning no pucca house anywhere in India.",
+    "eligibilitySummaryHindi": "शहरी क्षेत्रों के ऐसे परिवार जिनकी वार्षिक आय ₹3 लाख (EWS) या ₹6 लाख (LIG) तक है और जिनके पास देश में कहीं भी पक्का मकान नहीं है।",
+    "lastUpdated": "Updated FY 2024–25 (PMAY-U 2.0)",
+    "criteria": {
+      "minAge": 18,
+      "maxAge": 120,
+      "targetGroup": ["family", "individual", "street_vendor", "low-income", "widow"],
+      "incomeLevel": ["bpl", "low", "moderate"],
+      "requiresBplOrLowIncome": true,
+      "urbanOnly": true,
+      "applicableStates": ["All India"]
+    },
+    "exclusions": [
+      "Any family member owning a pucca house in any part of India",
+      "Beneficiaries who already received assistance under previous central housing schemes"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Proof of identity and residential status",
+        "mandatory": true
+      },
+      {
+        "name": "Income Certificate / Salary Slip / ITR",
+        "nameHindi": "आय प्रमाण पत्र",
+        "description": "Document establishing EWS (under ₹3 Lakh) or LIG (under ₹6 Lakh) income status",
+        "mandatory": true
+      },
+      {
+        "name": "Land Ownership Document / Allotment Letter",
+        "nameHindi": "भूमि स्वामित्व या पट्टा दस्तावेज",
+        "description": "Document proving land title or municipal permission for construction",
+        "mandatory": true
+      },
+      {
+        "name": "Bank Passbook",
+        "nameHindi": "बैंक पासबुक",
+        "description": "Aadhaar-linked bank account in the name of the female head or joint account",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Online via pmay-urban.gov.in citizen assessment portal or through nearest Municipal Corporation / Nagar Palika office / CSC.",
+    "applicationMethodHindi": "pmay-urban.gov.in पोर्टल पर सिटिजन असेसमेंट के माध्यम से ऑनलाइन या नजदीकी नगर निगम / नगरपालिका कार्यालय में।",
+    "officialPortalUrl": "https://pmay-urban.gov.in",
+    "officialInfoUrl": "https://mohua.gov.in",
+    "sourceLink": "https://pmaymis.gov.in",
+    "sourceReferences": ["Ministry of Housing and Urban Affairs, Government of India"],
+    "notes": "Houses must compulsorily have female ownership or joint co-ownership with spouse.",
+    "urgentAction": "Check citizen assessment eligibility online at pmaymis.gov.in with your Aadhaar number."
   },
   {
     "id": "igndps-disability-pension",
     "name": "Indira Gandhi National Disability Pension Scheme (IGNDPS)",
-    "nameHindi": "इंदिरा गांधी राष्ट्रीय दिव्यांग पेंशन योजना",
-    "category": "Disability Benefits",
-    "categoryHindi": "दिव्यांग पेंशन",
+    "nameHindi": "इंदिरा गांधी राष्ट्रीय दिव्यांगता पेंशन योजना",
+    "alternativeNames": ["IGNDPS", "Divyang Pension", "Handicap Pension", "NSAP Disability Scheme"],
+    "category": "Disability Support & Pension",
+    "categoryHindi": "दिव्यांगता पेंशन एवं सहायता",
     "level": "Central & State Scheme (NSAP)",
-    "benefit": "Monthly disability pension of ₹1,000 to ₹2,500 directly in bank account (State governments contribute significant top-up allowances).",
-    "benefitHindi": "प्रत्येक माह ₹1,000 से ₹2,500 की दिव्यांग पेंशन सीधे बैंक खाते में (राज्य सरकारों के अतिरिक्त अनुदान के साथ)।",
-    "eligibilitySummary": "Persons aged 18 years or above with severe or multiple disabilities (minimum 40% or 80% benchmark disability depending on state rule) living in low-income or BPL households.",
-    "eligibilitySummaryHindi": "18 वर्ष या उससे अधिक आयु के व्यक्ति जो 40% या उससे अधिक दिव्यांगता से ग्रसित हैं और गरीबी रेखा या निम्न आय वर्ग में आते हैं।",
+    "targetPopulation": "Persons with severe or multiple disabilities (80%+ or UDID card) living below poverty line",
+    "benefit": "Monthly pension of ₹1,000 to ₹3,000 directly credited via DBT to the beneficiary's bank account (enhanced by state top-ups).",
+    "benefitHindi": "प्रतिमाह ₹1,000 से ₹3,000 की मासिक दिव्यांगता पेंशन सीधे बैंक खाते में डीबीटी द्वारा (राज्य अंशदान सहित)।",
+    "eligibilitySummary": "Persons aged 18 to 79 years having 80% or higher severe/multiple benchmark disability or valid UDID card, living below the poverty line (BPL).",
+    "eligibilitySummaryHindi": "18 से 79 वर्ष की आयु के ऐसे नागरिक जो 80% या उससे अधिक गंभीर दिव्यांगता रखते हैं तथा जिनका परिवार गरीबी रेखा (BPL) से नीचे है।",
     "lastUpdated": "Updated FY 2024–25",
     "criteria": {
       "minAge": 18,
-      "maxAge": 120,
-      "targetGroup": ["disabled", "divyang", "differently-abled"],
-      "incomeLevel": ["bpl", "low", "very-low", "none"],
-      "existingBenefitsAllowed": ["no-pension", "none"],
+      "maxAge": 79,
+      "targetGroup": ["disabled", "family", "individual"],
+      "incomeLevel": ["bpl", "low", "none"],
+      "existingBenefitsAllowed": ["none", "no-pension"],
       "disabilityRequired": true,
+      "minDisabilityPercentage": 80,
       "requiresBplOrLowIncome": true,
-      "applicableStates": ["All India", "Uttar Pradesh", "Bihar", "Rajasthan", "Madhya Pradesh", "Maharashtra", "Delhi"]
+      "applicableStates": ["All India"]
     },
+    "exclusions": [
+      "Persons with less than 40% disability (most state schemes provide support for 40-79% under state budget)",
+      "Persons in high income brackets or receiving other civil disability pensions"
+    ],
     "requiredDocuments": [
       {
-        "name": "Disability Certificate / UDID Card",
+        "name": "Disability Certificate / Unique Disability ID (UDID) Card",
         "nameHindi": "दिव्यांगता प्रमाण पत्र या यूडीआईडी कार्ड",
-        "description": "Issued by Chief Medical Officer (CMO) or Government Medical Board with 40%+ disability",
+        "description": "Issued by Chief Medical Officer (CMO) or Government Medical Board certifying disability percentage",
         "mandatory": true
       },
       {
@@ -203,235 +295,827 @@
         "mandatory": true
       },
       {
-        "name": "Income Certificate / BPL Ration Card",
-        "nameHindi": "आय प्रमाण पत्र या बीपीएल राशन कार्ड",
-        "description": "Certifying family income criteria",
+        "name": "BPL Card / Income Certificate",
+        "nameHindi": "बीपीएल राशन कार्ड या आय प्रमाण पत्र",
+        "description": "Proof of below poverty line economic status",
         "mandatory": true
       },
       {
-        "name": "Aadhaar-linked Bank Passbook",
-        "nameHindi": "आधार से जुड़ा बैंक खाता पासबुक",
-        "description": "For receiving monthly DBT deposits",
+        "name": "Bank Passbook Copy",
+        "nameHindi": "बैंक पासबुक प्रति",
+        "description": "Aadhaar-linked bank account in applicant's sole or guardian name",
         "mandatory": true
       }
     ],
-    "applicationMethod": "Apply online on the state social welfare portal or visit the District Social Welfare Office (Divyangjan Sashaktikaran Vibhag) or CSC with your UDID Card.",
-    "applicationMethodHindi": "राज्य समाज कल्याण पोर्टल (जैसे SSPY UP) पर ऑनलाइन या जिला दिव्यांगजन सशक्तिकरण अधिकारी के कार्यालय/सीएससी पर आवेदन करें।",
-    "officialPortalUrl": "https://swavlambancard.gov.in",
-    "sourceLink": "https://nsap.nic.in",
-    "notes": "Having a Unique Disability ID (UDID) card speeds up verification tremendously. If UDID is not yet issued, applicant can get evaluated at district civil hospital.",
-    "urgentAction": "Get your UDID disability card generated at swavlambancard.gov.in or CMO office before applying for the pension."
-  },
-  {
-    "id": "ignwps-widow-pension",
-    "name": "Indira Gandhi National Widow Pension Scheme (IGNWPS)",
-    "nameHindi": "इंदिरा गांधी राष्ट्रीय विधवा पेंशन योजना (निराश्रित महिला पेंशन)",
-    "category": "Widow Assistance",
-    "categoryHindi": "विधवा एवं निराश्रित महिला सहायता",
-    "level": "Central & State Scheme (NSAP)",
-    "benefit": "Monthly pension support of ₹1,000 to ₹1,500 deposited into the widow's savings bank account to ensure dignified living and economic self-reliance.",
-    "benefitHindi": "प्रत्येक माह ₹1,000 से ₹1,500 की पेंशन राशि विधवा महिला के बैंक खाते में सीधी सहायता हेतु।",
-    "eligibilitySummary": "Widows aged 40 to 79 years living below the poverty line or with low family income, who are not remarried and not receiving other government pensions.",
-    "eligibilitySummaryHindi": "40 से 79 वर्ष की विधवा महिलाएं जो गरीबी रेखा के नीचे या कमजोर आर्थिक स्थिति में हैं तथा जिनका पुनर्विवाह नहीं हुआ है।",
-    "lastUpdated": "Updated FY 2024–25",
-    "criteria": {
-      "minAge": 40,
-      "maxAge": 79,
-      "targetGroup": ["widow", "woman", "mother", "female"],
-      "gender": "female",
-      "incomeLevel": ["bpl", "low", "very-low", "none"],
-      "existingBenefitsAllowed": ["no-pension", "none"],
-      "disabilityRequired": false,
-      "requiresBplOrLowIncome": true,
-      "applicableStates": ["All India", "Uttar Pradesh", "Bihar", "Rajasthan", "Madhya Pradesh", "Maharashtra", "Delhi"]
-    },
-    "requiredDocuments": [
-      {
-        "name": "Death Certificate of Husband",
-        "nameHindi": "पति का मृत्यु प्रमाण पत्र",
-        "description": "Official municipal or Panchayat death certificate",
-        "mandatory": true
-      },
-      {
-        "name": "Aadhaar Card of Applicant",
-        "nameHindi": "आवेदिका का आधार कार्ड",
-        "description": "Proof of age and identity",
-        "mandatory": true
-      },
-      {
-        "name": "Income Certificate / Ration Card",
-        "nameHindi": "आय प्रमाण पत्र या राशन कार्ड",
-        "description": "Proof of economic status",
-        "mandatory": true
-      },
-      {
-        "name": "Bank Account Passbook (Single Account)",
-        "nameHindi": "एकल बैंक खाता पासबुक",
-        "description": "Must be an active account in applicant's sole name",
-        "mandatory": true
-      }
-    ],
-    "applicationMethod": "Submit online via State Women & Social Welfare department portal (such as SSPY UP for Uttar Pradesh) or offline at Tehsil / Block Development Office / CSC.",
-    "applicationMethodHindi": "महिला एवं समाज कल्याण पोर्टल पर ऑनलाइन या तहसील / ब्लॉक विकास कार्यालय या जन सेवा केंद्र में आवेदन करें।",
+    "applicationMethod": "Apply online at nsap.nic.in or offline via District Social Welfare Office (Samaj Kalyan) / Block Development Office / CSC.",
+    "applicationMethodHindi": "nsap.nic.in पोर्टल पर ऑनलाइन या जिला समाज कल्याण अधिकारी / तहसील / सीएससी केंद्र पर ऑफलाइन।",
     "officialPortalUrl": "https://nsap.nic.in",
-    "sourceLink": "https://nsap.nic.in/guidelines.html",
-    "notes": "Upon turning 80 years old, beneficiaries automatically graduate to the higher senior citizen pension slab.",
-    "urgentAction": "Ensure husband's death certificate is registered at the local registrar or Gram Panchayat before visiting the CSC."
+    "officialInfoUrl": "https://swavlambancard.gov.in",
+    "sourceLink": "https://disabilityaffairs.gov.in",
+    "sourceReferences": ["Department of Empowerment of Persons with Disabilities (DEPwD), Ministry of Social Justice & Empowerment"],
+    "notes": "Upon reaching 80 years of age, the beneficiary automatically transitions to IGNOAPS at enhanced senior pension rates.",
+    "urgentAction": "Ensure you have a valid UDID card or CMO disability certificate with at least 80% benchmark disability."
   },
   {
-    "id": "pmgkay-ration-food-security",
-    "name": "Pradhan Mantri Garib Kalyan Anna Yojana (PMGKAY / NFSA)",
-    "nameHindi": "प्रधानमंत्री गरीब कल्याण अन्न योजना (खाद्य सुरक्षा / मुफ्त राशन)",
-    "category": "Food Security",
-    "categoryHindi": "खाद्य सुरक्षा एवं राशन",
-    "level": "Central Scheme (Dept. of Food & Public Distribution)",
-    "benefit": "5 kg of free food grains (wheat/rice) per person per month for Priority Households (PHH) and 35 kg per family per month for Antyodaya Anna Yojana (AAY) card holders.",
-    "benefitHindi": "प्रत्येक सदस्य को 5 किलोग्राम मुफ्त खाद्यान्न (गेहूं/चावल) प्रति माह, तथा अंत्योदय (AAY) परिवारों को 35 किलोग्राम मुफ्त राशन प्रति माह।",
-    "eligibilitySummary": "Economically weaker families, daily wage laborers, small farmers, and vulnerable households possessing Antyodaya (AAY) or Priority Household (PHH) ration cards.",
-    "eligibilitySummaryHindi": "गरीब और कमजोर वर्ग के परिवार, दिहाड़ी मजदूर, सीमांत किसान जिनके पास अंत्योदय (AAY) या प्राथमिकता राशन कार्ड (PHH) है।",
+    "id": "adip-scheme-assistive-devices",
+    "name": "Assistance to Disabled Persons for Purchase/Fitting of Aids and Appliances (ADIP Scheme)",
+    "nameHindi": "दिव्यांगजनों हेतु सहायक उपकरण योजना (ADIP)",
+    "alternativeNames": ["ADIP Scheme", "Free Wheelchair & Hearing Aid Scheme", "ALIMCO Camp Scheme"],
+    "category": "Disability Support & Pension",
+    "categoryHindi": "दिव्यांगता सहायता उपकरण",
+    "level": "Central Government (ALIMCO / DEPwD)",
+    "targetPopulation": "Persons with disabilities holding 40%+ disability certificate with household income up to ₹22,500/month",
+    "benefit": "100% free modern assistive devices including motorized tricycles, wheelchairs, digital hearing aids, smart canes, braille kits, prosthetics, and orthotics.",
+    "benefitHindi": "मोटराइज्ड ट्राइसाइकिल, व्हीलचेयर, डिजिटल कान की मशीन, बैसाखी, प्रोस्थेटिक्स व स्मार्ट केन जैसे आधुनिक उपकरण 100% निःशुल्क।",
+    "eligibilitySummary": "Indian citizens of any age with at least 40% benchmark disability having monthly family income up to ₹15,000 (100% free) or ₹15,001–₹20,000 (50% subsidy).",
+    "eligibilitySummaryHindi": "कम से कम 40% दिव्यांगता वाले नागरिक जिनकी मासिक पारिवारिक आय ₹15,000 तक है, उन्हें सभी आवश्यक सहायक उपकरण पूरी तरह मुफ्त दिए जाते हैं।",
     "lastUpdated": "Updated FY 2024–25",
     "criteria": {
       "minAge": 0,
       "maxAge": 120,
-      "targetGroup": ["family", "elderly", "rural-resident", "low-income", "daily-wage"],
-      "incomeLevel": ["bpl", "low", "very-low", "none"],
-      "disabilityRequired": false,
-      "requiresBplOrLowIncome": true,
-      "applicableStates": ["All India", "Uttar Pradesh", "Bihar", "Rajasthan", "Madhya Pradesh", "Maharashtra", "Delhi"]
+      "targetGroup": ["disabled", "elderly", "student", "individual"],
+      "incomeLevel": ["bpl", "low", "moderate"],
+      "disabilityRequired": true,
+      "minDisabilityPercentage": 40,
+      "applicableStates": ["All India"]
     },
+    "exclusions": [
+      "Persons who received the same device from government/charitable sources within the last 3 years (last 1 year for children under 12)"
+    ],
     "requiredDocuments": [
       {
-        "name": "Existing Ration Card (or Family Head Aadhaar for New Card)",
-        "nameHindi": "राशन कार्ड या मुखिया का आधार कार्ड",
+        "name": "Disability Certificate / UDID Card (40%+)",
+        "nameHindi": "दिव्यांगता प्रमाण पत्र / यूडीआईडी कार्ड",
+        "description": "Certified by District Medical Authority showing 40% or more disability",
+        "mandatory": true
+      },
+      {
+        "name": "Income Certificate / BPL Card",
+        "nameHindi": "आय प्रमाण पत्र या बीपीएल राशन कार्ड",
+        "description": "Issued by MP/MLA/SDM/Tehsildar showing family income under ₹20,000/month",
+        "mandatory": true
+      },
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Identity and address proof",
+        "mandatory": true
+      },
+      {
+        "name": "Passport Photograph showing disability",
+        "nameHindi": "दिव्यांगता दर्शाती पासपोर्ट फोटो",
+        "description": "Recent photograph clearly showing the physical disability",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Apply via ALIMCO distribution assessment camps organized through District Administration, or online at adip.disabilityaffairs.gov.in.",
+    "applicationMethodHindi": "जिले में आयोजित एलिम्को (ALIMCO) परीक्षण शिविरों में या adip.disabilityaffairs.gov.in पोर्टल पर ऑनलाइन।",
+    "officialPortalUrl": "https://adip.disabilityaffairs.gov.in",
+    "officialInfoUrl": "https://alimco.in",
+    "sourceLink": "https://disabilityaffairs.gov.in",
+    "sourceReferences": ["Artificial Limbs Manufacturing Corporation of India (ALIMCO), DEPwD"],
+    "notes": "Motorized tricycles are available for persons with 80%+ locomotor disability aged 16 years and above.",
+    "urgentAction": "Check with your District Social Welfare Office or ALIMCO camp schedule for upcoming free device distribution."
+  },
+  {
+    "id": "ignwps-widow-pension",
+    "name": "Indira Gandhi National Widow Pension Scheme (IGNWPS)",
+    "nameHindi": "इंदिरा गांधी राष्ट्रीय विधवा पेंशन योजना",
+    "alternativeNames": ["IGNWPS", "Vidhwa Pension", "Widow Pension Scheme", "NSAP Widow Pension"],
+    "category": "Women & Social Security",
+    "categoryHindi": "महिला एवं सामाजिक सुरक्षा",
+    "level": "Central & State Scheme (NSAP)",
+    "targetPopulation": "Widows aged 40 to 79 years living below the poverty line",
+    "benefit": "Monthly pension of ₹1,000 to ₹2,500 transferred directly to the beneficiary's bank account via DBT (state top-ups vary).",
+    "benefitHindi": "प्रत्येक माह ₹1,000 से ₹2,500 की पेंशन सीधे बैंक खाते में (राज्य अंशदान सहित)। 80 वर्ष की आयु पर वृद्धावस्था पेंशन में परिवर्तित।",
+    "eligibilitySummary": "Widowed women aged 40 to 79 years living below the poverty line (BPL) or having low household income without formal pension or remarriage.",
+    "eligibilitySummaryHindi": "40 से 79 वर्ष की आयु की विधवा महिलाएं जो गरीबी रेखा (BPL) से नीचे हैं और जिनका पुनर्विवाह नहीं हुआ है।",
+    "lastUpdated": "Updated FY 2024–25",
+    "criteria": {
+      "minAge": 40,
+      "maxAge": 79,
+      "targetGroup": ["widow", "mother", "female"],
+      "gender": "female",
+      "widowOnly": true,
+      "incomeLevel": ["bpl", "low", "none"],
+      "existingBenefitsAllowed": ["no-pension", "none"],
+      "requiresBplOrLowIncome": true,
+      "applicableStates": ["All India"]
+    },
+    "exclusions": [
+      "Women who have remarried",
+      "Women whose adult children are employed in government service",
+      "Non-BPL households"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Death Certificate of Husband",
+        "nameHindi": "पति का मृत्यु प्रमाण पत्र",
+        "description": "Official municipal or Gram Panchayat death certificate of spouse",
+        "mandatory": true
+      },
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Proof of age and identity",
+        "mandatory": true
+      },
+      {
+        "name": "BPL Card / Income Certificate (Aay Praman Patra)",
+        "nameHindi": "बीपीएल कार्ड या आय प्रमाण पत्र",
+        "description": "Proof of family economic status under poverty line",
+        "mandatory": true
+      },
+      {
+        "name": "Bank Passbook Copy",
+        "nameHindi": "बैंक पासबुक की प्रति",
+        "description": "Must be an active account in applicant's sole name mapped with Aadhaar",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Online through state social welfare portals / nsap.nic.in, or offline via District Women & Child / Social Welfare Office / CSC.",
+    "applicationMethodHindi": "nsap.nic.in पोर्टल पर या अपने जिले के समाज कल्याण कार्यालय / महिला कल्याण अधिकारी / सीएससी केंद्र पर।",
+    "officialPortalUrl": "https://nsap.nic.in",
+    "officialInfoUrl": "https://www.myscheme.gov.in/schemes/ignwps",
+    "sourceLink": "https://rural.gov.in",
+    "sourceReferences": ["Ministry of Rural Development, NSAP Guidelines for Widow Pension"],
+    "notes": "Upon attaining 80 years of age, the beneficiary is automatically migrated to the senior pension tier at ₹1,000+ monthly.",
+    "urgentAction": "Obtain your husband's official death certificate and verify Aadhaar linkage to your sole bank account."
+  },
+  {
+    "id": "pmgkay-ration-food-security",
+    "name": "Pradhan Mantri Garib Kalyan Anna Yojana (PMGKAY / NFSA)",
+    "nameHindi": "प्रधानमंत्री गरीब कल्याण अन्न योजना (मुफ्त राशन)",
+    "alternativeNames": ["PMGKAY", "Free Ration Scheme", "NFSA", "Ration Card Food Security", "Antyodaya Anna Yojana"],
+    "category": "Food Security & Nutrition",
+    "categoryHindi": "खाद्य सुरक्षा एवं पोषण",
+    "level": "Central Government (NFSA)",
+    "targetPopulation": "Antyodaya Anna Yojana (AAY) and Priority Household (PHH) ration card holders across all states",
+    "benefit": "5 kg free foodgrains (wheat/rice/coarse grains) per person per month for Priority Households, and 35 kg free foodgrains per family per month for Antyodaya (poorest) households. Extended through 2028 completely free of cost.",
+    "benefitHindi": "प्रति व्यक्ति 5 किलो मुफ्त अनाज (चावल/गेहूं) हर महीने प्राथमिकता परिवारों को, और अंत्योदय परिवारों को 35 किलो मुफ्त अनाज प्रतिमाह। 2028 तक पूरी तरह निःशुल्क।",
+    "eligibilitySummary": "Families holding valid Antyodaya Anna Yojana (AAY) or Priority Household (PHH) ration cards issued by state food civil supplies departments.",
+    "eligibilitySummaryHindi": "ऐसे सभी परिवार जिनके पास अंत्योदय (AAY) या प्राथमिकता गृहस्थी (PHH) राशन कार्ड है।",
+    "lastUpdated": "Updated FY 2024–25 (Active through Dec 2028)",
+    "criteria": {
+      "minAge": 0,
+      "maxAge": 120,
+      "targetGroup": ["family", "elderly", "widow", "disabled", "farmer", "low-income", "individual"],
+      "incomeLevel": ["bpl", "low", "none"],
+      "requiresBplOrLowIncome": true,
+      "applicableStates": ["All India"]
+    },
+    "exclusions": [
+      "Households paying income tax",
+      "Households having family members in permanent government service"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Ration Card (AAY or PHH)",
+        "nameHindi": "राशन कार्ड (अंत्योदय या पात्र गृहस्थी)",
         "description": "Proof of household registration in the public distribution system",
         "mandatory": true
       },
       {
         "name": "Aadhaar Card of all family members",
-        "nameHindi": "परिवार के सभी सदस्यों का आधार",
+        "nameHindi": "परिवार के सभी सदस्यों का आधार कार्ड",
         "description": "Required for biometric authentication (e-PoS finger/iris scan)",
         "mandatory": true
-      },
-      {
-        "name": "Residence Certificate / Electricity Bill / Parivar Register",
-        "nameHindi": "निवास प्रमाण पत्र या परिवार रजिस्टर नकल",
-        "description": "Local address proof for new ration card issuance",
-        "mandatory": false
       }
     ],
-    "applicationMethod": "Collect rations directly from any Fair Price Shop (FPS) using biometric e-PoS device (One Nation One Ration Card). For new card, apply at District Food Supply Office or state FCS portal.",
-    "applicationMethodHindi": "किसी भी सरकारी सस्ते गल्ले की दुकान (राशन कोटेदार) से बायोमेट्रिक अंगूठा लगाकर तुरंत राशन लें। नया कार्ड बनाने हेतु खाद्य विभाग पोर्टल या सीएससी पर जाएं।",
+    "applicationMethod": "Collect directly from your assigned Fair Price Shop (FPS) using biometric e-PoS authentication. New ration cards are applied via state Food & Civil Supplies portals.",
+    "applicationMethodHindi": "अपने नजदीकी सरकारी उचित दर दुकान (राशन कोटेदार) से बायोमेट्रिक ई-पॉस फिंगरप्रिंट मशीन के जरिए सीधे प्राप्त करें।",
     "officialPortalUrl": "https://nfsa.gov.in",
-    "sourceLink": "https://dfpd.gov.in/pmgkay",
-    "notes": "Under 'One Nation One Ration Card' (ONORC), migrant workers can collect their ration quota from any ration shop anywhere in India using their Aadhaar biometric authentication.",
-    "urgentAction": "Complete Aadhaar seeding (e-KYC) of all family members at your local ration dealer shop to prevent ration suspension."
+    "officialInfoUrl": "https://dfpd.gov.in/pmgkay",
+    "sourceLink": "https://nfsa.gov.in/portal/ration_card_variant",
+    "sourceReferences": ["Department of Food and Public Distribution, Ministry of Consumer Affairs, Food and Public Distribution"],
+    "notes": "Under One Nation One Ration Card (ONORC), migrant workers can collect their ration quota in any state using their existing ration card and Aadhaar biometric.",
+    "urgentAction": "Verify that all family members' Aadhaar numbers are seeded into your ration card at your local PDS shop."
   },
   {
     "id": "mgnrega-rural-employment",
-    "name": "Mahatma Gandhi National Rural Employment Guarantee Scheme (MGNREGS)",
-    "nameHindi": "महात्मा गांधी राष्ट्रीय ग्रामीण रोजगार गारंटी योजना (मनरेगा)",
-    "category": "Employment Support",
-    "categoryHindi": "ग्रामीण रोजगार गारंटी",
-    "level": "Central Scheme (Ministry of Rural Development)",
-    "benefit": "Legal guarantee of at least 100 days of unskilled wage employment per financial year for adult members of rural households willing to do manual work. Daily wage ₹230–₹374 depending on state.",
-    "benefitHindi": "प्रत्येक ग्रामीण परिवार को प्रतिवर्ष कम से कम 100 दिनों के अकुशल शारीरिक रोजगार की कानूनी गारंटी, मजदूरी सीधे बैंक खाते में।",
-    "eligibilitySummary": "Any adult rural citizen aged 18 or above residing in a village who volunteers for unskilled physical work.",
-    "eligibilitySummaryHindi": "गांव में रहने वाले 18 वर्ष या उससे अधिक आयु के कोई भी वयस्क नागरिक जो अकुशल मजदूरी कार्य करने के इच्छुक हैं।",
+    "name": "Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA)",
+    "nameHindi": "महात्मा गांधी राष्ट्रीय ग्रामीण रोजगार गारंटी अधिनियम (मनरेगा)",
+    "alternativeNames": ["MGNREGA", "NREGA", "100 Days Work", "Job Card Scheme"],
+    "category": "Employment & Livelihood",
+    "categoryHindi": "रोजगार एवं आजीविका",
+    "level": "Central & State Scheme",
+    "targetPopulation": "Rural adult household members willing to do unskilled manual work",
+    "benefit": "Legal guarantee of at least 100 days of wage employment per financial year per rural household, with statutory minimum wages (₹234 to ₹374/day depending on state) paid via Aadhaar-based DBT.",
+    "benefitHindi": "प्रत्येक ग्रामीण परिवार को वित्तीय वर्ष में कम से कम 100 दिनों के अकुशल शारीरिक रोजगार की कानूनी गारंटी। मजदूरी का भुगतान सीधे आधार से जुड़े बैंक खाते में।",
+    "eligibilitySummary": "Any adult resident (aged 18+) in a rural area who volunteers to do unskilled manual work upon submitting an application.",
+    "eligibilitySummaryHindi": "ग्रामीण क्षेत्र का कोई भी वयस्क नागरिक (18 वर्ष या उससे अधिक) जो अकुशल शारीरिक श्रम करने को तैयार हो।",
     "lastUpdated": "Updated FY 2024–25",
     "criteria": {
       "minAge": 18,
-      "maxAge": 65,
-      "targetGroup": ["rural-resident", "farmer", "low-income", "daily-wage"],
-      "incomeLevel": ["bpl", "low", "very-low", "moderate", "none"],
-      "disabilityRequired": false,
+      "maxAge": 120,
+      "targetGroup": ["farmer", "family", "individual", "low-income", "elderly"],
       "ruralOnly": true,
-      "applicableStates": ["All India", "Uttar Pradesh", "Bihar", "Rajasthan", "Madhya Pradesh", "Maharashtra"]
+      "applicableStates": ["All India"]
     },
+    "exclusions": [
+      "Residents of urban municipal corporation areas",
+      "Persons unable or unwilling to perform unskilled manual labour"
+    ],
     "requiredDocuments": [
       {
         "name": "Aadhaar Card",
         "nameHindi": "आधार कार्ड",
-        "description": "Proof of identity and address",
+        "description": "Proof of identity and residential address",
         "mandatory": true
       },
       {
-        "name": "Bank or Post Office Passbook",
+        "name": "Bank / Post Office Passbook",
         "nameHindi": "बैंक या डाकघर पासबुक",
-        "description": "Aadhaar-seeded account for direct wage disbursement (ABPS)",
+        "description": "Aadhaar-seeded account for direct wage disbursement under ABPS",
         "mandatory": true
       },
       {
-        "name": "Passport photograph (1 copy)",
+        "name": "Passport size photo",
         "nameHindi": "पासपोर्ट साइज फोटो",
-        "description": "For Job Card issuance",
+        "description": "For Job Card issuance and record verification",
         "mandatory": true
       }
     ],
-    "applicationMethod": "Submit a plain paper application or oral request to the Gram Panchayat or Program Officer. The Gram Panchayat issues a free Job Card within 15 days.",
-    "applicationMethodHindi": "अपनी ग्राम पंचायत में ग्राम रोजगार सेवक या पंचायत सचिव को जॉब कार्ड के लिए सादे कागज पर आवेदन दें। 15 दिन में कार्ड निशुल्क बनता है।",
+    "applicationMethod": "Submit application to your local Gram Panchayat (Gram Rozgar Sahayak or Panchayat Secretary) in written form or orally. Job card is issued within 15 days.",
+    "applicationMethodHindi": "अपनी ग्राम पंचायत में ग्राम रोजगार सहायक या पंचायत सचिव को आवेदन दें। 15 दिनों के भीतर जॉब कार्ड जारी किया जाता है।",
     "officialPortalUrl": "https://nrega.nic.in",
-    "sourceLink": "https://nrega.nic.in/netnrega/mgnrega_new/Nrega_home.aspx",
-    "notes": "If work is not provided within 15 days of applying, the applicant is legally entitled to a daily unemployment allowance from the state government.",
-    "urgentAction": "Visit your Gram Panchayat office to register for a Job Card or apply for work allocation."
+    "officialInfoUrl": "https://rural.gov.in/en/scheme/mgnrega",
+    "sourceLink": "https://nregastate.nic.in",
+    "sourceReferences": ["Ministry of Rural Development, Operational Guidelines for MGNREGA"],
+    "notes": "If work is not provided within 15 days of applying, the state government is legally bound to pay an unemployment allowance.",
+    "urgentAction": "Apply for a free Job Card at your Gram Panchayat office with your Aadhaar card and bank account details."
   },
   {
-    "id": "post-matric-scholarship",
-    "name": "Post-Matric Scholarship Scheme for Low Income Families",
-    "nameHindi": "पोस्ट-मैट्रिक छात्रवृत्ति योजना (कम आय एवं वंचित वर्ग के छात्र)",
-    "category": "Scholarships",
-    "categoryHindi": "शिक्षा एवं छात्रवृत्ति",
-    "level": "Central & State Scheme (Ministry of Social Justice / Minorities)",
-    "benefit": "Full course tuition fee reimbursement plus maintenance allowance of ₹500 to ₹1,200 per month for students pursuing Class 11, 12, ITI, Diploma, Undergraduate, and Postgraduate studies.",
-    "benefitHindi": "कक्षा 11, 12, कॉलेज, आईटीआई, डिप्लोमा या डिग्री की पूरी फीस प्रतिपूर्ति तथा ₹500 से ₹1,200 प्रतिमाह रखरखाव भत्ता।",
-    "eligibilitySummary": "Students enrolled in recognized post-secondary education whose annual parental family income does not exceed ₹2,50,000 per year.",
-    "eligibilitySummaryHindi": "10वीं के बाद उच्च शिक्षा प्राप्त कर रहे छात्र जिनके परिवार की वार्षिक आय ₹2.5 लाख से अधिक न हो।",
-    "lastUpdated": "Updated FY 2024–25",
+    "id": "pm-kisan-samman-nidhi",
+    "name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+    "nameHindi": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
+    "alternativeNames": ["PM-KISAN", "Kisan 6000 Scheme", "Farmer Income Support"],
+    "category": "Agriculture & Farmers",
+    "categoryHindi": "कृषि एवं किसान कल्याण",
+    "level": "Central Government Scheme",
+    "targetPopulation": "Small, marginal, and all landholding farmer families across India",
+    "benefit": "Direct income support of ₹6,000 per year paid in three equal installments of ₹2,000 every 4 months directly into the farmer's Aadhaar-linked bank account via DBT.",
+    "benefitHindi": "प्रति वर्ष ₹6,000 की वित्तीय सहायता, ₹2,000 की तीन समान किस्तों में सीधे किसान के बैंक खाते में डीबीटी द्वारा।",
+    "eligibilitySummary": "All landholding farmer families who have cultivable landholding in their names as per land revenue records, with completed e-KYC and land seeding.",
+    "eligibilitySummaryHindi": "ऐसे सभी किसान परिवार जिनके नाम पर खेती योग्य भूमि का कानूनी मालिकाना हक (खतौनी/जमाबंदी) दर्ज है तथा जिन्होंने ई-केवाईसी पूर्ण कर लिया है।",
+    "lastUpdated": "Updated FY 2024–25 (18th Installment Released)",
     "criteria": {
-      "minAge": 15,
-      "maxAge": 30,
-      "targetGroup": ["student", "youth", "child"],
-      "incomeLevel": ["bpl", "low", "very-low"],
-      "disabilityRequired": false,
-      "requiresBplOrLowIncome": true,
-      "applicableStates": ["All India", "Uttar Pradesh", "Bihar", "Rajasthan", "Madhya Pradesh", "Maharashtra", "Delhi"]
+      "minAge": 18,
+      "maxAge": 120,
+      "targetGroup": ["farmer", "family", "individual"],
+      "farmerOnly": true,
+      "applicableStates": ["All India"]
     },
+    "exclusions": [
+      "Institutional landholders",
+      "Farmer families where any member holds/held constitutional posts, current/former MPs, MLAs, Mayors",
+      "Serving or retired government officers/employees (excluding multi-tasking / Class IV staff)",
+      "All persons who paid Income Tax in last assessment year",
+      "Professionals like Doctors, Engineers, Lawyers, Chartered Accountants"
+    ],
     "requiredDocuments": [
       {
-        "name": "Student Aadhaar Card",
-        "nameHindi": "छात्र का आधार कार्ड",
-        "description": "Identity and age verification",
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Mandatory identity proof linked with mobile number for e-KYC",
         "mandatory": true
       },
       {
-        "name": "Previous Year Marksheet (Class 10 / 12)",
+        "name": "Land Records Document (Khatauni / Jamabandi / RoR / Patta)",
+        "nameHindi": "भूमि के दस्तावेज (खतौनी / जमाबंदी)",
+        "description": "Proof of cultivable land ownership registered in applicant's name",
+        "mandatory": true
+      },
+      {
+        "name": "Bank Passbook",
+        "nameHindi": "बैंक पासबुक",
+        "description": "NPCI / Aadhaar seeded bank account enabled for DBT credits",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Self-registration online at pmkisan.gov.in portal via 'New Farmer Registration' or through local CSC / State Agriculture Department office.",
+    "applicationMethodHindi": "pmkisan.gov.in पोर्टल पर 'New Farmer Registration' के माध्यम से ऑनलाइन या नजदीकी सीएससी/कृषि विभाग कार्यालय में।",
+    "officialPortalUrl": "https://pmkisan.gov.in",
+    "officialInfoUrl": "https://agricoop.nic.in",
+    "sourceLink": "https://pmkisan.gov.in/NewHome.aspx",
+    "sourceReferences": ["Department of Agriculture and Farmers Welfare, Ministry of Agriculture & Farmers Welfare, GoI"],
+    "notes": "Face-authentication e-KYC is also available via the official PM-KISAN mobile app without visiting a center.",
+    "urgentAction": "Check e-KYC status and land seeding verification at pmkisan.gov.in using your Aadhaar number."
+  },
+  {
+    "id": "pm-fasal-bima-yojana",
+    "name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    "nameHindi": "प्रधानमंत्री फसल बीमा योजना (PMFBY)",
+    "alternativeNames": ["PMFBY", "Crop Insurance", "Fasal Bima", "Kisan Bima"],
+    "category": "Agriculture & Farmers",
+    "categoryHindi": "कृषि एवं फसल सुरक्षा",
+    "level": "Central & State Government",
+    "targetPopulation": "All farmers including sharecroppers and tenant farmers growing notified crops in notified areas",
+    "benefit": "Comprehensive crop insurance protection against non-preventable natural risks (drought, flood, pests, storms, post-harvest losses) with very low farmer premiums: only 1.5% for Rabi, 2% for Kharif, and 5% for commercial/horticultural crops.",
+    "benefitHindi": "प्राकृतिक आपदाओं, सूखे, बाढ़ व कीटों से फसल नष्ट होने पर पूरा बीमा मुआवजा। किसान का अंशदान केवल 1.5% (रबी) और 2% (खरीफ) रहता है।",
+    "eligibilitySummary": "All farmers (loanee and non-loanee) growing notified crops in areas notified by state governments.",
+    "eligibilitySummaryHindi": "अधिसूचित क्षेत्रों में अधिसूचित फसल उगाने वाले सभी किसान (ऋणी एवं गैर-ऋणी दोनों)।",
+    "lastUpdated": "Updated FY 2024–25",
+    "criteria": {
+      "minAge": 18,
+      "maxAge": 120,
+      "targetGroup": ["farmer", "family", "individual"],
+      "farmerOnly": true,
+      "applicableStates": ["All India"]
+    },
+    "exclusions": [
+      "Losses arising out of war, nuclear risks, malicious damage or preventable neglect"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Proof of identity and residence",
+        "mandatory": true
+      },
+      {
+        "name": "Land Record / Sowing Certificate (Girdawari / Khasra-Khatauni)",
+        "nameHindi": "खसरा खतौनी / बुवाई प्रमाण पत्र (गिरदावरी)",
+        "description": "Proof of cultivating notified crop in the notified season",
+        "mandatory": true
+      },
+      {
+        "name": "Bank Passbook",
+        "nameHindi": "बैंक पासबुक",
+        "description": "Aadhaar linked active bank account for claim credit",
+        "mandatory": true
+      },
+      {
+        "name": "Tenant Agreement / Self-Declaration (for sharecroppers)",
+        "nameHindi": "बटाईदार अनुबंध या स्व-घोषणा",
+        "description": "Required only if applicant is a non-landowning tenant farmer",
+        "mandatory": false
+      }
+    ],
+    "applicationMethod": "Apply via National Crop Insurance Portal (pmfby.gov.in), through CSC center, or at your bank branch before the seasonal cutoff deadline.",
+    "applicationMethodHindi": "pmfby.gov.in पोर्टल पर, नजदीकी सीएससी पर या अपनी बैंक शाखा में बुवाई के बाद निर्धारित कट-ऑफ तिथि से पहले।",
+    "officialPortalUrl": "https://pmfby.gov.in",
+    "officialInfoUrl": "https://agricoop.nic.in/en/PMFBY",
+    "sourceLink": "https://pmfby.gov.in/farmerRegistrationForm",
+    "sourceReferences": ["Ministry of Agriculture & Farmers Welfare, Operational Guidelines for PMFBY"],
+    "notes": "Intimation of localized crop damage must be reported within 72 hours via the Crop Insurance App or toll-free 14447.",
+    "urgentAction": "Enroll for crop insurance on pmfby.gov.in before the seasonal sowing cut-off date."
+  },
+  {
+    "id": "pm-svanidhi-micro-credit",
+    "name": "PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)",
+    "nameHindi": "पीएम स्ट्रीट वेंडर्स आत्मनिर्भर निधि (पीएम स्वनिधि)",
+    "alternativeNames": ["PM SVANidhi", "Street Vendor Loan", "Rehri Patri Loan", "Vendor Micro-Credit"],
+    "category": "Livelihood & Micro-Business",
+    "categoryHindi": "आजीविका एवं सूक्ष्म उद्यम",
+    "level": "Central Government Scheme (MoHUA)",
+    "targetPopulation": "Urban, peri-urban, and rural street vendors vending in urban areas",
+    "benefit": "Collateral-free working capital loan of ₹10,000 (1st tranche), ₹20,000 (2nd tranche), and ₹50,000 (3rd tranche) with 7% interest subsidy and up to ₹1,200 annual cash-back for digital transactions.",
+    "benefitHindi": "शहरी रेहड़ी-पटरी विक्रेताओं को ₹10,000, ₹20,000 और ₹50,000 तक का बिना गारंटी का वर्किंग कैपिटल लोन, 7% ब्याज सब्सिडी के साथ।",
+    "eligibilitySummary": "Street vendors possessing Certificate of Vending / ID card issued by Urban Local Bodies (ULBs) or vending prior to March 2020.",
+    "eligibilitySummaryHindi": "शहरी क्षेत्रों में रेहड़ी, पटरी, ठेला, फेरी लगाने वाले विक्रेता जिनके पास नगरपालिका का वेंडिंग प्रमाण पत्र या सिफारिश पत्र (LoR) हो।",
+    "lastUpdated": "Updated FY 2024–25",
+    "criteria": {
+      "minAge": 18,
+      "maxAge": 120,
+      "targetGroup": ["street_vendor", "individual", "low-income"],
+      "streetVendorOnly": true,
+      "applicableStates": ["All India"]
+    },
+    "exclusions": [
+      "Non-vendors or individuals not actively engaged in street vending activities"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Proof of identity linked with mobile number",
+        "mandatory": true
+      },
+      {
+        "name": "Vending Certificate / Identity Card / Letter of Recommendation (LoR)",
+        "nameHindi": "वेंडिंग प्रमाण पत्र या नगरपालिका सिफारिश पत्र (LoR)",
+        "description": "Issued by Urban Local Body / Town Vending Committee (TVC)",
+        "mandatory": true
+      },
+      {
+        "name": "Bank Account Details",
+        "nameHindi": "बैंक खाता विवरण",
+        "description": "Savings bank account for loan disbursement and subsidy credit",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Apply online at pmsvanidhi.mohua.gov.in or through any nationalized bank branch / Common Service Centre / ULB office.",
+    "applicationMethodHindi": "pmsvanidhi.mohua.gov.in पोर्टल पर ऑनलाइन, किसी भी बैंक शाखा में या नजदीकी सीएससी केंद्र पर।",
+    "officialPortalUrl": "https://pmsvanidhi.mohua.gov.in",
+    "officialInfoUrl": "https://mohua.gov.in",
+    "sourceLink": "https://pmsvanidhi.mohua.gov.in/Home/Schemes",
+    "sourceReferences": ["Ministry of Housing and Urban Affairs, Government of India"],
+    "notes": "Timely repayment of each tranche qualifies the vendor for a doubled credit limit without any prepayment penalties.",
+    "urgentAction": "Apply online at pmsvanidhi.mohua.gov.in with your Aadhaar and ULB Vending Certificate."
+  },
+  {
+    "id": "deendayal-antyodaya-nrlm",
+    "name": "Deendayal Antyodaya Yojana - National Rural Livelihoods Mission (DAY-NRLM / Lakhpati Didi)",
+    "nameHindi": "दीनदयाल अंत्योदय योजना - राष्ट्रीय ग्रामीण आजीविका मिशन (लखपति दीदी)",
+    "alternativeNames": ["DAY-NRLM", "Lakhpati Didi", "Mahila SHG Scheme", "Self Help Group Livelihood"],
+    "category": "Women & Livelihood",
+    "categoryHindi": "महिला सशक्तिकरण एवं आजीविका",
+    "level": "Central & State Scheme",
+    "targetPopulation": "Poor and vulnerable rural women organized into Self Help Groups (SHGs)",
+    "benefit": "Revolving Fund of ₹20,000 to ₹30,000 per SHG, Community Investment Fund up to ₹1.5 Lakh per SHG, bank credit linkage at subsidized interest (7% with subvention down to 4%), and livelihood training to earn at least ₹1 Lakh/year (Lakhpati Didi).",
+    "benefitHindi": "महिला स्वयं सहायता समूहों को परिक्रामी निधि (Revolving Fund), सस्ती ब्याज दर (4%-7%) पर बैंक लोन, तथा प्रतिवर्ष ₹1 लाख की स्थाई आय अर्जित करने हेतु 'लखपति दीदी' प्रशिक्षण।",
+    "eligibilitySummary": "Rural women belonging to poor households who join or form an affinity-based Self Help Group (10–20 women) in their village.",
+    "eligibilitySummaryHindi": "ग्रामीण क्षेत्रों की गरीब महिलाएं जो अपने गांव में 10-20 महिलाओं के स्वयं सहायता समूह (SHG) से जुड़ती हैं।",
+    "lastUpdated": "Updated FY 2024–25 (Active Lakhpati Didi Mission)",
+    "criteria": {
+      "minAge": 18,
+      "maxAge": 65,
+      "targetGroup": ["mother", "widow", "female", "low-income"],
+      "gender": "female",
+      "ruralOnly": true,
+      "applicableStates": ["All India"]
+    },
+    "exclusions": [
+      "Urban residents",
+      "Individuals not part of a registered rural Self Help Group"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Proof of identity and village residency",
+        "mandatory": true
+      },
+      {
+        "name": "SHG Membership Passbook / Resolution",
+        "nameHindi": "स्वयं सहायता समूह पासबुक",
+        "description": "Proof of active membership in village SHG and weekly thrift saving",
+        "mandatory": true
+      },
+      {
+        "name": "Individual / SHG Bank Account Passbook",
+        "nameHindi": "बैंक पासबुक",
+        "description": "Active savings account in commercial bank or RRB",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Connect with your Village Organization (VO) / Cluster Level Federation (CLF) / Gram Panchayat Community Resource Person (CRP) or Block Mission Management Unit (BMMU).",
+    "applicationMethodHindi": "अपने गांव की स्वयं सहायता समूह बैठक में, ग्राम संगठन (VO) या ब्लॉक मिशन प्रबंधन इकाई (BMMU) में संपर्क करें।",
+    "officialPortalUrl": "https://nrlm.gov.in",
+    "officialInfoUrl": "https://lakhpatididi.gov.in",
+    "sourceLink": "https://nrlm.gov.in/outerReportAction.do?methodName=showIndex",
+    "sourceReferences": ["Ministry of Rural Development, Deendayal Antyodaya Yojana - NRLM"],
+    "notes": "Covers diverse micro-enterprises including dairy, poultry, organic farming, tailoring, and digital banking (Bank Sakhi).",
+    "urgentAction": "Contact your village Community Resource Person (CRP) or Panchayat Secretary to join an active SHG."
+  },
+  {
+    "id": "pm-ujjwala-yojana",
+    "name": "Pradhan Mantri Ujjwala Yojana (PMUY 2.0)",
+    "nameHindi": "प्रधानमंत्री उज्ज्वला योजना (PMUY 2.0)",
+    "alternativeNames": ["PMUY", "Ujjwala Gas Connection", "Free LPG Scheme", "Ujjwala 2.0"],
+    "category": "Women & Social Security",
+    "categoryHindi": "महिला कल्याण एवं स्वच्छ ईंधन",
+    "level": "Central Government (MoPNG)",
+    "targetPopulation": "Adult women from BPL households, SC/ST, PMAY beneficiaries, and most backward classes",
+    "benefit": "Completely free LPG gas connection including security deposit for cylinder, pressure regulator, safety hose, domestic gas passbook (DGCC), plus first 14.2 kg LPG refill and hotplate (stove) at zero upfront cost, with ₹300 targeted subsidy per refill.",
+    "benefitHindi": "गरीब परिवारों की महिलाओं को पूरी तरह मुफ्त गैस कनेक्शन (सिलेंडर, चूल्हा, रेगुलेटर एवं पहली रिफिल मुफ्त), तथा हर रिफिल पर ₹300 की सीधी बैंक सब्सिडी।",
+    "eligibilitySummary": "Adult woman (aged 18+) from a poor household having no existing LPG connection in the same household.",
+    "eligibilitySummaryHindi": "गरीब परिवार की वयस्क महिला (18 वर्ष या अधिक) जिसके परिवार में पहले से कोई एलपीजी गैस कनेक्शन न हो।",
+    "lastUpdated": "Updated FY 2024–25 (Ujjwala 2.0)",
+    "criteria": {
+      "minAge": 18,
+      "maxAge": 120,
+      "targetGroup": ["mother", "widow", "female", "family"],
+      "gender": "female",
+      "incomeLevel": ["bpl", "low", "none"],
+      "requiresBplOrLowIncome": true,
+      "applicableStates": ["All India"]
+    },
+    "exclusions": [
+      "Any household that already has an active LPG connection registered under any family member's name",
+      "Male applicants (benefit is strictly in the woman's name)"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card of Applicant",
+        "nameHindi": "महिला आवेदक का आधार कार्ड",
+        "description": "Proof of identity and residential address",
+        "mandatory": true
+      },
+      {
+        "name": "Ration Card (establishing family composition)",
+        "nameHindi": "राशन कार्ड या परिवार रजिस्टर प्रति",
+        "description": "Document confirming household members and address",
+        "mandatory": true
+      },
+      {
+        "name": "Bank Passbook",
+        "nameHindi": "बैंक पासबुक",
+        "description": "Aadhaar linked bank account in applicant woman's name for DBT subsidy",
+        "mandatory": true
+      },
+      {
+        "name": "Self-Declaration of No Existing LPG Connection",
+        "nameHindi": "अन्य गैस कनेक्शन न होने का स्व-घोषणा पत्र",
+        "description": "Standard 14-point declaration form provided by LPG distributor",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Apply online at pmuy.gov.in (choose Indane, Bharatgas, or HP Gas) or submit physical application form at your nearest local LPG gas agency.",
+    "applicationMethodHindi": "pmuy.gov.in पोर्टल पर ऑनलाइन आवेदन करें अथवा अपने नजदीकी गैस डिस्ट्रीब्यूटर (इंडेन, भारतगैस, एचपी) के पास जाएं।",
+    "officialPortalUrl": "https://www.pmuy.gov.in",
+    "officialInfoUrl": "https://mopng.gov.in",
+    "sourceLink": "https://www.pmuy.gov.in/ujw2.html",
+    "sourceReferences": ["Ministry of Petroleum and Natural Gas, Government of India"],
+    "notes": "Migrant families can apply under Ujjwala 2.0 using a simple self-declaration without needing local ration card or domicile proof.",
+    "urgentAction": "Visit your nearest LPG distributor or apply online at pmuy.gov.in with your Aadhaar and Ration Card."
+  },
+  {
+    "id": "sukanya-samriddhi-yojana",
+    "name": "Sukanya Samriddhi Yojana (SSY / Beti Bachao Beti Padhao)",
+    "nameHindi": "सुकन्या समृद्धि योजना (SSY)",
+    "alternativeNames": ["SSY", "Girl Child Savings Scheme", "Beti Bachao Scheme"],
+    "category": "Child Welfare & Education",
+    "categoryHindi": "बालिका कल्याण एवं बचत",
+    "level": "Central Government Small Savings Scheme",
+    "targetPopulation": "Parents/legal guardians of girl children aged below 10 years",
+    "benefit": "Government-backed sovereign small savings account offering highest tax-free interest rate (currently 8.2% per annum), Section 80C deduction, and complete tax exemption on maturity (EEE status) for girl child education and marriage.",
+    "benefitHindi": "बालिका की शिक्षा व विवाह हेतु भारत सरकार की सर्वाधिक ब्याज दर (8.2%) वाली बचत योजना। पूर्णतः आयकर मुक्त (EEE स्थिति)।",
+    "eligibilitySummary": "Any parent or legal guardian can open an account in the name of a girl child from her birth up to the age of 10 years (maximum 2 girl children per family).",
+    "eligibilitySummaryHindi": "माता-पिता या अभिभावक 10 वर्ष तक की बेटी के नाम पर किसी भी डाकघर या अधिकृत बैंक में खाता खोल सकते हैं।",
+    "lastUpdated": "Updated FY 2024–25 (8.2% Interest Rate)",
+    "criteria": {
+      "minAge": 0,
+      "maxAge": 10,
+      "targetGroup": ["student", "family", "mother", "father"],
+      "applicableStates": ["All India"]
+    },
+    "exclusions": [
+      "Girl child aged above 10 years at the time of opening account",
+      "More than 2 accounts per family (except in case of twin/triplet girl births)"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Birth Certificate of Girl Child",
+        "nameHindi": "बालिका का जन्म प्रमाण पत्र",
+        "description": "Issued by municipal corporation or Registrar of Births & Deaths",
+        "mandatory": true
+      },
+      {
+        "name": "Aadhaar Card of Parent / Guardian",
+        "nameHindi": "अभिभावक का आधार कार्ड",
+        "description": "Proof of identity and residential address of guardian",
+        "mandatory": true
+      },
+      {
+        "name": "Passport photo of child and guardian",
+        "nameHindi": "बालिका व अभिभावक की फोटो",
+        "description": "Recent photograph for account opening KYC",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Open account at any Post Office branch or authorized public/private commercial bank (SBI, PNB, BoB, etc.) with a minimum initial deposit of ₹250.",
+    "applicationMethodHindi": "किसी भी डाकघर (Post Office) या अधिकृत बैंक शाखा में न्यूनतम ₹250 जमा करके खाता खोलें।",
+    "officialPortalUrl": "https://www.indiapost.gov.in",
+    "officialInfoUrl": "https://dea.gov.in",
+    "sourceLink": "https://www.myscheme.gov.in/schemes/ssy",
+    "sourceReferences": ["Department of Economic Affairs, Ministry of Finance, Government of India"],
+    "notes": "Partial withdrawal of up to 50% of the balance is permitted after the girl turns 18 for her higher education expenses.",
+    "urgentAction": "Visit your local Post Office or commercial bank branch with the child's birth certificate and your Aadhaar."
+  },
+  {
+    "id": "post-matric-scholarship",
+    "name": "Post-Matric Scholarship Scheme for SC/ST/OBC Students",
+    "nameHindi": "अनुसूचित जाति/जनजाति/अन्य पिछड़ा वर्ग हेतु पोस्ट-मैट्रिक छात्रवृत्ति",
+    "alternativeNames": ["PMS-SC", "PMS-ST", "PMS-OBC", "National Scholarship", "College Fee Waiver"],
+    "category": "Education & Student Financial Support",
+    "categoryHindi": "शिक्षा एवं छात्रवृत्ति",
+    "level": "Central & State Government",
+    "targetPopulation": "Students belonging to SC, ST, or OBC categories pursuing post-matriculation or higher education",
+    "benefit": "Full non-refundable compulsory course fee reimbursement plus monthly maintenance allowance ranging from ₹4,000 to ₹13,500 per year directly credited to student's bank account via DBT.",
+    "benefitHindi": "कक्षा 11वीं से लेकर स्नातक, स्नातकोत्तर, मेडिकल और इंजीनियरिंग तक पूरी कॉलेज ट्यूशन फीस प्रतिपूर्ति और ₹4,000 से ₹13,500 तक का वार्षिक मेंटेनेंस भत्ता।",
+    "eligibilitySummary": "Students belonging to SC/ST (annual family income under ₹2.5 Lakh) or OBC (annual family income under ₹1.5–₹2.5 Lakh) studying in recognized post-secondary courses.",
+    "eligibilitySummaryHindi": "एससी/एसटी (पारिवारिक आय ₹2.5 लाख तक) तथा ओबीसी छात्र जो कक्षा 11वीं, 12वीं, आईटीआई, डिप्लोमा, कॉलेज या यूनिवर्सिटी में अध्ययनरत हैं।",
+    "lastUpdated": "Updated FY 2024–25",
+    "criteria": {
+      "minAge": 15,
+      "maxAge": 35,
+      "targetGroup": ["student", "individual"],
+      "studentOnly": true,
+      "incomeLevel": ["bpl", "low", "none"],
+      "requiresBplOrLowIncome": true,
+      "applicableStates": ["All India"]
+    },
+    "exclusions": [
+      "Family income exceeding ₹2.50 Lakh per annum",
+      "Students receiving other government scholarships for the same course"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Caste Certificate (Jati Praman Patra)",
+        "nameHindi": "जाति प्रमाण पत्र",
+        "description": "Issued by competent revenue authority (Tehsildar/SDM)",
+        "mandatory": true
+      },
+      {
+        "name": "Income Certificate (Aay Praman Patra)",
+        "nameHindi": "आय प्रमाण पत्र",
+        "description": "Showing household income under ₹2.5 Lakh per annum",
+        "mandatory": true
+      },
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Aadhaar seeded bank account is compulsory for DBT fee credits",
+        "mandatory": true
+      },
+      {
+        "name": "Previous Qualifying Marksheet",
         "nameHindi": "पिछली कक्षा की अंकतालिका",
         "description": "Proof of passing previous exam with minimum passing marks",
         "mandatory": true
       },
       {
-        "name": "Family Income Certificate (Aay Praman Patra)",
-        "nameHindi": "सक्षम अधिकारी द्वारा आय प्रमाण पत्र",
-        "description": "Showing household income under ₹2.5 Lakh per annum",
-        "mandatory": true
-      },
-      {
-        "name": "College / Institute Admission Fee Receipt",
-        "nameHindi": "संस्थान में प्रवेश शुल्क रसीद",
-        "description": "Proof of active student enrollment",
-        "mandatory": true
-      },
-      {
-        "name": "Student's Bank Passbook (Aadhaar Seeded)",
-        "nameHindi": "छात्र का बैंक खाता पासबुक",
-        "description": "For DBT scholarship credit directly to student's account",
+        "name": "College Admission Fee Receipt & Bonafide Certificate",
+        "nameHindi": "कॉलेज प्रवेश रसीद व बोनाफाइड प्रमाण पत्र",
+        "description": "Proof of current active student enrollment in recognized institute",
         "mandatory": true
       }
     ],
-    "applicationMethod": "Apply online at National Scholarship Portal (scholarships.gov.in) or state scholarship portal (e.g. scholarship.up.gov.in in UP). College verification is required.",
-    "applicationMethodHindi": "राष्ट्रीय छात्रवृत्ति पोर्टल (scholarships.gov.in) या राज्य छात्रवृत्ति पोर्टल पर ऑनलाइन आवेदन करें। संस्थान द्वारा सत्यापन अनिवार्य है।",
+    "applicationMethod": "Apply online at National Scholarship Portal (scholarships.gov.in) or state scholarship portals (e-Kalyan, MahaDBT, UP Scholarship, SSP Karnataka).",
+    "applicationMethodHindi": "राष्ट्रीय छात्रवृत्ति पोर्टल (scholarships.gov.in) या राज्य छात्रवृत्ति पोर्टल (यूपी स्कॉलरशिप, महाडीबीटी, ई-कल्याण) पर ऑनलाइन।",
     "officialPortalUrl": "https://scholarships.gov.in",
+    "officialInfoUrl": "https://socialjustice.gov.in",
+    "sourceLink": "https://scholarships.gov.in/public/schemeGuidelines/Post_Matric_Scholarship_SC_2023.pdf",
+    "sourceReferences": ["Ministry of Social Justice and Empowerment, Ministry of Tribal Affairs"],
+    "notes": "State portals handle state-level verification; students must ensure Aadhaar NPCI seeding in their bank account.",
+    "urgentAction": "Register on scholarships.gov.in with your OTR (One Time Registration) and institute admission receipt."
+  },
+  {
+    "id": "national-means-cum-merit-scholarship",
+    "name": "National Means-cum-Merit Scholarship Scheme (NMMSS)",
+    "nameHindi": "राष्ट्रीय साधन-सह-योग्यता छात्रवृत्ति योजना (NMMSS)",
+    "alternativeNames": ["NMMSS", "Class 8 to 12 Scholarship", "Merit Scholarship for Poor Students"],
+    "category": "Education & Student Financial Support",
+    "categoryHindi": "शिक्षा एवं मेधावी छात्रवृत्ति",
+    "level": "Central Government Scheme (DoSEL)",
+    "targetPopulation": "Meritorious students from economically weaker sections studying in government/aided schools",
+    "benefit": "Scholarship of ₹12,000 per annum (₹1,000 per month) from Class 9 to Class 12 (total ₹48,000 across 4 years) to prevent school dropouts.",
+    "benefitHindi": "कक्षा 9 से 12 तक के मेधावी विद्यार्थियों को प्रतिवर्ष ₹12,000 (₹1,000 प्रति माह) की छात्रवृत्ति सीधे बैंक खाते में।",
+    "eligibilitySummary": "Class 8 students studying in government/local body/aided schools who score at least 55% marks and whose family annual income is not more than ₹3,500,000.",
+    "eligibilitySummaryHindi": "सरकारी स्कूलों के कक्षा 8 के विद्यार्थी जिन्होंने कम से कम 55% अंक प्राप्त किए हों और जिनकी पारिवारिक वार्षिक आय ₹3.5 लाख से कम हो।",
+    "lastUpdated": "Updated FY 2024–25",
+    "criteria": {
+      "minAge": 12,
+      "maxAge": 18,
+      "targetGroup": ["student", "individual"],
+      "studentOnly": true,
+      "incomeLevel": ["bpl", "low", "none"],
+      "requiresBplOrLowIncome": true,
+      "applicableStates": ["All India"]
+    },
+    "exclusions": [
+      "Students of Kendriya Vidyalayas (KVs), Jawahar Navodaya Vidyalayas (JNVs), and private schools",
+      "Family income exceeding ₹3.50 Lakh per annum"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card of Student",
+        "nameHindi": "विद्यार्थी का आधार कार्ड",
+        "description": "Proof of identity and residence",
+        "mandatory": true
+      },
+      {
+        "name": "Income Certificate",
+        "nameHindi": "आय प्रमाण पत्र",
+        "description": "Issued by competent revenue authority showing income under ₹3.5 Lakh",
+        "mandatory": true
+      },
+      {
+        "name": "Class 7 / 8 Marksheet",
+        "nameHindi": "कक्षा 7/8 की अंकतालिका",
+        "description": "Showing minimum 55% aggregate marks (50% for SC/ST)",
+        "mandatory": true
+      },
+      {
+        "name": "Student Bank Passbook",
+        "nameHindi": "विद्यार्थी की बैंक पासबुक",
+        "description": "Aadhaar seeded bank account in student's name for DBT credits",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Register through school for the state NMMSS selection test, and upon clearing, apply on scholarships.gov.in.",
+    "applicationMethodHindi": "स्कूल के माध्यम से राज्य स्तरीय NMMSS परीक्षा हेतु पंजीकरण करें, तथा परीक्षा उत्तीर्ण करने पर scholarships.gov.in पर आवेदन करें।",
+    "officialPortalUrl": "https://scholarships.gov.in",
+    "officialInfoUrl": "https://dsel.education.gov.in/scheme/nmmss",
     "sourceLink": "https://scholarships.gov.in",
-    "notes": "Must maintain required minimum attendance in college. Renewal applications for subsequent years are streamlined.",
-    "urgentAction": "Check the active application deadline on scholarships.gov.in and obtain your valid income certificate."
+    "sourceReferences": ["Department of School Education and Literacy, Ministry of Education, Government of India"],
+    "notes": "Selection is based on a statewide Mental Ability Test (MAT) and Scholastic Aptitude Test (SAT).",
+    "urgentAction": "Check the NMMSS Class 8 exam notification in your school and register with your school principal."
+  },
+  {
+    "id": "pmkvy-skill-training",
+    "name": "Pradhan Mantri Kaushal Vikas Yojana (PMKVY 4.0 / Skill India)",
+    "nameHindi": "प्रधानमंत्री कौशल विकास योजना (PMKVY 4.0)",
+    "alternativeNames": ["PMKVY", "Skill India", "Free Kaushal Training", "Skill Certification"],
+    "category": "Skill Development & Employment",
+    "categoryHindi": "कौशल विकास एवं रोजगार",
+    "level": "Central Government (MSDE / NSDC)",
+    "targetPopulation": "Unemployed youth and school/college dropouts seeking industry skills",
+    "benefit": "100% free industry-aligned skill training in modern domains (AI, Coding, Drones, Solar Tech, Healthcare, Retail, Manufacturing), government skill certification (NSQF aligned), assessment, and post-training placement support / financial reward.",
+    "benefitHindi": "आधुनिक क्षेत्रों (ड्रोन, सोलर, हेल्थकेयर, कोडिंग, रिटेल) में 100% मुफ्त कौशल प्रशिक्षण, सरकारी प्रमाणपत्र और रोजगार सहायता।",
+    "eligibilitySummary": "Any Indian youth aged 15 to 45 years who is unemployed or looking to upskill, having basic literacy (from 8th/10th/12th/Graduate depending on the course).",
+    "eligibilitySummaryHindi": "15 से 45 वर्ष का कोई भी बेरोजगार युवा या स्कूल ड्रॉपआउट जो उद्योग-प्रासंगिक कौशल सीखना चाहता हो।",
+    "lastUpdated": "Updated FY 2024–25 (PMKVY 4.0)",
+    "criteria": {
+      "minAge": 15,
+      "maxAge": 45,
+      "targetGroup": ["student", "individual", "farmer", "low-income"],
+      "applicableStates": ["All India"]
+    },
+    "exclusions": [
+      "Currently employed regular corporate/government employees not eligible for fresh skilling"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Proof of identity and age",
+        "mandatory": true
+      },
+      {
+        "name": "Educational Marksheet / Certificate (8th / 10th / 12th)",
+        "nameHindi": "शैक्षणिक योग्यता प्रमाण पत्र",
+        "description": "Depending on the prerequisite of the selected job role",
+        "mandatory": true
+      },
+      {
+        "name": "Bank Passbook Copy",
+        "nameHindi": "बैंक पासबुक",
+        "description": "Aadhaar-seeded bank account for travel allowance and stipend",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Register online on the Skill India Digital portal (skillindiadigital.gov.in) or visit nearest Pradhan Mantri Kaushal Kendra (PMKK).",
+    "applicationMethodHindi": "skillindiadigital.gov.in पोर्टल पर ऑनलाइन पंजीकरण करें अथवा नजदीकी प्रधानमंत्री कौशल केंद्र (PMKK) जाएं।",
+    "officialPortalUrl": "https://www.skillindiadigital.gov.in",
+    "officialInfoUrl": "https://www.pmkvyofficial.org",
+    "sourceLink": "https://msde.gov.in",
+    "sourceReferences": ["Ministry of Skill Development and Entrepreneurship (MSDE), NSDC"],
+    "notes": "Also offers Recognition of Prior Learning (RPL) certification for informally experienced craftspeople and workers.",
+    "urgentAction": "Create your Skill India Digital profile at skillindiadigital.gov.in and search local training centers."
+  },
+  {
+    "id": "national-apprenticeship-promotion",
+    "name": "National Apprenticeship Promotion Scheme (NAPS-2)",
+    "nameHindi": "राष्ट्रीय शिक्षुता संवर्धन योजना (NAPS-2)",
+    "alternativeNames": ["NAPS", "Apprenticeship Training", "Stipend Scheme for Youth"],
+    "category": "Skill Development & Employment",
+    "categoryHindi": "शिक्षुता एवं युवा रोजगार",
+    "level": "Central Government Scheme (MSDE)",
+    "targetPopulation": "ITI graduates, diploma holders, graduates, and 10th/12th pass youth seeking paid industry training",
+    "benefit": "On-the-job industrial apprenticeship training with government direct stipend support (up to ₹1,500/month DBT to apprentice account) in addition to industry stipend, leading to national apprenticeship certificate.",
+    "benefitHindi": "उद्योगों में ऑन-द-जॉब ट्रेनिंग के साथ प्रतिमाह स्टाइपेंड (जिसमें ₹1,500 प्रति माह सरकार द्वारा सीधे डीबीटी के जरिए देय है)।",
+    "eligibilitySummary": "Indian candidates aged 14+ years (18+ for hazardous industries) with minimum educational qualification of 5th/8th/10th/12th/ITI/Diploma/Degree depending on trade.",
+    "eligibilitySummaryHindi": "14 वर्ष से अधिक आयु के युवा (आईटीआई, डिप्लोमा, 10वीं/12वीं या ग्रेजुएट) जो उद्योगों में स्टाइपेंड के साथ प्रशिक्षण पाना चाहते हैं।",
+    "lastUpdated": "Updated FY 2024–25",
+    "criteria": {
+      "minAge": 14,
+      "maxAge": 40,
+      "targetGroup": ["student", "individual"],
+      "applicableStates": ["All India"]
+    },
+    "exclusions": [
+      "Candidates who have already completed an apprenticeship contract in the same trade"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Proof of identity and age",
+        "mandatory": true
+      },
+      {
+        "name": "Educational / ITI / Diploma / Degree Certificate",
+        "nameHindi": "शैक्षणिक / आईटीआई / डिप्लोमा प्रमाण पत्र",
+        "description": "Proof of required educational qualification",
+        "mandatory": true
+      },
+      {
+        "name": "Aadhaar Linked Bank Passbook",
+        "nameHindi": "आधार लिंक बैंक पासबुक",
+        "description": "For direct stipend subsidy transfer under DBT",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Register on the National Apprenticeship Portal (apprenticeshipindia.gov.in), create apprentice profile, and apply to listed company vacancies.",
+    "applicationMethodHindi": "apprenticeshipindia.gov.in पोर्टल पर पंजीकरण करें, अपनी प्रोफाइल पूरी करें और कंपनियों की रिक्तियों में आवेदन करें।",
+    "officialPortalUrl": "https://www.apprenticeshipindia.gov.in",
+    "officialInfoUrl": "https://msde.gov.in",
+    "sourceLink": "https://www.apprenticeshipindia.gov.in/candidate-registration",
+    "sourceReferences": ["Ministry of Skill Development and Entrepreneurship, Government of India"],
+    "notes": "Apprenticeship provides direct industry work experience and significantly increases chances of permanent job placement.",
+    "urgentAction": "Register as a Candidate at apprenticeshipindia.gov.in and complete e-KYC verification."
   }
 ]
