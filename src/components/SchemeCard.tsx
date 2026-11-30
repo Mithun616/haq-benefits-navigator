@@ -85,7 +85,7 @@ export function SchemeCard({
       {/* Benefit Box */}
       <div className="p-3.5 rounded-xl border border-black bg-neutral-50 space-y-1">
         <span className="text-[10px] uppercase font-black tracking-wider text-black">
-          Financial / Medical Benefit
+          Financial / Welfare Benefit
         </span>
         <p className={`font-black text-black ${isSenior ? 'text-lg' : 'text-sm'}`}>
           {language === 'hi' ? scheme.benefitHindi : scheme.benefit}
@@ -220,8 +220,15 @@ export function SchemeCard({
         </button>
       </div>
 
+      {/* Mandatory Scheme Result Disclaimer */}
+      <div className="p-2.5 rounded-md border border-neutral-200 bg-neutral-50 text-center">
+        <p className="text-[10px] sm:text-[11px] font-medium text-neutral-700">
+          “This is guidance only. Final eligibility and approval are decided by the official government department.”
+        </p>
+      </div>
+
       {/* Main Action Plan Button */}
-      <div className="pt-2">
+      <div className="pt-1">
         <button
           type="button"
           onClick={onSelectActionPlan}

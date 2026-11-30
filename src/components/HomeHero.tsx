@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { VoiceMicButton } from './VoiceMicButton';
 import { MicState, SupportedLanguage } from '../lib/types';
-import { Eye, Keyboard, ShieldCheck } from 'lucide-react';
+import { Eye, Keyboard, ShieldCheck, ArrowRight, Check } from 'lucide-react';
 
 interface HomeHeroProps {
   micState: MicState;
@@ -49,7 +49,7 @@ export function HomeHero({
       lang: 'hinglish' as const
     },
     {
-      label: 'Sample 3: Health & Ration (Bihar)',
+      label: 'Sample 3: Health & BPL (Bihar)',
       text: 'Hamare parivar ki income kam hai, hum Bihar mein rehte hain, aur aspatal ilaj ke liye card chahiye.',
       lang: 'hinglish' as const
     }
@@ -107,10 +107,26 @@ export function HomeHero({
 
       {/* Main Mic Card - Pure Minimal Black & White */}
       <div className={`bg-white rounded-2xl border border-black text-center ${isSenior ? 'p-8' : 'p-6'}`}>
-        {/* Live Interim Transcript */}
-        {interimTranscript && (
-          <div className="mb-4 p-3 rounded-lg border border-neutral-300 bg-neutral-50 text-sm text-neutral-800 italic">
-            "{interimTranscript}"
+        {/* Live Interim Transcript or Captured Transcript */}
+        {(interimTranscript || transcript) && (
+          <div className="mb-4 p-3 rounded-lg border border-black bg-neutral-50 text-sm text-black space-y-2 text-left">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-600">
+              Heard so far:
+            </span>
+            <p className="font-bold italic">
+              "{interimTranscript || transcript}"
+            </p>
+
+            {transcript && micState !== 'listening' && (
+              <button
+                type="button"
+                onClick={() => onSubmitText(transcript)}
+                className="w-full mt-2 py-2.5 px-3 rounded-md bg-black text-white text-xs font-bold hover:bg-neutral-800 flex items-center justify-center gap-1.5"
+              >
+                <span>Proceed with this speech</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         )}
 

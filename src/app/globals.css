@@ -15,17 +15,77 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Senior Citizen View Global Overrides */
+/* =========================================================
+   SENIOR CITIZEN VIEW (High Contrast, Large Targets, Scaled)
+   ========================================================= */
 .senior-mode {
-  font-size: 1.15rem;
-  line-height: 1.6;
+  font-size: 1.25rem !important;
+  line-height: 1.7 !important;
+}
+
+.senior-mode p,
+.senior-mode span,
+.senior-mode label,
+.senior-mode div {
+  letter-spacing: 0.015em;
+}
+
+.senior-mode .text-\[10px\],
+.senior-mode .text-\[11px\],
+.senior-mode .text-xs {
+  font-size: 0.95rem !important;
+  line-height: 1.4 !important;
+}
+
+.senior-mode .text-sm {
+  font-size: 1.15rem !important;
+  line-height: 1.5 !important;
+}
+
+.senior-mode .text-base {
+  font-size: 1.35rem !important;
+  line-height: 1.5 !important;
+}
+
+.senior-mode .text-lg {
+  font-size: 1.5rem !important;
+  line-height: 1.4 !important;
+}
+
+.senior-mode .text-xl {
+  font-size: 1.75rem !important;
+  line-height: 1.3 !important;
+}
+
+.senior-mode .text-2xl {
+  font-size: 2rem !important;
+  line-height: 1.25 !important;
+}
+
+.senior-mode .text-3xl {
+  font-size: 2.5rem !important;
+  line-height: 1.2 !important;
 }
 
 .senior-mode button {
-  letter-spacing: 0.02em;
+  min-height: 3.25rem;
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
 }
 
-/* Clean accessible scrollbar */
+.senior-mode input,
+.senior-mode select,
+.senior-mode textarea {
+  min-height: 3.25rem;
+  font-size: 1.15rem !important;
+  border-width: 2px !important;
+}
+
+.senior-mode svg {
+  transform: scale(1.15);
+}
+
+/* Accessible clean scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -36,10 +96,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #A1A1AA;
+  background: #71717A;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #71717A;
+  background: #000000;
 }

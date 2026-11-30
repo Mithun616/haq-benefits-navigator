@@ -2,15 +2,14 @@
 
 import React, { useState } from 'react';
 import { UserProfile, SupportedLanguage, IncomeLevel, FamilySituation } from '../lib/types';
-import { getEssentialFollowUpQuestion, FollowUpQuestion } from '../lib/extractor';
+import { getEssentialFollowUpQuestion, FollowUpQuestion, extractProfileFromText } from '../lib/extractor';
 import {
-  CheckCircle2,
   Edit3,
   Mic,
-  AlertCircle,
   HelpCircle,
   ArrowRight,
-  Sparkles
+  Sparkles,
+  Check
 } from 'lucide-react';
 
 interface DetailConfirmationProps {
@@ -31,7 +30,11 @@ export function DetailConfirmation({
   isSenior = false
 }: DetailConfirmationProps) {
   const [currentProfile, setCurrentProfile] = useState<UserProfile>(profile);
-  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [isEditingFields, setIsEditingFields] = useState<boolean>(false);
+  const [isEditingTranscript, setIsEditingTranscript] = useState<boolean>(false);
+  const [editableTranscript, setEditableTranscript] = useState<string>(
+    transcript || profile.rawTranscript || ''
+  );
 
   const followUpQuestion: FollowUpQuestion | null = getEssentialFollowUpQuestion(currentProfile);
 
@@ -43,6 +46,16 @@ export function DetailConfirmation({
     if (field === 'existingBenefits') updated.existingBenefits = value;
     if (field === 'disabilityStatus') updated.disabilityStatus = value;
     setCurrentProfile(updated);
+  };
+
+  const handleSaveTranscript = () => {
+    setIsEditingTranscript(false);
+    // Re-extract details from the edited transcript
+    const reExtracted = extractProfileFromText(editableTranscript, language);
+    setCurrentProfile({
+      ...reExtracted,
+      rawTranscript: editableTranscript
+    });
   };
 
   const handleSaveAndConfirm = () => {
@@ -64,44 +77,74 @@ export function DetailConfirmation({
         <p className={`text-neutral-600 ${isSenior ? 'text-base font-medium' : 'text-xs'}`}>
           {language === 'hi'
             ? 'कृपया जांचें कि आपकी बातचीत से समझी गई जानकारी सही है।'
-            : 'Please review the information extracted before matching schemes.'}
+            : 'Review the details extracted from your speech before matching schemes.'}
         </p>
 
-        {/* AI-Generated Guidance Badge if extracted with Gemini */}
+        {/* AI-Generated Guidance Badge */}
         {profile.isAiGenerated && (
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-neutral-300 bg-neutral-100 text-xs font-bold text-black mt-1">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>AI-generated guidance (Gemini NLU)</span>
+            <span>AI-generated guidance</span>
           </div>
         )}
       </div>
 
-      {/* Transcript Box */}
+      {/* Transcript Box with Edit Transcript capability */}
       <div className="rounded-2xl border border-black p-4 bg-white space-y-2">
-        <div className="flex items-center justify-between text-xs font-bold text-neutral-500 uppercase tracking-wider">
+        <div className="flex items-center justify-between text-xs font-bold text-neutral-600 uppercase tracking-wider">
           <span>{language === 'hi' ? 'आपकी आवाज़ का ट्रांसक्रिप्ट' : 'Voice Transcript'}</span>
-          <button
-            type="button"
-            onClick={onSpeakAgain}
-            className="text-black font-bold underline flex items-center gap-1"
-          >
-            <Mic className="w-3 h-3" />
-            <span>{language === 'hi' ? 'फिर से बोलें' : 'Speak again'}</span>
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsEditingTranscript(!isEditingTranscript)}
+              className="text-black font-bold underline flex items-center gap-1"
+            >
+              <Edit3 className="w-3 h-3" />
+              <span>{isEditingTranscript ? 'Cancel' : 'Edit text'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onSpeakAgain}
+              className="text-black font-bold underline flex items-center gap-1"
+            >
+              <Mic className="w-3 h-3" />
+              <span>{language === 'hi' ? 'फिर से बोलें' : 'Speak again'}</span>
+            </button>
+          </div>
         </div>
-        <p className={`font-medium text-black italic ${isSenior ? 'text-lg' : 'text-sm'}`}>
-          "{transcript || currentProfile.rawTranscript || 'No speech recorded'}"
-        </p>
+
+        {isEditingTranscript ? (
+          <div className="space-y-2">
+            <textarea
+              value={editableTranscript}
+              onChange={(e) => setEditableTranscript(e.target.value)}
+              rows={3}
+              className="w-full text-sm p-2 rounded-md border border-black bg-white text-black font-medium focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={handleSaveTranscript}
+              className="px-3 py-1.5 rounded-md bg-black text-white text-xs font-bold hover:bg-neutral-800 flex items-center gap-1"
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>Update Details from Text</span>
+            </button>
+          </div>
+        ) : (
+          <p className={`font-medium text-black italic ${isSenior ? 'text-lg' : 'text-sm'}`}>
+            "{editableTranscript || 'No speech recorded'}"
+          </p>
+        )}
       </div>
 
-      {/* Single Follow-Up Question Card if critical info is missing */}
+      {/* Single Follow-Up Question Card */}
       {followUpQuestion && (
         <div className="rounded-2xl border-2 border-black bg-neutral-50 p-4 space-y-3">
           <div className="flex items-start gap-2">
             <HelpCircle className="w-5 h-5 text-black shrink-0 mt-0.5" />
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-sm bg-black text-white">
-                One Quick Clarification
+                One Essential Follow-Up Question
               </span>
               <p className={`font-black text-black mt-1 ${isSenior ? 'text-xl' : 'text-sm'}`}>
                 {language === 'hi'
@@ -138,19 +181,19 @@ export function DetailConfirmation({
           </span>
           <button
             type="button"
-            onClick={() => setIsEditing(!isEditing)}
+            onClick={() => setIsEditingFields(!isEditingFields)}
             className="text-xs font-bold text-black underline underline-offset-2 flex items-center gap-1"
           >
             <Edit3 className="w-3.5 h-3.5" />
-            <span>{isEditing ? 'Done' : 'Edit details'}</span>
+            <span>{isEditingFields ? 'Done Editing' : 'Edit details'}</span>
           </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
           {/* Age */}
           <div className="p-3 rounded-xl border border-neutral-300 bg-neutral-50">
-            <span className="text-xs font-bold text-neutral-500 uppercase">Age (उम्र)</span>
-            {isEditing ? (
+            <span className="text-xs font-bold text-neutral-600 uppercase">Age (उम्र)</span>
+            {isEditingFields ? (
               <input
                 type="number"
                 value={currentProfile.age ?? ''}
@@ -172,8 +215,8 @@ export function DetailConfirmation({
 
           {/* State */}
           <div className="p-3 rounded-xl border border-neutral-300 bg-neutral-50">
-            <span className="text-xs font-bold text-neutral-500 uppercase">State (राज्य)</span>
-            {isEditing ? (
+            <span className="text-xs font-bold text-neutral-600 uppercase">State (राज्य)</span>
+            {isEditingFields ? (
               <input
                 type="text"
                 value={currentProfile.state ?? ''}
@@ -192,8 +235,8 @@ export function DetailConfirmation({
 
           {/* Income Level */}
           <div className="p-3 rounded-xl border border-neutral-300 bg-neutral-50">
-            <span className="text-xs font-bold text-neutral-500 uppercase">Income (आय स्तर)</span>
-            {isEditing ? (
+            <span className="text-xs font-bold text-neutral-600 uppercase">Income (आय स्तर)</span>
+            {isEditingFields ? (
               <select
                 value={currentProfile.incomeLevel ?? 'low'}
                 onChange={(e) =>
@@ -218,8 +261,8 @@ export function DetailConfirmation({
 
           {/* Beneficiary */}
           <div className="p-3 rounded-xl border border-neutral-300 bg-neutral-50">
-            <span className="text-xs font-bold text-neutral-500 uppercase">Beneficiary (लाभार्थी)</span>
-            {isEditing ? (
+            <span className="text-xs font-bold text-neutral-600 uppercase">Beneficiary (लाभार्थी)</span>
+            {isEditingFields ? (
               <select
                 value={currentProfile.familySituation ?? 'father'}
                 onChange={(e) =>
@@ -247,7 +290,7 @@ export function DetailConfirmation({
 
           {/* Existing Pension/Benefits */}
           <div className="p-3 rounded-xl border border-neutral-300 bg-neutral-50 sm:col-span-2">
-            <span className="text-xs font-bold text-neutral-500 uppercase">Existing Pension / Benefits</span>
+            <span className="text-xs font-bold text-neutral-600 uppercase">Existing Pension / Benefits</span>
             <p className={`font-black text-black mt-0.5 ${isSenior ? 'text-lg' : 'text-sm'}`}>
               {currentProfile.existingBenefits.includes('no-pension')
                 ? 'No prior pension received (Eligible for pension schemes)'

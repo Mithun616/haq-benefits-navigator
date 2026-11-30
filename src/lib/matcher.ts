@@ -153,8 +153,8 @@ export function matchSchemes(profile: UserProfile): SchemeMatch[] {
   // Sort descending by score
   matches.sort((a, b) => b.score - a.score);
 
-  // Return top matches (minimum 2, up to 4)
-  return matches.slice(0, 4);
+  // Return top 2–3 most relevant schemes
+  return matches.slice(0, 3);
 }
 
 export function generateActionPlan(scheme: Scheme, profile: UserProfile): ActionPlan {

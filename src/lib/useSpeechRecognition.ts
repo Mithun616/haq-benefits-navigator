@@ -41,21 +41,20 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
   const analyserRef = useRef<AnalyserNode | null>(null);
   const microphoneStreamRef = useRef<MediaStream | null>(null);
   const animFrameRef = useRef<number | null>(null);
+  const interimRef = useRef<string>('');
 
-  // Determine BCP 47 language code
   const getLangCode = useCallback((lang: SupportedLanguage) => {
     switch (lang) {
       case 'hi':
         return 'hi-IN';
       case 'hinglish':
-        return 'hi-IN'; // hi-IN recognizer in Chrome handles mixed Hinglish naturally
+        return 'hi-IN';
       case 'en':
       default:
         return 'en-IN';
     }
   }, []);
 
-  // Initialize Speech Recognition
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -89,6 +88,8 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
       }
 
       setInterimTranscript(interim);
+      interimRef.current = interim;
+
       if (final) {
         setTranscript((prev) => (prev ? `${prev} ${final}` : final));
         setMicState('processing');
@@ -100,7 +101,7 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
       if (event.error === 'not-allowed') {
         setMicState('denied');
         setErrorMessage(
-          'Microphone permission was denied. Please allow microphone access in your browser or type your details below.'
+          'Microphone permission was denied. Please allow microphone access in your browser or type below.'
         );
       } else if (event.error === 'no-speech') {
         setMicState('failed');
@@ -114,6 +115,13 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
 
     recognition.onend = () => {
       stopAudioAnalysis();
+      // If we had interim speech that wasn't finalized, commit it to transcript
+      if (interimRef.current && interimRef.current.trim()) {
+        const remaining = interimRef.current.trim();
+        setTranscript((prev) => (prev ? `${prev} ${remaining}` : remaining));
+        setMicState('processing');
+        interimRef.current = '';
+      }
       setInterimTranscript('');
       setMicState((current) => (current === 'listening' ? 'idle' : current));
     };
@@ -132,14 +140,12 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
     };
   }, [language, getLangCode]);
 
-  // Update speech recognition language when changed
   useEffect(() => {
     if (recognitionRef.current) {
       recognitionRef.current.lang = getLangCode(language);
     }
   }, [language, getLangCode]);
 
-  // Setup real-time audio visualizer if microphone is allowed
   const startAudioAnalysis = async () => {
     try {
       if (!navigator.mediaDevices?.getUserMedia) return;
@@ -172,7 +178,7 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
       };
       updateVolume();
     } catch {
-      // Audio stream error handled by recognition.onerror
+      // Audio stream error handled by speech recognition onerror
     }
   };
 
@@ -195,6 +201,7 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
   const startListening = useCallback(() => {
     setErrorMessage(null);
     setInterimTranscript('');
+    interimRef.current = '';
 
     if (!isSupported) {
       setMicState('unsupported');
@@ -205,7 +212,6 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
       recognitionRef.current?.start();
       startAudioAnalysis();
     } catch (err: any) {
-      // Already running or not allowed
       try {
         recognitionRef.current?.stop();
         setTimeout(() => {
@@ -225,12 +231,19 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
       // ignore
     }
     stopAudioAnalysis();
+    if (interimRef.current && interimRef.current.trim()) {
+      const remaining = interimRef.current.trim();
+      setTranscript((prev) => (prev ? `${prev} ${remaining}` : remaining));
+      interimRef.current = '';
+    }
+    setInterimTranscript('');
     setMicState('idle');
   }, []);
 
   const resetTranscript = useCallback(() => {
     setTranscript('');
     setInterimTranscript('');
+    interimRef.current = '';
     setErrorMessage(null);
     setMicState('idle');
   }, []);
@@ -238,10 +251,10 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
   const setTranscriptManual = useCallback((text: string) => {
     setTranscript(text);
     setInterimTranscript('');
+    interimRef.current = '';
     setMicState('idle');
   }, []);
 
-  // Text-To-Speech (TTS) for voice companion
   const speakText = useCallback(
     (text: string, lang: SupportedLanguage = language) => {
       if (typeof window === 'undefined' || !window.speechSynthesis) return;
@@ -249,7 +262,7 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = getLangCode(lang);
-      utterance.rate = 0.95; // slightly slower for senior accessibility
+      utterance.rate = 0.95;
 
       utterance.onstart = () => setIsSpeaking(true);
       utterance.onend = () => setIsSpeaking(false);
