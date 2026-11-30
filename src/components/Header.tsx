@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { SupportedLanguage } from '../lib/types';
+import { useTranslation } from '../lib/i18n/useTranslation';
+import { LanguageSelector } from './LanguageSelector';
 import { Volume2, VolumeX, RotateCcw, Eye, ShieldCheck } from 'lucide-react';
 
 interface HeaderProps {
@@ -25,12 +27,14 @@ export function Header({
   isSenior,
   onToggleSenior
 }: HeaderProps) {
+  const { t } = useTranslation();
+
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-card">
-      <div className={`max-w-6xl mx-auto px-4 sm:px-6 ${isSenior ? 'py-4' : 'py-3.5'} flex items-center justify-between gap-3`}>
+      <div className={`max-w-6xl mx-auto px-4 sm:px-6 ${isSenior ? 'py-4' : 'py-3'} flex items-center justify-between gap-3`}>
         {/* Brand */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-civic-navy flex items-center justify-center text-white font-black text-xl shadow-xs">
+          <div className="w-10 h-10 rounded-xl bg-civic-navy flex items-center justify-center text-white font-black text-xl shadow-xs shrink-0">
             H
           </div>
           <div>
@@ -40,12 +44,12 @@ export function Header({
               </span>
               <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-civic-teal-50 text-civic-teal-700 border border-civic-teal-100">
                 <ShieldCheck className="w-3 h-3 text-civic-teal-600" />
-                Civic Navigator
+                {t.nav.badge}
               </span>
             </div>
             {!isSenior && (
-              <p className="text-xs font-medium text-slate-500 hidden sm:block">
-                Your benefits. Your voice. Your rights.
+              <p className="text-xs font-medium text-slate-500 hidden md:block">
+                {t.nav.tagline}
               </p>
             )}
           </div>
@@ -58,54 +62,24 @@ export function Header({
             type="button"
             onClick={onToggleSenior}
             aria-pressed={isSenior}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-semibold transition-all ${
               isSenior
-                ? 'bg-civic-navy text-white border-civic-navy shadow-xs'
-                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                ? 'bg-civic-navy text-white border-civic-navy shadow-xs text-sm py-2'
+                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 text-xs'
             }`}
-            title="Senior Citizen View (Larger text, buttons & spacing)"
+            title="Senior Citizen View"
           >
-            <Eye className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Senior View:</span>
-            <span>{isSenior ? 'ON' : 'OFF'}</span>
+            <Eye className={isSenior ? 'w-4 h-4' : 'w-3.5 h-3.5'} />
+            <span className="hidden lg:inline">{t.nav.seniorView}:</span>
+            <span>{isSenior ? t.nav.seniorViewOn : t.nav.seniorViewOff}</span>
           </button>
 
-          {/* Language Selector */}
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
-            <button
-              type="button"
-              onClick={() => onLanguageChange('en')}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all ${
-                language === 'en'
-                  ? 'bg-white text-civic-navy shadow-xs border border-slate-200/80 font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => onLanguageChange('hinglish')}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all ${
-                language === 'hinglish'
-                  ? 'bg-white text-civic-navy shadow-xs border border-slate-200/80 font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Hing
-            </button>
-            <button
-              type="button"
-              onClick={() => onLanguageChange('hi')}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all ${
-                language === 'hi'
-                  ? 'bg-white text-civic-navy shadow-xs border border-slate-200/80 font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              हिन्दी
-            </button>
-          </div>
+          {/* 12-Language Selector Component */}
+          <LanguageSelector
+            currentLanguage={language}
+            onLanguageChange={onLanguageChange}
+            isSenior={isSenior}
+          />
 
           {/* Speaker Audio Guide Toggle */}
           <button
@@ -114,12 +88,16 @@ export function Header({
             className={`p-2 rounded-xl border transition-colors ${
               voiceGuideEnabled
                 ? 'bg-civic-teal-50 border-civic-teal-200 text-civic-teal-700'
-                : 'bg-slate-50 border-slate-200 text-slate-400'
-            }`}
-            title={voiceGuideEnabled ? 'Voice assistance enabled' : 'Voice assistance muted'}
+                : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-slate-600'
+            } ${isSenior ? 'p-2.5' : 'p-2'}`}
+            title={voiceGuideEnabled ? t.nav.voiceGuideActive : t.nav.voiceGuide}
             aria-label="Toggle voice guidance"
           >
-            {voiceGuideEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            {voiceGuideEnabled ? (
+              <Volume2 className={isSenior ? 'w-5 h-5' : 'w-4 h-4'} />
+            ) : (
+              <VolumeX className={isSenior ? 'w-5 h-5' : 'w-4 h-4'} />
+            )}
           </button>
 
           {/* Reset / Start Over */}
@@ -127,11 +105,13 @@ export function Header({
             <button
               type="button"
               onClick={onClearConversation}
-              className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-red-600 hover:border-red-200 transition-colors"
-              title="Start again / Clear conversation"
-              aria-label="Start over"
+              className={`rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-rose-600 hover:border-rose-200 transition-colors ${
+                isSenior ? 'p-2.5' : 'p-2'
+              }`}
+              title={t.nav.clearChat}
+              aria-label={t.nav.clearChat}
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className={isSenior ? 'w-5 h-5' : 'w-4 h-4'} />
             </button>
           )}
         </div>

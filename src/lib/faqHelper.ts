@@ -1,11 +1,60 @@
 import { Scheme, UserProfile, SupportedLanguage } from './types';
+import { getLocalizedScheme } from './i18n/schemeTranslations';
 
 export interface AnswerResponse {
+  answer: string;
   answerEn: string;
   answerHi: string;
-  answerHinglish: string;
   suggestions: string[];
 }
+
+const FAQ_SNIPPETS: Record<
+  string,
+  Record<SupportedLanguage, string>
+> = {
+  docsGeneral: {
+    en: 'Most welfare schemes require an Aadhaar card, active bank passbook, family income certificate, and residence proof.',
+    hi: 'अधिकांश कल्याणकारी योजनाओं के लिए आधार कार्ड, बैंक पासबुक, आय प्रमाण पत्र और निवास प्रमाण पत्र आवश्यक होता है।',
+    ta: 'பெரும்பாலான நலத்திட்டங்களுக்கு ஆதார் அட்டை, வங்கி கணக்கு புத்தகம், வருமானச் சான்றிதழ் மற்றும் இருப்பிடச் சான்று தேவை.',
+    te: 'చాలా సంక్షేమ పథకాలకు ఆధార్ కార్డు, బ్యాంక్ పాస్‌బుక్, ఆదాయ ధృవీకరణ పత్రం మరియు నివాస ధృవీకరణ అవసరం.',
+    ml: 'മിക്ക ക്ഷേമപദ്ധതികൾക്കും ആധാർ കാർഡ്, ബാങ്ക് പാസ്ബുക്ക്, വരുമാന സർട്ടിഫിക്കറ്റ്, താമസരേഖ എന്നിവ ആവശ്യമാണ്.',
+    kn: 'ಹೆಚ್ಚಿನ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳಿಗೆ ಆಧಾರ್ ಕಾರ್ಡ್, ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್, ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ ಮತ್ತು ವಾಸಸ್ಥಳ ದೃಢೀಕರಣ ಪತ್ರ ಬೇಕಾಗುತ್ತದೆ.',
+    bn: 'অধিকাংশ কল্যাণমূলক প্রকল্পের জন্য আধার কার্ড, ব্যাংক পাসবুক, আয় শংসাপত্র ও ঠিকানার প্রমাণ প্রয়োজন।',
+    mr: 'बहुतेक कल्याणकारी योजनांसाठी आधार कार्ड, बँक पासबुक, उत्पन्नाचा दाखला आणि रहिवासी दाखला आवश्यक असतो.',
+    gu: 'મોટાભાગની કલ્યાણકારી યોજનાઓ માટે આધાર કાર્ડ, બેંક પાસબુક, આવકનો દાખલો અને રહેઠાણનો પુરાવો જરૂરી છે.',
+    pa: 'ਜ਼ਿਆਦਾਤਰ ਭਲਾਈ ਸਕੀਮਾਂ ਲਈ ਆਧਾਰ ਕਾਰਡ, ਬੈਂਕ ਪਾਸਬੁੱਕ, ਆਮਦਨ ਸਰਟੀਫਿਕੇਟ ਅਤੇ ਰਿਹਾਇਸ਼ੀ ਸਬੂਤ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ।',
+    or: 'ଅଧିକାଂଶ କଲ୍ୟାଣକାରୀ ଯୋଜନା ପାଇଁ ଆଧାର କାର୍ଡ, ବ୍ୟାଙ୍କ ପାସବୁକ୍, ଆୟ ପ୍ରମାଣପତ୍ର ଓ ବାସସ୍ଥାନ ପ୍ରମାଣପତ୍ର ଆବଶ୍ୟକ।',
+    ur: 'زیادہ تر فلاحی اسکیموں کے لیے آدھار کارڈ، بینک پاس بک، انکم سرٹیفکیٹ اور رہائشی ثبوت درکار ہوتے ہیں۔'
+  },
+  aadhaarYes: {
+    en: 'Yes, an Aadhaar card linked to your active bank account (DBT/NPCI mapped) is required for identity verification and receiving direct monthly benefits.',
+    hi: 'हाँ, आधार कार्ड पहचान सत्यापन और सीधे बैंक खाते में सहायता (DBT) प्राप्त करने के लिए अनिवार्य है।',
+    ta: 'ஆம், நேரடி பணப் பரிமாற்றம் (DBT) மற்றும் அடையாள சரிபார்ப்பிற்கு ஆதார் அட்டையுடன் வங்கி கணக்கு இணைக்கப்பட்டிருக்க வேண்டும்.',
+    te: 'అవును, గుర్తింపు ధృవీకరణ మరియు బ్యాంక్ ఖాతాకు నేరుగా నిధుల బదిలీ (DBT) కోసం ఆధార్ అనుసంధానం తప్పనిసರಿ.',
+    ml: 'അതെ, തിരിച്ചറിയൽ പരിശോധനയ്ക്കും ഡിബിടി ആനുകൂല്യങ്ങൾ നേരിട്ട് ലഭിക്കുന്നതിനും ആധാർ കാർഡ് അത്യന്താപേക്ഷിതമാണ്.',
+    kn: 'ಹೌದು, ಗುರುತಿನ ಪರಿಶೀಲನೆ ಮತ್ತು ನೇರ ನಗದು ವರ್ಗಾವಣೆಗೆ (DBT) ಆಧಾರ್ ಕಾರ್ಡ್ ಕಡ್ಡಾಯವಾಗಿದೆ.',
+    bn: 'হ্যাঁ, পরিচয় যাচাই এবং সরাসরি ব্যাংকে টাকা (DBT) পাওয়ার জন্য আধার কার্ড ও ব্যাংক অ্যাকাউন্ট সংযোগ বাধ্যতামূলক।',
+    mr: 'होय, ओळख पडताळणी आणि थेट बँक खात्यात पैसे (DBT) मिळवण्यासाठी आधार कार्ड आवश्यक आहे.',
+    gu: 'હા, ઓળખની ચકાસણી અને સીધા બેંક ખાતામાં સહાય (DBT) મેળવવા માટે આધાર કાર્ડ ફરજિયાત છે.',
+    pa: 'ਹਾਂ, ਪਛਾਣ ਦੀ ਪੜਤਾਲ ਅਤੇ ਸਿੱਧਾ ਬੈਂਕ ਖਾਤੇ ਵਿੱਚ ਪੈਸੇ (DBT) ਲੈਣ ਲਈ ਆਧਾਰ ਕਾਰਡ ਲਾਜ਼ਮੀ ਹੈ।',
+    or: 'ହଁ, ପରିଚୟ ଯାଞ୍ଚ ଏବଂ ସିଧାସଳଖ ବ୍ୟାଙ୍କ ଖାତାରେ ଟଙ୍କା (DBT) ପାଇବା ପାଇଁ ଆଧାର କାର୍ଡ ଅନିବାର୍ଯ୍ୟ।',
+    ur: 'ہاں، شناخت کی تصدیق اور براہ راست بینک میں رقم (DBT) حاصل کرنے کے لیے آدھار کارڈ لازمی ہے۔'
+  },
+  defaultHelp: {
+    en: 'I can help you find government schemes. Please tell me about your age, location, income, or the support you need.',
+    hi: 'मैं सरकारी योजनाएं खोजने में आपकी मदद कर सकता हूँ। कृपया मुझे अपनी उम्र, राज्य, आय या आवश्यक सहायता बताएं।',
+    ta: 'அரசு நலத்திட்டங்களை கண்டறிய நான் உதவ முடியும். உங்கள் வயது, மாநிலம் அல்லது தேவைப்படும் உதவியைக் கூறுங்கள்.',
+    te: 'నేను ప్రభుత్వ పథకాలను కనుగొనడంలో మీకు సహాయపడగలను. మీ వయస్సు, ప్రాంతం లేదా అవసరాన్ని తెలపండి.',
+    ml: 'സർക്കാർ പദ്ധതികൾ കണ്ടെത്താൻ എന്നെക്കൊണ്ട് സഹായിക്കാനാകും. നിങ്ങളുടെ പ്രായം, സംസ്ഥാനം, ആവശ്യങ്ങൾ എന്നിവ പറയൂ.',
+    kn: 'ಸರ್ಕಾರಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಲು ನಾನು ನಿಮಗೆ ಸಹಾಯ ಮಾಡಬಲ್ಲೆ. ನಿಮ್ಮ ವಯಸ್ಸು, ರಾಜ್ಯ ಅಥವಾ ಅಗತ್ಯತೆಗಳನ್ನು ತಿಳಿಸಿ.',
+    bn: 'আমি আপনাকে সরকারি প্রকল্প খুঁজে পেতে সাহায্য করতে পারি। আপনার বয়স, রাজ্য বা প্রয়োজনীয় সহায়তা জানান।',
+    mr: 'मी तुम्हाला सरकारी योजना शोधण्यात मदत करू शकतो. कृपया तुमचे वय, राज्य किंवा आवश्यक मदत सांगा.',
+    gu: 'હું તમને સરકારી યોજનાઓ શોધવામાં મદદ કરી શકું છું. કૃપા કરીને તમારી ઉંમર, રાજ્ય કે જરૂરિયાત જણાવો.',
+    pa: 'ਮੈਂ ਸਰਕਾਰੀ ਸਕੀਮਾਂ ਲੱਭਣ ਵਿੱਚ ਤੁਹਾਡੀ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਉਮਰ, ਸੂਬਾ ਜਾਂ ਲੋੜ ਦੱਸੋ।',
+    or: 'ମୁଁ ସରକାରୀ ଯୋଜନା ଖୋଜିବାରେ ଆପଣଙ୍କୁ ସାହାଯ୍ୟ କରିପାରିବି। ଆପଣଙ୍କ ବୟସ, ରାଜ୍ୟ କିମ୍ବା ଆବଶ୍ୟକତା କୁହନ୍ତୁ।',
+    ur: 'میں سرکاری اسکیمیں تلاش کرنے میں آپ کی مدد کر سکتا ہوں۔ براہ کرم اپنی عمر، ریاست یا ضرورت بتائیں۔'
+  }
+};
 
 export function answerUserQuestion(
   question: string,
@@ -14,37 +63,51 @@ export function answerUserQuestion(
   language: SupportedLanguage
 ): AnswerResponse {
   const q = question.toLowerCase().trim();
+  const locScheme = scheme ? getLocalizedScheme(scheme, language) : null;
 
-  // 1. Documents question: "What documents do I need?"
+  // 1. Documents question
   if (
     q.includes('document') ||
     q.includes('kagaz') ||
     q.includes('praman patra') ||
     q.includes('dastawez') ||
     q.includes('दस्तावेज') ||
-    q.includes('कागजात')
+    q.includes('ஆவணம்') ||
+    q.includes('పత్రాలు') ||
+    q.includes('രേഖകൾ') ||
+    q.includes('ದಾಖಲೆ') ||
+    q.includes('কাগজ') ||
+    q.includes('कागदपत्रे') ||
+    q.includes('દસ્તાવેજ') ||
+    q.includes('ਦਸਤਾਵੇਜ਼') ||
+    q.includes('ଦସ୍ତାବିଜ') ||
+    q.includes('دستاویز')
   ) {
-    if (scheme) {
+    if (scheme && locScheme) {
+      const docList = locScheme.requiredDocuments.map((d) => d.name).join(', ');
       const docListEn = scheme.requiredDocuments.map((d) => d.name).join(', ');
       const docListHi = scheme.requiredDocuments.map((d) => d.nameHindi).join(', ');
 
+      const answer = `${locScheme.name}: ${docList}.`;
+
       return {
+        answer,
         answerEn: `For ${scheme.name}, you need: ${docListEn}. Ensure your bank account is linked to your Aadhaar card for direct payments.`,
         answerHi: `${scheme.nameHindi} के लिए आवश्यक दस्तावेज हैं: ${docListHi}। सुनिश्चित करें कि आपका बैंक खाता आधार से जुड़ा हो।`,
-        answerHinglish: `${scheme.name} ke liye aapko yeh documents chahiye: ${docListEn}. Aapka bank account Aadhaar se linked hona zaroori hai.`,
         suggestions: ['Where should I apply?', 'Can I apply offline?', 'What is the next step?']
       };
     } else {
+      const answer = FAQ_SNIPPETS.docsGeneral[language] || FAQ_SNIPPETS.docsGeneral.en;
       return {
-        answerEn: `Most welfare schemes require an Aadhaar card, active bank passbook, family income certificate, and residence proof.`,
-        answerHi: `अधिकांश योजनाओं के लिए आधार कार्ड, बैंक पासबुक, आय प्रमाण पत्र और निवास प्रमाण पत्र आवश्यक होता है।`,
-        answerHinglish: `Aamtaur par Aadhaar card, bank passbook, aay praman patra aur niwas praman patra chahiye hota hai.`,
+        answer,
+        answerEn: FAQ_SNIPPETS.docsGeneral.en,
+        answerHi: FAQ_SNIPPETS.docsGeneral.hi,
         suggestions: ['Check schemes', 'Edit details']
       };
     }
   }
 
-  // 2. Where to apply / Offline application: "Where should I apply?", "Can I apply offline?"
+  // 2. Where to apply / Offline application
   if (
     q.includes('where') ||
     q.includes('apply') ||
@@ -54,19 +117,30 @@ export function answerUserQuestion(
     q.includes('csc') ||
     q.includes('center') ||
     q.includes('कहाँ') ||
-    q.includes('आवेदन')
+    q.includes('आवेदन') ||
+    q.includes('எங்கு') ||
+    q.includes('ఎక్కడ') ||
+    q.includes('എവിടെ') ||
+    q.includes('ಎಲ್ಲಿ') ||
+    q.includes('কোথায়') ||
+    q.includes('कुठे') ||
+    q.includes('ક્યાં') ||
+    q.includes('ਕਿੱਥੇ') ||
+    q.includes('କେଉଁଠି') ||
+    q.includes('کہاں')
   ) {
-    if (scheme) {
+    if (scheme && locScheme) {
+      const answer = `${locScheme.applicationMethod} (${scheme.officialPortalUrl})`;
       return {
-        answerEn: `You can apply online at ${scheme.officialPortalUrl}, or offline at your nearest Common Service Centre (CSC / Jan Seva Kendra) or your Gram Panchayat / Block Development Office (BDO).`,
+        answer,
+        answerEn: `You can apply online at ${scheme.officialPortalUrl}, or offline at your nearest Common Service Centre (CSC) or Gram Panchayat / Block Office.`,
         answerHi: `आप ${scheme.officialPortalUrl} पर ऑनलाइन या अपने नजदीकी जन सेवा केंद्र (CSC), ग्राम पंचायत या ब्लॉक विकास कार्यालय (BDO) में ऑफलाइन आवेदन कर सकते हैं।`,
-        answerHinglish: `Aap ${scheme.officialPortalUrl} par online ya apne paas ke Jan Seva Kendra (CSC), Gram Panchayat ya Block office jaakar offline form jama kar sakte hain.`,
         suggestions: ['What is the next step?', 'What documents do I need?', 'Download plan']
       };
     }
   }
 
-  // 3. What is the next step?: "What is the next step?"
+  // 3. What is the next step?
   if (
     q.includes('next step') ||
     q.includes('agla kadam') ||
@@ -74,93 +148,85 @@ export function answerUserQuestion(
     q.includes('what should i do') ||
     q.includes('what next') ||
     q.includes('अगला कदम') ||
-    q.includes('आगे क्या करें')
+    q.includes('அடுத்த படி') ||
+    q.includes('తదుపరి దశ') ||
+    q.includes('അടുത്ത പടി') ||
+    q.includes('ಮುಂದಿನ ಹಂತ') ||
+    q.includes('পরবর্তী পদক্ষেপ') ||
+    q.includes('पुढील पाऊल') ||
+    q.includes('આગળનું પગલું') ||
+    q.includes('ਅਗਲਾ ਕਦਮ') ||
+    q.includes('ପରବର୍ତ୍ତୀ ପଦକ୍ଷେପ') ||
+    q.includes('اگلا قدم')
   ) {
-    if (scheme) {
+    if (scheme && locScheme) {
+      const answer = locScheme.urgentAction;
       return {
+        answer,
         answerEn: `Your immediate next step is: ${scheme.urgentAction} Make photocopies of your Aadhaar card and bank passbook today.`,
         answerHi: `आपका अगला कदम है: ${scheme.urgentAction} आज ही अपने आधार कार्ड और बैंक पासबुक की फोटोकॉपी तैयार रखें।`,
-        answerHinglish: `Aapka agla step hai: ${scheme.urgentAction} Apne Aadhaar aur bank passbook ki photocopy ready rakhein.`,
         suggestions: ['Show documents', 'Where should I apply?', 'Can I apply offline?']
       };
     }
   }
 
-  // 4. Aadhaar card question: "Do I need an Aadhaar card?"
+  // 4. Aadhaar card question
   if (
     q.includes('aadhaar') ||
-    q.includes('adhar') ||
-    q.includes('आधार')
+    q.includes('aadhar') ||
+    q.includes('आधार') ||
+    q.includes('ஆதார்') ||
+    q.includes('ఆధార్') ||
+    q.includes('ആധാർ') ||
+    q.includes('ಆಧಾರ್') ||
+    q.includes('আধার') ||
+    q.includes('ਆਧਾਰ') ||
+    q.includes('ଆଧାର') ||
+    q.includes('آدھار')
   ) {
+    const answer = FAQ_SNIPPETS.aadhaarYes[language] || FAQ_SNIPPETS.aadhaarYes.en;
     return {
-      answerEn: `Yes, having an Aadhaar card linked to an active bank account (DBT/NPCI enabled) is mandatory for identity verification and receiving direct monthly benefits.`,
-      answerHi: `हाँ, आधार कार्ड पहचान सत्यापन और सीधे बैंक में आर्थिक सहायता (DBT) पाने के लिए अनिवार्य है। आपका बैंक खाता आधार से जुड़ा होना चाहिए।`,
-      answerHinglish: `Haan, identity verify karne aur DBT payment paane ke liye Aadhaar card aur bank account link hona mandatory hai.`,
+      answer,
+      answerEn: FAQ_SNIPPETS.aadhaarYes.en,
+      answerHi: FAQ_SNIPPETS.aadhaarYes.hi,
       suggestions: ['What documents do I need?', 'What is the next step?']
     };
   }
 
-  // 5. Family / Wife question: "Can my wife also apply?"
-  if (
-    q.includes('wife') ||
-    q.includes('patni') ||
-    q.includes('spouse') ||
-    q.includes('parivar') ||
-    q.includes('family member') ||
-    q.includes('पत्नी') ||
-    q.includes('परिवार')
-  ) {
-    if (scheme && scheme.id === 'pmjay-ayushman-bharat') {
-      return {
-        answerEn: `Yes. Under Ayushman Bharat, health coverage of up to ₹5 Lakh covers the entire family, including your wife and dependent children.`,
-        answerHi: `हाँ। आयुष्मान भारत योजना पूरे परिवार के लिए है, जिसमें आपकी पत्नी और बच्चे सभी शामिल हैं।`,
-        answerHinglish: `Haan. Ayushman Bharat poore parivar ke liye hota hai, jismein aapki patni aur bachhe shaamil hain.`,
-        suggestions: ['What documents do I need?', 'Where should I apply?']
-      };
-    } else if (scheme && scheme.category.toLowerCase().includes('pension')) {
-      return {
-        answerEn: `For individual old-age pensions, both husband and wife can apply separately if both are 60 years or older and meet the household income criteria.`,
-        answerHi: `वृद्धावस्था पेंशन के लिए यदि पति और पत्नी दोनों की आयु 60 वर्ष या उससे अधिक है और आय सीमा के अंतर्गत हैं, तो दोनों अलग-अलग आवेदन कर सकते हैं।`,
-        answerHinglish: `Old age pension ke liye agar pati aur patni dono 60+ hain aur low income category mein aate hain, toh dono separately apply kar sakte hain.`,
-        suggestions: ['What documents do I need?', 'What is the next step?']
-      };
-    } else {
-      return {
-        answerEn: `Family members can benefit depending on the scheme. Family-based schemes (like Ayushman or Ration) cover the household, while pensions are evaluated individually.`,
-        answerHi: `परिवार के सदस्य योजना के अनुसार लाभ पा सकते हैं। राशन और स्वास्थ्य योजनाएं पूरे परिवार को कवर करती हैं, जबकि पेंशन व्यक्तिगत रूप से मिलती है।`,
-        answerHinglish: `Ration aur Ayushman jaise schemes poore parivar ke liye hoti hain, jabki pension individual basis par milti hai.`,
-        suggestions: ['What documents do I need?', 'Explain this scheme']
-      };
-    }
-  }
-
-  // 6. Explain the scheme / Benefit inquiry: "Explain this scheme."
+  // 5. Explain the scheme
   if (
     q.includes('explain') ||
     q.includes('benefit') ||
     q.includes('fayda') ||
-    q.includes('paisa') ||
-    q.includes('kitna') ||
-    q.includes('how much') ||
     q.includes('samjhao') ||
-    q.includes('फायदा') ||
-    q.includes('समझाइए')
+    q.includes('விளக்கு') ||
+    q.includes('వివరించు') ||
+    q.includes('വിശദീകരിക്കുക') ||
+    q.includes('ವಿವರಿಸಿ') ||
+    q.includes('বুঝিয়ে বলুন') ||
+    q.includes('समजावून सांगा') ||
+    q.includes('સમજાવો') ||
+    q.includes('ਸਮਝਾਓ') ||
+    q.includes('ବୁଝାନ୍ତୁ') ||
+    q.includes('سمجھائیں')
   ) {
-    if (scheme) {
+    if (scheme && locScheme) {
+      const answer = `${locScheme.name}: ${locScheme.benefit} — ${locScheme.eligibilitySummary}`;
       return {
+        answer,
         answerEn: `${scheme.name}: ${scheme.benefit} Eligibility: ${scheme.eligibilitySummary}`,
         answerHi: `${scheme.nameHindi}: ${scheme.benefitHindi} पात्रता: ${scheme.eligibilitySummaryHindi}`,
-        answerHinglish: `${scheme.name}: ${scheme.benefit} Kaun paatra hai: ${scheme.eligibilitySummary}`,
         suggestions: ['What documents do I need?', 'Where should I apply?', 'Can I apply offline?']
       };
     }
   }
 
-  // 7. Unrelated question handling (as explicitly required by prompt)
+  // Default fallback
+  const answer = FAQ_SNIPPETS.defaultHelp[language] || FAQ_SNIPPETS.defaultHelp.en;
   return {
-    answerEn: `I can help you find government schemes. Please tell me about your age, location, income, or the support you need.`,
-    answerHi: `मैं सरकारी योजनाएं खोजने में आपकी मदद कर सकता हूँ। कृपया मुझे अपनी उम्र, राज्य, आय या आवश्यक सहायता के बारे में बताएं।`,
-    answerHinglish: `Main sarkari yojanaayein dhoondhne mein aapki madad kar sakta hoon. Kripya mujhe apni umar, state, income ya zaroori sahayata ke baare mein batayein.`,
+    answer,
+    answerEn: FAQ_SNIPPETS.defaultHelp.en,
+    answerHi: FAQ_SNIPPETS.defaultHelp.hi,
     suggestions: ['What documents do I need?', 'Where should I apply?', 'Explain this scheme']
   };
 }

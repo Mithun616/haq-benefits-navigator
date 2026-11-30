@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { ActionPlan, SupportedLanguage } from '../lib/types';
+import { useTranslation } from '../lib/i18n/useTranslation';
+import { getLocalizedScheme } from '../lib/i18n/schemeTranslations';
 import { generatePlanPDF, generatePlanPlainText } from '../lib/pdfGenerator';
 import {
   X,
@@ -31,7 +33,10 @@ export function ActionPlanModal({
   onClose,
   isSenior = false
 }: ActionPlanModalProps) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const locScheme = getLocalizedScheme(plan.scheme, language);
+
   const [checkedDocs, setCheckedDocs] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     plan.documentsToCollect.forEach((d) => {
@@ -83,24 +88,24 @@ export function ActionPlanModal({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-civic-teal-50 text-civic-teal-700 border border-civic-teal-200">
-                Personalised Application Plan
+                {t.actionPlan.modalTitle}
               </span>
               {plan.isAiGenerated && (
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-civic-teal-600" />
-                  AI-Assisted
+                  AI Verified
                 </span>
               )}
             </div>
             <h2 className={`font-black text-civic-navy mt-1 ${isSenior ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}>
-              {plan.scheme.name}
+              {locScheme.name}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors"
-            aria-label="Close action plan"
+            aria-label={t.actionPlan.closeButton}
           >
             <X className="w-5 h-5" />
           </button>
@@ -111,10 +116,10 @@ export function ActionPlanModal({
           {/* Highlighted Immediate Next Action */}
           <div className="p-4 rounded-2xl border border-civic-teal-200 bg-civic-teal-50/60 space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-civic-teal-800">
-              Immediate Next Action / आज का पहला कदम:
+              {t.actionPlan.immediateActionTitle}:
             </span>
             <p className={`font-bold text-slate-900 ${isSenior ? 'text-xl' : 'text-base'}`}>
-              {language === 'hi' ? plan.immediateNextActionHindi : plan.immediateNextAction}
+              {locScheme.urgentAction}
             </p>
           </div>
 
@@ -123,15 +128,12 @@ export function ActionPlanModal({
             <div className="flex items-center justify-between">
               <h3 className={`font-bold text-civic-navy uppercase tracking-wider flex items-center gap-2 ${isSenior ? 'text-base' : 'text-xs'}`}>
                 <FileCheck2 className="w-4 h-4 text-civic-teal-600" />
-                <span>1. Documents Checklist (Mark what you have)</span>
+                <span>{t.actionPlan.checklistTitle}</span>
               </h3>
-              <span className="text-xs text-slate-500 font-medium">
-                Tap items to check off
-              </span>
             </div>
 
             <div className="space-y-2.5">
-              {plan.documentsToCollect.map((doc, idx) => {
+              {locScheme.requiredDocuments.map((doc, idx) => {
                 const isChecked = !!checkedDocs[doc.name];
                 return (
                   <div
@@ -160,16 +162,16 @@ export function ActionPlanModal({
                         </span>
                         {doc.mandatory ? (
                           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
-                            Mandatory
+                            {t.actionPlan.mandatoryBadge}
                           </span>
                         ) : (
                           <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-200/80 text-slate-700">
-                            Optional
+                            {t.actionPlan.optionalBadge}
                           </span>
                         )}
                         {isChecked && (
                           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-civic-emerald-100 text-civic-emerald-800">
-                            Collected ✓
+                            {t.actionPlan.statusHave} ✓
                           </span>
                         )}
                       </div>
@@ -186,7 +188,7 @@ export function ActionPlanModal({
             <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2">
               <h3 className={`font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 ${isSenior ? 'text-sm' : 'text-xs'}`}>
                 <HelpCircle className="w-4 h-4 text-civic-teal-600" />
-                <span>Eligibility Conditions Still Needing Verification</span>
+                <span>{t.results.thingsToConfirm}</span>
               </h3>
               <ul className="text-xs sm:text-sm text-slate-700 space-y-1 list-disc list-inside">
                 {plan.eligibilityDetailsToConfirm.map((cond, idx) => (
@@ -200,7 +202,7 @@ export function ActionPlanModal({
           <div className="space-y-3">
             <h3 className={`font-bold text-civic-navy uppercase tracking-wider flex items-center gap-2 ${isSenior ? 'text-base' : 'text-xs'}`}>
               <Calendar className="w-4 h-4 text-civic-teal-600" />
-              <span>2. Application Steps in Order</span>
+              <span>{t.actionPlan.roadmapTitle}</span>
             </h3>
 
             <div className="space-y-3 pl-3 border-l-2 border-civic-teal-200">
@@ -229,11 +231,11 @@ export function ActionPlanModal({
           <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
               <Building className="w-4 h-4 text-civic-teal-600" />
-              <span>3. Where to Apply (Online & Offline Routes)</span>
+              <span>{t.actionPlan.whereToApplyTitle}</span>
             </h3>
             <div className="text-xs sm:text-sm space-y-1.5 text-slate-800">
               <div>
-                <strong className="text-slate-900">Official Portal: </strong>
+                <strong className="text-slate-900">{t.actionPlan.onlinePortalLabel} </strong>
                 <a
                   href={plan.officeAndPortal.portalUrl}
                   target="_blank"
@@ -245,12 +247,8 @@ export function ActionPlanModal({
                 </a>
               </div>
               <div>
-                <strong className="text-slate-900">Offline Centers: </strong>
-                <span>
-                  {language === 'hi'
-                    ? plan.officeAndPortal.offlineOfficeHindi
-                    : plan.officeAndPortal.offlineOffice}
-                </span>
+                <strong className="text-slate-900">{t.actionPlan.offlineCenterLabel} </strong>
+                <span>{locScheme.applicationMethod}</span>
               </div>
             </div>
           </div>
@@ -259,7 +257,7 @@ export function ActionPlanModal({
           <div className="p-4 rounded-2xl border border-civic-amber-200 bg-civic-amber-50/50 space-y-2">
             <span className="text-xs font-bold text-civic-amber-800 uppercase tracking-wider flex items-center gap-1.5">
               <ShieldAlert className="w-4 h-4 text-civic-amber-600" />
-              <span>Important Warnings:</span>
+              <span>{t.actionPlan.warningsTitle}:</span>
             </span>
             <ul className="text-xs sm:text-sm text-slate-800 space-y-1 list-disc list-inside">
               {plan.warningsAndLimitations.map((w, idx) => (
@@ -271,7 +269,7 @@ export function ActionPlanModal({
           {/* Mandatory Disclaimer */}
           <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-center">
             <p className="text-xs font-medium text-slate-600 leading-normal">
-              “This is guidance only. Final eligibility and approval are decided by the official government department.”
+              “{t.results.disclaimer}”
             </p>
           </div>
         </div>
@@ -285,7 +283,7 @@ export function ActionPlanModal({
               className="px-3 py-2 rounded-xl border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold flex items-center gap-1.5 transition-colors text-slate-700"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-civic-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
-              <span>{copied ? 'Copied' : 'Copy Text'}</span>
+              <span>{copied ? t.actionPlan.copiedNotice : t.actionPlan.copySummary}</span>
             </button>
 
             <button
@@ -295,7 +293,7 @@ export function ActionPlanModal({
               title="Print action plan"
             >
               <Printer className="w-3.5 h-3.5 text-slate-500" />
-              <span>Print View</span>
+              <span>{t.actionPlan.printPlan}</span>
             </button>
 
             <button
@@ -303,7 +301,7 @@ export function ActionPlanModal({
               onClick={handleDownloadText}
               className="px-3 py-2 rounded-xl border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold transition-colors text-slate-700 hidden sm:inline-block"
             >
-              Download .TXT
+              {t.actionPlan.downloadText}
             </button>
           </div>
 
@@ -315,7 +313,7 @@ export function ActionPlanModal({
             }`}
           >
             <Download className="w-4 h-4" />
-            <span>Download PDF Plan</span>
+            <span>{t.actionPlan.downloadPdf}</span>
           </button>
         </div>
       </div>

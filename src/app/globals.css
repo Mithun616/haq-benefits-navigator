@@ -10,7 +10,11 @@
 body {
   color: #0F172A;
   background-color: #FFFFFF;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter',
+    'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Telugu',
+    'Noto Sans Malayalam', 'Noto Sans Kannada', 'Noto Sans Bengali', 'Noto Sans Gujarati',
+    'Noto Sans Gurmukhi', 'Noto Sans Oriya', 'Noto Nastaliq Urdu', 'Noto Sans Arabic',
+    sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -19,6 +23,29 @@ body {
 *:focus-visible {
   outline: 2px solid #0D9488;
   outline-offset: 2px;
+}
+
+/* =========================================================
+   RTL STYLING (For Urdu and Right-to-Left scripts)
+   ========================================================= */
+html[dir="rtl"],
+body.rtl-mode {
+  direction: rtl;
+  text-align: right;
+}
+
+.rtl-mode input,
+.rtl-mode textarea {
+  text-align: right;
+  direction: rtl;
+}
+
+.rtl-mode .text-left {
+  text-align: right;
+}
+
+.rtl-mode .text-right {
+  text-align: left;
 }
 
 /* =========================================================

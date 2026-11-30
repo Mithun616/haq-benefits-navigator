@@ -2,23 +2,26 @@
 
 import React from 'react';
 import { ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
+import { useTranslation } from '../lib/i18n/useTranslation';
 
 interface FooterProps {
   onClear: () => void;
 }
 
 export function Footer({ onClear }: FooterProps) {
+  const { t } = useTranslation();
+
   return (
     <footer className="mt-16 border-t border-slate-200 bg-slate-50/60 py-10 px-4 text-center">
       <div className="max-w-4xl mx-auto space-y-5">
         {/* Transparency Notice */}
         <div className="p-4 rounded-2xl border border-slate-200 bg-white text-left space-y-1.5 shadow-card">
           <div className="flex items-center gap-2 text-xs font-bold text-civic-navy uppercase tracking-wider">
-            <ShieldCheck className="w-4 h-4 text-civic-teal-600" />
-            <span>Civic Technology Transparency Notice</span>
+            <ShieldCheck className="w-4 h-4 text-civic-teal-600 shrink-0" />
+            <span>{t.footer.transparency}</span>
           </div>
           <p className="text-xs text-slate-600 leading-relaxed font-normal">
-            HAQ is an independent, voice-first civic technology platform designed to assist elderly, rural, and first-generation digital citizens in discovering public welfare schemes. HAQ does not access restricted government databases, does not issue identity cards, and does not charge any fees. Official verification and approvals remain under the sole jurisdiction of designated state and central authorities.
+            {t.footer.disclaimerShort}
           </p>
         </div>
 
@@ -63,12 +66,12 @@ export function Footer({ onClear }: FooterProps) {
             className="text-xs text-slate-500 hover:text-red-700 underline underline-offset-2 inline-flex items-center gap-1.5 transition-colors font-medium"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            <span>Clear conversation and reset session data</span>
+            <span>{t.footer.clearButton}</span>
           </button>
         </div>
 
         <p className="text-[11px] text-slate-400 font-normal">
-          HAQ — Your benefits. Your voice. Your rights. • Accessible Indian Civic Tech
+          {t.footer.sourceAttribution}
         </p>
       </div>
     </footer>

@@ -47,8 +47,26 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
     switch (lang) {
       case 'hi':
         return 'hi-IN';
-      case 'hinglish':
-        return 'hi-IN';
+      case 'ta':
+        return 'ta-IN';
+      case 'te':
+        return 'te-IN';
+      case 'ml':
+        return 'ml-IN';
+      case 'kn':
+        return 'kn-IN';
+      case 'bn':
+        return 'bn-IN';
+      case 'mr':
+        return 'mr-IN';
+      case 'gu':
+        return 'gu-IN';
+      case 'pa':
+        return 'pa-IN';
+      case 'or':
+        return 'or-IN';
+      case 'ur':
+        return 'ur-IN';
       case 'en':
       default:
         return 'en-IN';
@@ -259,16 +277,32 @@ export function useSpeechRecognition(language: SupportedLanguage = 'en'): UseSpe
     (text: string, lang: SupportedLanguage = language) => {
       if (typeof window === 'undefined' || !window.speechSynthesis) return;
 
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = getLangCode(lang);
-      utterance.rate = 0.95;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        const targetLocale = getLangCode(lang);
+        utterance.lang = targetLocale;
+        utterance.rate = 0.95;
 
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
+        // Attempt to find a voice that matches target locale or language family
+        const voices = window.speechSynthesis.getVoices?.() || [];
+        const prefix = targetLocale.split('-')[0].toLowerCase();
+        const matchedVoice =
+          voices.find((v) => v.lang.toLowerCase() === targetLocale.toLowerCase()) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
 
-      window.speechSynthesis.speak(utterance);
+        if (matchedVoice) {
+          utterance.voice = matchedVoice;
+        }
+
+        utterance.onstart = () => setIsSpeaking(true);
+        utterance.onend = () => setIsSpeaking(false);
+        utterance.onerror = () => setIsSpeaking(false);
+
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        setIsSpeaking(false);
+      }
     },
     [language, getLangCode]
   );

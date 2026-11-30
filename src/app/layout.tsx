@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { TranslationProvider } from '../lib/i18n/useTranslation';
 
 export const metadata: Metadata = {
   title: 'HAQ - Voice-First Welfare Benefits Navigator for India',
   description:
-    'Find government schemes, documents, and step-by-step action plans using simple voice in English, Hindi, or Hinglish. Designed for senior citizens and rural residents.',
+    'Discover eligible Indian government welfare schemes, required documents, and step-by-step application guidance using voice or text across 12 Indian languages. Designed for senior citizens, low-income families, and rural communities.',
 };
 
 export const viewport: Viewport = {
@@ -21,8 +22,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 selection:bg-civic-blue-200">
-        {children}
+      <body className="min-h-screen bg-white text-slate-900 selection:bg-teal-100">
+        <TranslationProvider initialLanguage="en">
+          {children}
+        </TranslationProvider>
       </body>
     </html>
   );

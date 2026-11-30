@@ -3,8 +3,10 @@
 import React, { useState } from 'react';
 import { VoiceMicButton } from './VoiceMicButton';
 import { MicState, SupportedLanguage } from '../lib/types';
+import { useTranslation } from '../lib/i18n/useTranslation';
 import {
   Volume2,
+  VolumeX,
   Keyboard,
   ShieldCheck,
   ArrowRight,
@@ -13,7 +15,6 @@ import {
   FileCheck2,
   Compass,
   CheckCircle2,
-  Users,
   Eye
 } from 'lucide-react';
 
@@ -48,29 +49,9 @@ export function HomeHero({
   onToggleSenior,
   onReadInstructionsAloud
 }: HomeHeroProps) {
+  const { t, languageMeta } = useTranslation();
   const [showTextFallback, setShowTextFallback] = useState(false);
   const [textInput, setTextInput] = useState('');
-
-  const sampleQueries = [
-    {
-      title: 'Senior Citizen Pension (English)',
-      text: 'My father is 68 years old. We live in Uttar Pradesh. His income is low and he does not receive a pension.',
-      lang: 'en' as const,
-      category: 'Old-Age Support'
-    },
-    {
-      title: 'Hinglish Family Pension',
-      text: 'Mere papa 68 saal ke hain, hum Uttar Pradesh mein rehte hain, income kam hai, aur unhe pension nahi mil raha.',
-      lang: 'hinglish' as const,
-      category: 'Elderly / Low Income'
-    },
-    {
-      title: 'Healthcare & Rations (Bihar)',
-      text: 'Hamare parivar ki income kam hai, hum Bihar mein rehte hain, aur aspatal ilaj ke liye card chahiye.',
-      lang: 'hinglish' as const,
-      category: 'Health & Food'
-    }
-  ];
 
   const handleTextSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,9 +59,8 @@ export function HomeHero({
     onSubmitText(textInput.trim());
   };
 
-  const handleSelectSample = (sampleText: string, sampleLang: SupportedLanguage) => {
-    onLanguageChange(sampleLang);
-    onSubmitText(sampleText);
+  const handleSelectSample = (sampleQuery: string) => {
+    onSubmitText(sampleQuery);
   };
 
   return (
@@ -89,17 +69,15 @@ export function HomeHero({
       <div className="text-center max-w-3xl mx-auto space-y-3">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-civic-navy text-xs font-semibold shadow-xs">
           <Sparkles className="w-3.5 h-3.5 text-civic-teal-600" />
-          <span>India's Voice-First Welfare Benefits Navigator</span>
+          <span>{t.hero.badge}</span>
         </div>
 
-        <h1 className={`font-black tracking-tight text-civic-navy ${isSenior ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'}`}>
-          Your benefits. Your voice. Your rights.
+        <h1 className={`font-black tracking-tight text-civic-navy ${isSenior ? 'text-4xl sm:text-5xl leading-tight' : 'text-3xl sm:text-4xl'}`}>
+          {t.hero.title}
         </h1>
 
         <p className={`font-normal text-slate-600 max-w-2xl mx-auto ${isSenior ? 'text-xl' : 'text-base sm:text-lg'}`}>
-          {language === 'hi'
-            ? 'अपनी स्थिति बताएं। हम सरकारी कल्याणकारी योजनाओं और सहायता को खोजने में आपकी मदद करेंगे।'
-            : 'Tell us about your situation. We’ll help you discover government support you may qualify for.'}
+          {t.hero.subtitle}
         </p>
 
         {/* Read Instructions Aloud Button */}
@@ -110,7 +88,7 @@ export function HomeHero({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
           >
             <Volume2 className="w-3.5 h-3.5 text-civic-teal-600" />
-            <span>Read instructions aloud</span>
+            <span>{t.hero.instructionsButton}</span>
           </button>
         </div>
       </div>
@@ -122,10 +100,10 @@ export function HomeHero({
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-civic-teal-700">
-                Voice Assistant
+                {languageMeta.nativeName} ({languageMeta.name})
               </span>
               <p className="text-sm font-semibold text-slate-800">
-                Speak naturally. We're here to help.
+                {t.hero.step1Title}
               </p>
             </div>
 
@@ -140,7 +118,7 @@ export function HomeHero({
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
-              <span>{isSenior ? 'Senior: ON' : 'Senior: OFF'}</span>
+              <span>{isSenior ? t.nav.seniorViewOn : t.nav.seniorViewOff}</span>
             </button>
           </div>
 
@@ -148,7 +126,7 @@ export function HomeHero({
           {(interimTranscript || transcript) && (
             <div className="p-4 rounded-2xl border border-civic-teal-200 bg-civic-teal-50/50 space-y-2 text-left">
               <span className="text-[11px] font-bold uppercase tracking-wider text-civic-teal-800">
-                Heard so far:
+                {t.confirm.transcriptTitle}:
               </span>
               <p className="text-sm font-semibold text-slate-900 italic">
                 "{interimTranscript || transcript}"
@@ -160,7 +138,7 @@ export function HomeHero({
                   onClick={() => onSubmitText(transcript)}
                   className="w-full mt-2 py-2.5 px-4 rounded-xl bg-civic-navy text-white text-xs font-bold hover:bg-civic-navy-hover flex items-center justify-center gap-2 shadow-xs transition-all"
                 >
-                  <span>Confirm and Discover Schemes</span>
+                  <span>{t.confirm.confirmAction}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}
@@ -193,7 +171,7 @@ export function HomeHero({
             >
               <Keyboard className="w-3.5 h-3.5 text-slate-500" />
               <span>
-                {showTextFallback ? 'Hide typing form' : 'Cannot speak? Type your situation instead'}
+                {showTextFallback ? t.textFallback.toggleClose : t.textFallback.toggleOpen}
               </span>
             </button>
 
@@ -202,7 +180,7 @@ export function HomeHero({
                 <textarea
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
-                  placeholder="Example: My father is 68 years old, we live in Uttar Pradesh, low income, no pension..."
+                  placeholder={t.textFallback.placeholder}
                   rows={3}
                   className="w-full text-sm p-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-civic-teal-500 focus:border-civic-teal-500 transition-all"
                 />
@@ -211,7 +189,7 @@ export function HomeHero({
                   disabled={!textInput.trim()}
                   className="w-full py-3 px-4 rounded-xl bg-civic-navy text-white text-xs sm:text-sm font-bold hover:bg-civic-navy-hover disabled:opacity-40 transition-colors shadow-xs"
                 >
-                  Find Government Support
+                  {t.textFallback.submitBtn}
                 </button>
               </form>
             )}
@@ -220,23 +198,19 @@ export function HomeHero({
 
         {/* Right Column: Guidance & Sample Situations Panel */}
         <div className="lg:col-span-5 space-y-6">
-          {/* Quick Real-Life Sample Queries */}
+          {/* Quick Real-Life Sample Queries in active language */}
           <div className="bg-slate-50 rounded-3xl p-6 border border-slate-200/90 shadow-card space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
               <Compass className="w-4 h-4 text-civic-teal-600" />
-              <span>Try a realistic situation (One-click)</span>
+              <span>{t.hero.sampleSectionTitle}</span>
             </div>
 
-            <p className="text-xs text-slate-500">
-              Select an example to see how HAQ extracts details and matches schemes:
-            </p>
-
             <div className="space-y-2.5 pt-1">
-              {sampleQueries.map((sample, idx) => (
+              {t.samples.map((sample, idx) => (
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => handleSelectSample(sample.text, sample.lang)}
+                  onClick={() => handleSelectSample(sample.query)}
                   className="w-full text-left p-3 rounded-2xl bg-white border border-slate-200 hover:border-civic-teal-400 hover:shadow-xs transition-all group"
                 >
                   <div className="flex items-center justify-between">
@@ -244,68 +218,72 @@ export function HomeHero({
                       {sample.title}
                     </span>
                     <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                      {sample.category}
+                      {sample.tag}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 italic">
-                    "{sample.text}"
+                    "{sample.query}"
                   </p>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Three Simple Steps Overview */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-card space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-              How HAQ Works
+          {/* Three Simple Steps Card */}
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-card space-y-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              {t.hero.howItWorksTitle}
             </h3>
 
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3">
               <div className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-civic-navy text-white font-bold flex items-center justify-center shrink-0 text-xs">
+                <div className="w-7 h-7 rounded-full bg-civic-teal-50 text-civic-teal-700 font-bold text-xs flex items-center justify-center shrink-0 border border-civic-teal-100">
                   1
-                </span>
+                </div>
                 <div>
-                  <h4 className="font-bold text-slate-900">Explain your situation</h4>
-                  <p className="text-slate-500 text-[11px] mt-0.5">
-                    Speak your age, state, and needs in your own words.
+                  <h4 className="text-xs font-bold text-slate-900">
+                    {t.hero.step1Title}
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {t.hero.step1Desc}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-civic-teal-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">
+                <div className="w-7 h-7 rounded-full bg-civic-teal-50 text-civic-teal-700 font-bold text-xs flex items-center justify-center shrink-0 border border-civic-teal-100">
                   2
-                </span>
+                </div>
                 <div>
-                  <h4 className="font-bold text-slate-900">Confirm key facts</h4>
-                  <p className="text-slate-500 text-[11px] mt-0.5">
-                    Verify extracted details before any scheme is matched.
+                  <h4 className="text-xs font-bold text-slate-900">
+                    {t.hero.step2Title}
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {t.hero.step2Desc}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-civic-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">
+                <div className="w-7 h-7 rounded-full bg-civic-teal-50 text-civic-teal-700 font-bold text-xs flex items-center justify-center shrink-0 border border-civic-teal-100">
                   3
-                </span>
+                </div>
                 <div>
-                  <h4 className="font-bold text-slate-900">Get checklist & action plan</h4>
-                  <p className="text-slate-500 text-[11px] mt-0.5">
-                    Download official document checklist and application steps.
+                  <h4 className="text-xs font-bold text-slate-900">
+                    {t.hero.step3Title}
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {t.hero.step3Desc}
                   </p>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Privacy & Trust Assurance */}
-          <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 text-slate-600 text-xs flex items-start gap-3">
-            <ShieldCheck className="w-4 h-4 text-civic-teal-600 shrink-0 mt-0.5" />
-            <p className="text-[11px] leading-relaxed">
-              <strong>Privacy Assurance:</strong> Share only what is necessary to find relevant schemes. Your details stay in this prototype session and are never permanently stored.
-            </p>
+            {/* Privacy Assurance Note */}
+            <div className="pt-3 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-500">
+              <ShieldCheck className="w-4 h-4 text-civic-emerald-600 shrink-0" />
+              <span>{t.hero.privacyDesc}</span>
+            </div>
           </div>
         </div>
       </div>

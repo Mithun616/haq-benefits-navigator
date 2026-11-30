@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { MicState } from '../lib/types';
+import { useTranslation } from '../lib/i18n/useTranslation';
 import { Mic, MicOff, Loader2, RefreshCw, CheckCircle2, Volume2, HelpCircle } from 'lucide-react';
 
 interface VoiceMicButtonProps {
@@ -21,6 +22,8 @@ export function VoiceMicButton({
   language,
   isSenior = false
 }: VoiceMicButtonProps) {
+  const { t } = useTranslation();
+
   const isListening = state === 'listening';
   const isProcessing = state === 'processing';
   const isTranscriptReady = state === 'transcript_ready';
@@ -71,14 +74,14 @@ export function VoiceMicButton({
           disabled={isProcessing || isUnsupported}
           aria-label={
             isUnsupported
-              ? 'Speech recognition is not supported in this browser'
+              ? t.mic.unsupported
               : isDenied
-              ? 'Microphone permission denied, click to retry'
+              ? t.mic.denied
               : isListening
-              ? 'Listening to your voice, click to stop'
+              ? t.mic.ariaListening
               : isError
-              ? 'Microphone issue, tap to retry'
-              : 'Tap to speak'
+              ? t.mic.ariaRetry
+              : t.mic.ariaTapToSpeak
           }
           className={`relative z-10 ${buttonSizeClass} rounded-full flex flex-col items-center justify-center transition-all duration-300 transform active:scale-95 focus:outline-none focus:ring-4 ${
             isUnsupported
@@ -109,7 +112,7 @@ export function VoiceMicButton({
             <div className="flex flex-col items-center">
               <span className="w-5 h-5 bg-white rounded-md mb-1 animate-pulse" />
               <span className={`${isSenior ? 'text-xs' : 'text-[10px]'} font-bold uppercase tracking-wider text-white`}>
-                Done
+                {t.mic.listeningDone}
               </span>
             </div>
           ) : isTranscriptReady ? (
@@ -127,65 +130,49 @@ export function VoiceMicButton({
       </div>
 
       {/* State Label Below Button */}
-      <div className="mt-4 text-center">
+      <div className="mt-4 text-center max-w-sm sm:max-w-md px-2">
         {isListening ? (
           <div className="flex items-center justify-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-civic-teal-600 animate-ping" />
             <span className={`font-bold text-civic-teal-700 ${isSenior ? 'text-xl' : 'text-base'}`}>
-              {language === 'hi' ? 'सुन रहे हैं... बोलिए' : 'Listening... Speak naturally'}
+              {t.mic.listening}
             </span>
           </div>
         ) : isProcessing ? (
           <span className={`font-semibold text-civic-navy flex items-center justify-center gap-2 ${isSenior ? 'text-lg' : 'text-sm'}`}>
             <Loader2 className="w-4 h-4 animate-spin text-civic-teal-600" />
-            {language === 'hi' ? 'समझ रहे हैं...' : 'Understanding your situation...'}
+            {t.mic.processing}
           </span>
         ) : isTranscriptReady ? (
           <span className="font-bold text-civic-emerald-700 text-sm">
-            {language === 'hi' ? 'आवाज़ रिकॉर्ड हो गई है' : 'Speech captured successfully'}
+            {t.mic.transcriptReady}
           </span>
         ) : isResponding ? (
           <span className="font-bold text-civic-blue-700 text-sm flex items-center justify-center gap-1.5">
             <Volume2 className="w-4 h-4 animate-pulse" />
-            <span>{language === 'hi' ? 'HAQ बोल रहा है...' : 'Reading guidance aloud...'}</span>
+            <span>{t.mic.responding}</span>
           </span>
         ) : isUnsupported ? (
           <div className="text-slate-600 text-xs sm:text-sm font-semibold p-2.5 rounded-xl bg-slate-100 border border-slate-200">
-            {language === 'hi'
-              ? 'इस ब्राउज़र में माइक उपलब्ध नहीं है। कृपया नीचे लिखकर बताएं।'
-              : 'Microphone is not supported in this browser. Please type your situation below.'}
+            {t.mic.unsupported}
           </div>
         ) : isDenied ? (
           <div className="text-amber-800 text-xs sm:text-sm font-semibold p-2.5 rounded-xl bg-amber-50 border border-amber-200">
-            {language === 'hi'
-              ? 'माइक की अनुमति नहीं मिली। कृपया ब्राउज़र सेटिंग्स में अनुमति दें या नीचे लिखें।'
-              : 'Microphone permission was denied. Tap to retry or use the text input below.'}
+            {t.mic.denied}
           </div>
-        ) : isFailed ? (
+        ) : isFailed || isError ? (
           <div className="text-rose-700 text-xs sm:text-sm font-semibold p-2 rounded-xl bg-rose-50 border border-rose-200">
-            {language === 'hi'
-              ? 'पहचानने में असमर्थ। कृपया पुनः प्रयास करें या नीचे लिखें।'
-              : 'Speech recognition failed. Tap to try again or use text input below.'}
-          </div>
-        ) : isError ? (
-          <div className="text-rose-700 text-xs sm:text-sm font-semibold p-2 rounded-xl bg-rose-50 border border-rose-200">
-            {language === 'hi'
-              ? 'आवाज़ स्पष्ट नहीं आई। पुनः प्रयास करें या नीचे लिखें।'
-              : 'Could not hear clearly. Tap to retry or use text input below.'}
+            {t.mic.failed}
           </div>
         ) : (
           <div className={`font-bold text-slate-800 ${isSenior ? 'text-xl' : 'text-base'}`}>
-            {language === 'hi'
-              ? 'माइक पर टैप करें और अपनी स्थिति बताएं'
-              : 'Tap the microphone and tell us about your situation'}
+            {t.mic.idle}
           </div>
         )}
 
-        {!isSenior && (
+        {!isSenior && !isListening && !isProcessing && !isError && !isDenied && !isUnsupported && (
           <p className="text-xs text-slate-500 mt-1">
-            {language === 'hi'
-              ? 'स्वाभाविक रूप से बोलें — हिन्दी, English या Hinglish'
-              : 'Speak naturally in English, Hindi, or Hinglish'}
+            {t.mic.idleSub}
           </p>
         )}
       </div>

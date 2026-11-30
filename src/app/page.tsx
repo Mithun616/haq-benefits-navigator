@@ -13,6 +13,7 @@ import { useSeniorMode } from '../lib/useSeniorMode';
 import { extractProfileFromText } from '../lib/extractor';
 import { matchSchemes, generateActionPlan } from '../lib/matcher';
 import { generatePlanPDF } from '../lib/pdfGenerator';
+import { useTranslation } from '../lib/i18n/useTranslation';
 import {
   UserProfile,
   SchemeMatch,
@@ -20,10 +21,10 @@ import {
   SupportedLanguage,
   Scheme
 } from '../lib/types';
-import { ArrowLeft, Bookmark, CheckCircle2, Sparkles, UserCheck } from 'lucide-react';
+import { ArrowLeft, Bookmark } from 'lucide-react';
 
 export default function HomePage() {
-  const [language, setLanguage] = useState<SupportedLanguage>('en');
+  const { language, setLanguage, t } = useTranslation();
   const [voiceGuideEnabled, setVoiceGuideEnabled] = useState<boolean>(true);
   const [currentStep, setCurrentStep] = useState<'home' | 'confirm' | 'results'>('home');
 
@@ -104,6 +105,26 @@ export default function HomePage() {
       const spokenCue =
         language === 'hi'
           ? 'हमने आपकी बात समझ ली है। कृपया निकाले गए विवरण की पुष्टि करें।'
+          : language === 'ta'
+          ? 'உங்கள் விவரங்கள் சேகரிக்கப்பட்டுள்ளன. தயவுசெய்து அவற்றை சரிபார்க்கவும்.'
+          : language === 'te'
+          ? 'మీ వివరాలు అర్థం చేసుకున్నాము. దయచేసి వివరాలను ధృవీకరించండి.'
+          : language === 'ml'
+          ? 'നിങ്ങളുടെ വിവരങ്ങൾ ശേഖരിച്ചിട്ടുണ്ട്. ദയവായി പരിശോധിക്കുക.'
+          : language === 'kn'
+          ? 'ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಪಡೆದುಕೊಳ್ಳಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ.'
+          : language === 'bn'
+          ? 'আমরা আপনার বিবরণ সংগ্রহ করেছি। অনুগ্রহ করে যাচাই করুন।'
+          : language === 'mr'
+          ? 'आम्ही आपली माहिती समजून घेतली आहे. कृपया तपशील तपासा.'
+          : language === 'gu'
+          ? 'અમે તમારી વિગતો સમજી લીધી છે. કૃપા કરીને વિગતો ચકાસો.'
+          : language === 'pa'
+          ? 'ਅਸੀਂ ਤੁਹਾਡੇ ਵੇਰਵੇ ਸਮਝ ਲਏ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਪੁਸ਼ਟੀ ਕਰੋ।'
+          : language === 'or'
+          ? 'ଆମେ ଆପଣଙ୍କ ବିବରଣୀ ବୁଝିପାରିଛୁ। ଦୟାକରି ଯାଞ୍ଚ କରନ୍ତୁ।'
+          : language === 'ur'
+          ? 'ہم نے آپ کی بات سمجھ لی ہے۔ براہ کرم تفصیلات کی تصدیق کریں۔'
           : 'Please review and confirm these extracted details.';
       speakText(spokenCue, language);
     }
@@ -127,6 +148,26 @@ export default function HomePage() {
       const spokenCue =
         language === 'hi'
           ? `आपके विवरण के आधार पर ${matches.length} योजनाएं मिली हैं।`
+          : language === 'ta'
+          ? `உங்கள் விவரங்களின் அடிப்படையில் ${matches.length} நலத்திட்டங்கள் கண்டறியப்பட்டுள்ளன.`
+          : language === 'te'
+          ? `మీ వివరాల ఆధారంగా ${matches.length} సంక్షేమ పథకాలు కనుగొనబడ్డాయి.`
+          : language === 'ml'
+          ? `നിങ്ങളുടെ വിവരങ്ങളുടെ അടിസ്ഥാനത്തിൽ ${matches.length} ക്ഷേമപദ്ധതികൾ കണ്ടെത്തിയിരിക്കുന്നു.`
+          : language === 'kn'
+          ? `ನಿಮ್ಮ ವಿವರಗಳ ಆಧಾರದ ಮೇಲೆ ${matches.length} ಕಲ್ಯಾಣ ಯೋಜನೆಗಳನ್ನು ಕಂಡುಕೊಳ್ಳಲಾಗಿದೆ.`
+          : language === 'bn'
+          ? `আপনার তথ্যের ভিত্তিতে ${matches.length}টি কল্যাণমূলক প্রকল্প পাওয়া গেছে।`
+          : language === 'mr'
+          ? `आपल्या माहितीनुसार ${matches.length} कल्याणकारी योजना आढळल्या आहेत.`
+          : language === 'gu'
+          ? `તમારી વિગતોના આધારે ${matches.length} યોજનાઓ મળી છે.`
+          : language === 'pa'
+          ? `ਤੁਹਾਡੇ ਵੇਰਵਿਆਂ ਦੇ ਆਧਾਰ ਤੇ ${matches.length} ਭਲਾਈ ਸਕੀਮਾਂ ਮਿਲੀਆਂ ਹਨ।`
+          : language === 'or'
+          ? `ଆପଣଙ୍କ ବିବରଣୀ ଆଧାରରେ ${matches.length} ଯୋଜନା ମିଳିଛି।`
+          : language === 'ur'
+          ? `آپ کی تفصیلات کی بنیاد پر ${matches.length} فلاحی اسکیمیں مل گئی ہیں۔`
           : `We found ${matches.length} matching welfare schemes for you.`;
       speakText(spokenCue, language);
     }
@@ -197,7 +238,27 @@ export default function HomePage() {
   const handleReadInstructionsAloud = () => {
     const text =
       language === 'hi'
-        ? 'HAQ में आपका स्वागत है। माइक बटन पर टैप करें और अपनी स्थिति स्वाभाविक रूप से बताएं। हम आपको सही सरकारी योजनाएं और दस्तावेज बताएंगे।'
+        ? 'HAQ में आपका स्वागत है। माइक बटन पर टैप करें और अपनी स्थिति बताएं। हम आपको सही सरकारी योजनाएं और दस्तावेज बताएंगे।'
+        : language === 'ta'
+        ? 'HAQ-க்கு நல்வரவு. மைக் பொத்தானை அழுத்தி உங்கள் தேவைகளை கூறுங்கள். உங்களுக்கு ஏற்ற அரசு திட்டங்களை கண்டறிய நாங்கள் உதவுவோம்.'
+        : language === 'te'
+        ? 'HAQ కి స్వాగతం. మైక్ బటన్ నొక్కి మీ వివరాలను తెలపండి. ప్రభుత్వ పథకాలు మరియు పత్రాలను తెలుసుకోవడంలో మేము సహాయపడతాము.'
+        : language === 'ml'
+        ? 'HAQ-ലേക്ക് സ്വാഗതം. മൈക്ക് ബട്ടൺ അമർത്തി നിങ്ങളുടെ സാഹചര്യം വ്യക്തമാക്കുക. സർക്കാർ പദ്ധതികൾ കണ്ടെത്താൻ ഞങ്ങൾ സഹായിക്കും.'
+        : language === 'kn'
+        ? 'HAQ ಗೆ ಸುಸ್ವಾಗತ. ಮೈಕ್ ಬಟನ್ ಒತ್ತಿ ನಿಮ್ಮ ವಿವರಗಳನ್ನು ತಿಳಿಸಿ. ನಾವು ಸೂಕ್ತ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳನ್ನು ಕಂಡುಕೊಳ್ಳಲು ಸಹಾಯ ಮಾಡುತ್ತೇವೆ.'
+        : language === 'bn'
+        ? 'HAQ-এ স্বাগতম। মাইক বোতাম টিপে আপনার পরিস্থিতি বলুন। আমরা সরকারি প্রকল্প এবং প্রয়োজনীয় কাগজপত্র খুঁজে পেতে সাহায্য করব।'
+        : language === 'mr'
+        ? 'HAQ मध्ये आपले स्वागत आहे. माइक बटण दाबा आणि आपली माहिती सांगा. आम्ही आपल्याला योग्य सरकारी योजना शोधण्यात मदत करू.'
+        : language === 'gu'
+        ? 'HAQ માં આપનું સ્વાગત છે. માઇક બટન દબાવો અને તમારી વિગત જણાવો. અમે તમને સરકારી યોજનાઓ શોધવામાં મદદ કરીશું.'
+        : language === 'pa'
+        ? 'HAQ ਵਿੱਚ ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ। ਮਾਈਕ ਬਟਨ ਦਬਾਓ ਅਤੇ ਆਪਣੀ ਸਥਿਤੀ ਦੱਸੋ। ਅਸੀਂ ਸਰਕਾਰੀ ਸਕੀਮਾਂ ਲੱਭਣ ਵਿੱਚ ਮਦਦ ਕਰਾਂਗੇ।'
+        : language === 'or'
+        ? 'HAQ କୁ ସ୍ୱାଗତ। ମାଇକ୍ ବଟନ୍ ଦବାଇ ଆପଣଙ୍କ ପରିସ୍ଥିତି କୁହନ୍ତୁ। ଆମେ ଉପଯୁକ୍ତ ସରକାରୀ ଯୋଜନା ଖୋଜିବାରେ ସାହାଯ୍ୟ କରିବୁ।'
+        : language === 'ur'
+        ? 'HAQ میں خوش آمدید۔ مائیک کا بٹن دبائیں اور اپنی صورتحال بیان کریں۔ ہم آپ کو سرکاری اسکیموں کی رہنمائی فراہم کریں گے۔'
         : 'Welcome to HAQ. Tap the microphone and tell us about your situation in your own words. We will help you find government schemes and documents.';
     speakText(text, language);
   };
@@ -233,7 +294,7 @@ export default function HomePage() {
               className="text-civic-teal-700 hover:text-civic-teal-800 font-bold flex items-center gap-1.5 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Back to previous step</span>
+              <span>{currentStep === 'results' ? t.confirm.backAction : t.confirm.speakAgain}</span>
             </button>
 
             {/* Stepper Dots */}
@@ -291,11 +352,11 @@ export default function HomePage() {
             <div className="bg-slate-50 rounded-3xl p-6 border border-slate-200/90 shadow-card space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-full bg-civic-emerald-600 text-white text-xs font-bold flex items-center justify-center">
+                  <span className="w-6 h-6 rounded-full bg-civic-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
                     3
                   </span>
                   <h2 className={`font-black text-civic-navy ${isSenior ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}>
-                    {language === 'hi' ? 'आपके लिए योग्य सरकारी योजनाएं' : 'Matched Government Schemes'}
+                    {t.results.title}
                   </h2>
                 </div>
 
@@ -304,7 +365,7 @@ export default function HomePage() {
                   onClick={() => setCurrentStep('confirm')}
                   className="text-xs font-semibold text-civic-teal-700 hover:text-civic-teal-800 underline underline-offset-2"
                 >
-                  Edit confirmed details
+                  {t.confirm.backAction}
                 </button>
               </div>
 
@@ -312,16 +373,16 @@ export default function HomePage() {
               <p className={`text-slate-600 ${isSenior ? 'text-lg' : 'text-sm'}`}>
                 {matchedSchemes.length > 0 ? (
                   <>
-                    We identified <strong>{matchedSchemes.length} high-relevance schemes</strong> based on your confirmed circumstances:
+                    {t.results.subtitle}:
                     <span className="font-semibold text-slate-800 ml-1">
                       {userProfile.familySituation ? `${userProfile.familySituation}, ` : ''}
                       {userProfile.age ? `Age ${userProfile.age}, ` : ''}
                       {userProfile.state || 'All India'},
-                      {userProfile.incomeLevel ? ` ${userProfile.incomeLevel} income` : ''}.
+                      {userProfile.incomeLevel ? ` ${userProfile.incomeLevel}` : ''}.
                     </span>
                   </>
                 ) : (
-                  'No exact matching schemes found. Adjust your details to expand your search.'
+                  t.results.noMatchesDesc
                 )}
               </p>
 
@@ -329,7 +390,7 @@ export default function HomePage() {
               {savedSchemeIds.length > 0 && (
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
                   <Bookmark className="w-3.5 h-3.5 fill-civic-teal-600 text-civic-teal-600" />
-                  <span>{savedSchemeIds.length} scheme(s) bookmarked in your session</span>
+                  <span>{savedSchemeIds.length} {t.results.savedScheme}</span>
                 </div>
               )}
             </div>
@@ -357,14 +418,17 @@ export default function HomePage() {
               ) : (
                 <div className="p-8 rounded-3xl border border-slate-200 bg-white text-center space-y-3">
                   <p className="text-base font-semibold text-slate-800">
-                    No matching schemes found for these specific criteria.
+                    {t.results.noMatchesTitle}
+                  </p>
+                  <p className="text-sm text-slate-500">
+                    {t.results.noMatchesDesc}
                   </p>
                   <button
                     type="button"
                     onClick={() => setCurrentStep('confirm')}
                     className="px-4 py-2 rounded-xl bg-civic-navy text-white text-xs font-bold hover:bg-civic-navy-hover transition-colors"
                   >
-                    Adjust details or location
+                    {t.results.startOver}
                   </button>
                 </div>
               )}

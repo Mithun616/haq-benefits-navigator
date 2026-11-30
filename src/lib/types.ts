@@ -1,4 +1,16 @@
-export type SupportedLanguage = 'en' | 'hi' | 'hinglish';
+export type SupportedLanguage =
+  | 'en' // English
+  | 'hi' // हिन्दी — Hindi
+  | 'ta' // தமிழ் — Tamil
+  | 'te' // తెలుగు — Telugu
+  | 'ml' // മലയാളം — Malayalam
+  | 'kn' // ಕನ್ನಡ — Kannada
+  | 'bn' // বাংলা — Bengali
+  | 'mr' // मराठी — Marathi
+  | 'gu' // ગુજરાતી — Gujarati
+  | 'pa' // ਪੰਜਾਬੀ — Punjabi
+  | 'or' // ଓଡ଼ିଆ — Odia
+  | 'ur'; // اردو — Urdu
 
 export interface SchemeDocument {
   name: string;

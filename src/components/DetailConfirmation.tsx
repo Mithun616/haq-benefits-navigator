@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { UserProfile, SupportedLanguage, IncomeLevel, FamilySituation } from '../lib/types';
 import { getEssentialFollowUpQuestion, FollowUpQuestion, extractProfileFromText } from '../lib/extractor';
+import { useTranslation } from '../lib/i18n/useTranslation';
 import {
   Edit3,
   Mic,
@@ -15,8 +16,7 @@ import {
   MapPin,
   IndianRupee,
   Users,
-  Award,
-  FileCheck
+  Award
 } from 'lucide-react';
 
 interface DetailConfirmationProps {
@@ -36,6 +36,7 @@ export function DetailConfirmation({
   language,
   isSenior = false
 }: DetailConfirmationProps) {
+  const { t } = useTranslation();
   const [currentProfile, setCurrentProfile] = useState<UserProfile>(profile);
   const [isEditingFields, setIsEditingFields] = useState<boolean>(false);
   const [isEditingTranscript, setIsEditingTranscript] = useState<boolean>(false);
@@ -43,7 +44,7 @@ export function DetailConfirmation({
     transcript || profile.rawTranscript || ''
   );
 
-  const followUpQuestion: FollowUpQuestion | null = getEssentialFollowUpQuestion(currentProfile);
+  const followUpQuestion: FollowUpQuestion | null = getEssentialFollowUpQuestion(currentProfile, language);
 
   const handleQuickAnswer = (field: string, value: any) => {
     const updated = { ...currentProfile };
@@ -76,22 +77,20 @@ export function DetailConfirmation({
           <span className="w-5 h-5 rounded-full bg-civic-teal-600 text-white text-[11px] font-bold flex items-center justify-center">
             2
           </span>
-          <span>Step 2: Confirm Information</span>
+          <span>{t.nav.stepConfirm}</span>
         </div>
 
         <h2 className={`font-black text-civic-navy ${isSenior ? 'text-3xl' : 'text-2xl'}`}>
-          {language === 'hi' ? 'विवरण की पुष्टि करें' : 'Confirm Your Details'}
+          {t.confirm.title}
         </h2>
         <p className={`text-slate-600 ${isSenior ? 'text-lg' : 'text-sm'}`}>
-          {language === 'hi'
-            ? 'कृपया जांचें कि आपकी बातचीत से समझी गई जानकारी सही है। आवश्यक होने पर सुधार करें।'
-            : 'Please review the information captured from your voice before matching schemes. You can edit any field.'}
+          {t.confirm.subtitle}
         </p>
 
         {profile.isAiGenerated && (
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-medium text-slate-700 mt-1">
             <Sparkles className="w-3.5 h-3.5 text-civic-teal-600" />
-            <span>AI-interpreted from natural speech</span>
+            <span>AI Verified</span>
           </div>
         )}
       </div>
@@ -99,7 +98,7 @@ export function DetailConfirmation({
       {/* Transcript Box */}
       <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-card space-y-3">
         <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-100 pb-2">
-          <span>{language === 'hi' ? 'आपकी आवाज़ का ट्रांसक्रिप्ट' : 'Captured Voice Transcript'}</span>
+          <span>{t.confirm.transcriptTitle}</span>
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -107,7 +106,7 @@ export function DetailConfirmation({
               className="text-civic-teal-700 hover:text-civic-teal-800 font-semibold flex items-center gap-1 text-xs"
             >
               <Edit3 className="w-3.5 h-3.5" />
-              <span>{isEditingTranscript ? 'Cancel editing' : 'Edit text'}</span>
+              <span>{isEditingTranscript ? t.confirm.cancelEdit : t.confirm.editTranscript}</span>
             </button>
             <button
               type="button"
@@ -115,7 +114,7 @@ export function DetailConfirmation({
               className="text-slate-600 hover:text-civic-navy font-semibold flex items-center gap-1 text-xs"
             >
               <Mic className="w-3.5 h-3.5" />
-              <span>{language === 'hi' ? 'फिर से बोलें' : 'Speak again'}</span>
+              <span>{t.confirm.speakAgain}</span>
             </button>
           </div>
         </div>
@@ -134,7 +133,7 @@ export function DetailConfirmation({
               className="px-4 py-2 rounded-xl bg-civic-navy text-white text-xs font-bold hover:bg-civic-navy-hover flex items-center gap-1.5 shadow-xs"
             >
               <Check className="w-3.5 h-3.5" />
-              <span>Save & Re-Extract Details</span>
+              <span>{t.confirm.saveTranscript}</span>
             </button>
           </div>
         ) : (
@@ -153,14 +152,10 @@ export function DetailConfirmation({
             </div>
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-civic-amber-200 text-civic-amber-900">
-                Essential Clarification
+                {t.confirm.followUpBadge}
               </span>
               <p className={`font-bold text-slate-900 mt-1 ${isSenior ? 'text-xl' : 'text-base'}`}>
-                {language === 'hi'
-                  ? followUpQuestion.questionHi
-                  : language === 'hinglish'
-                  ? followUpQuestion.questionHinglish
-                  : followUpQuestion.questionEn}
+                {followUpQuestion.questionByLang?.[language] || followUpQuestion.questionEn}
               </p>
             </div>
           </div>
@@ -175,7 +170,7 @@ export function DetailConfirmation({
                   isSenior ? 'text-base px-5 py-3' : 'text-xs px-3.5 py-2'
                 }`}
               >
-                {language === 'hi' ? opt.labelHi : opt.labelEn}
+                {opt.labelByLang?.[language] || opt.labelEn}
               </button>
             ))}
           </div>
@@ -187,10 +182,10 @@ export function DetailConfirmation({
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {language === 'hi' ? 'निकाले गए प्रमुख बिंदु' : 'Extracted Information'}
+              {t.confirm.extractedTitle}
             </h3>
             <p className="text-xs text-slate-500">
-              Click "Edit details" to make manual corrections
+              {t.confirm.editManualPrompt}
             </p>
           </div>
           <button
@@ -199,7 +194,7 @@ export function DetailConfirmation({
             className="text-xs font-semibold text-civic-teal-700 hover:text-civic-teal-800 flex items-center gap-1"
           >
             <Edit3 className="w-3.5 h-3.5" />
-            <span>{isEditingFields ? 'Done Editing' : 'Edit details'}</span>
+            <span>{isEditingFields ? t.actionPlan.closeButton : t.confirm.editTranscript}</span>
           </button>
         </div>
 
@@ -208,7 +203,7 @@ export function DetailConfirmation({
           <div className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
               <User className="w-3.5 h-3.5 text-civic-teal-600" />
-              <span>Age (उम्र)</span>
+              <span>{t.confirm.fieldAge}</span>
             </div>
             {isEditingFields ? (
               <input
@@ -225,7 +220,7 @@ export function DetailConfirmation({
               />
             ) : (
               <p className={`font-bold text-slate-900 mt-1 ${isSenior ? 'text-xl' : 'text-sm'}`}>
-                {currentProfile.age !== null ? `${currentProfile.age} Years` : 'Not specified'}
+                {currentProfile.age !== null ? `${currentProfile.age} ${t.confirm.yearsUnit}` : t.confirm.notSpecified}
               </p>
             )}
           </div>
@@ -234,7 +229,7 @@ export function DetailConfirmation({
           <div className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
               <MapPin className="w-3.5 h-3.5 text-civic-teal-600" />
-              <span>State (राज्य)</span>
+              <span>{t.confirm.fieldState}</span>
             </div>
             {isEditingFields ? (
               <input
@@ -248,7 +243,7 @@ export function DetailConfirmation({
               />
             ) : (
               <p className={`font-bold text-slate-900 mt-1 ${isSenior ? 'text-xl' : 'text-sm'}`}>
-                {currentProfile.state || 'All India / Unspecified'}
+                {currentProfile.state || t.confirm.notSpecified}
               </p>
             )}
           </div>
@@ -257,7 +252,7 @@ export function DetailConfirmation({
           <div className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
               <IndianRupee className="w-3.5 h-3.5 text-civic-teal-600" />
-              <span>Income Tier (आय)</span>
+              <span>{t.confirm.fieldIncome}</span>
             </div>
             {isEditingFields ? (
               <select
@@ -270,14 +265,17 @@ export function DetailConfirmation({
                 }
                 className="mt-1 w-full text-sm p-2 rounded-lg border border-slate-300 bg-white"
               >
-                <option value="low">Low Income / कम आय</option>
-                <option value="bpl">BPL Card Holder / बीपीएल</option>
-                <option value="moderate">Moderate / मध्यम</option>
-                <option value="high">Above Limit / उच्च</option>
+                <option value="low">{t.confirm.lowIncomeLabel}</option>
+                <option value="bpl">{t.confirm.bplLabel}</option>
+                <option value="moderate">{t.confirm.moderateIncomeLabel}</option>
               </select>
             ) : (
-              <p className={`font-bold text-slate-900 mt-1 capitalize ${isSenior ? 'text-xl' : 'text-sm'}`}>
-                {currentProfile.incomeLevel === 'bpl' ? 'Below Poverty Line (BPL)' : `${currentProfile.incomeLevel || 'Low'} Income`}
+              <p className={`font-bold text-slate-900 mt-1 ${isSenior ? 'text-xl' : 'text-sm'}`}>
+                {currentProfile.incomeLevel === 'bpl'
+                  ? t.confirm.bplLabel
+                  : currentProfile.incomeLevel === 'moderate'
+                  ? t.confirm.moderateIncomeLabel
+                  : t.confirm.lowIncomeLabel}
               </p>
             )}
           </div>
@@ -286,11 +284,11 @@ export function DetailConfirmation({
           <div className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
               <Users className="w-3.5 h-3.5 text-civic-teal-600" />
-              <span>Beneficiary Type</span>
+              <span>{t.confirm.fieldSituation}</span>
             </div>
             {isEditingFields ? (
               <select
-                value={currentProfile.familySituation ?? 'father'}
+                value={currentProfile.familySituation ?? 'elderly'}
                 onChange={(e) =>
                   setCurrentProfile({
                     ...currentProfile,
@@ -299,17 +297,23 @@ export function DetailConfirmation({
                 }
                 className="mt-1 w-full text-sm p-2 rounded-lg border border-slate-300 bg-white capitalize"
               >
-                <option value="father">Father / पिता</option>
-                <option value="mother">Mother / माता</option>
-                <option value="widow">Widow / विधवा</option>
-                <option value="elderly">Elderly / वरिष्ठ नागरिक</option>
-                <option value="student">Student / छात्र</option>
-                <option value="farmer">Farmer / किसान</option>
-                <option value="family">Family / परिवार</option>
+                <option value="widow">{t.confirm.widowLabel}</option>
+                <option value="elderly">{t.confirm.elderlyLabel}</option>
+                <option value="farmer">{t.confirm.farmerLabel}</option>
+                <option value="student">{t.confirm.studentLabel}</option>
+                <option value="individual">{t.confirm.individualLabel}</option>
               </select>
             ) : (
               <p className={`font-bold text-slate-900 mt-1 capitalize ${isSenior ? 'text-xl' : 'text-sm'}`}>
-                {currentProfile.familySituation || 'Individual'}
+                {currentProfile.familySituation === 'widow'
+                  ? t.confirm.widowLabel
+                  : currentProfile.familySituation === 'elderly'
+                  ? t.confirm.elderlyLabel
+                  : currentProfile.familySituation === 'farmer'
+                  ? t.confirm.farmerLabel
+                  : currentProfile.familySituation === 'student'
+                  ? t.confirm.studentLabel
+                  : t.confirm.individualLabel}
               </p>
             )}
           </div>
@@ -318,17 +322,17 @@ export function DetailConfirmation({
           <div className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 sm:col-span-2">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
               <Award className="w-3.5 h-3.5 text-civic-teal-600" />
-              <span>Existing Pension / Benefit Status</span>
+              <span>{t.confirm.fieldExistingBenefits}</span>
             </div>
             <p className={`font-bold text-slate-900 mt-1 ${isSenior ? 'text-xl' : 'text-sm'}`}>
               {currentProfile.existingBenefits.includes('no-pension') ? (
                 <span className="text-civic-emerald-700 font-semibold">
-                  No prior pension received (Eligible for fresh pension application)
+                  {t.confirm.noIncomeLabel} (Eligible for fresh pension)
                 </span>
               ) : currentProfile.existingBenefits.length > 0 ? (
                 currentProfile.existingBenefits.join(', ')
               ) : (
-                'None reported'
+                t.confirm.noIncomeLabel
               )}
             </p>
           </div>
@@ -344,7 +348,7 @@ export function DetailConfirmation({
             }`}
           >
             <Mic className="w-4 h-4 text-slate-500" />
-            <span>{language === 'hi' ? 'फिर से बोलें' : 'Speak again'}</span>
+            <span>{t.confirm.speakAgain}</span>
           </button>
 
           <button
@@ -355,7 +359,7 @@ export function DetailConfirmation({
             }`}
           >
             <CheckCircle2 className="w-4 h-4 text-civic-teal-400" />
-            <span>{language === 'hi' ? 'पुष्टि करें और योजनाएं खोजें' : 'Confirm & Discover Eligible Schemes'}</span>
+            <span>{t.confirm.confirmAction}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

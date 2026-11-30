@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Scheme, UserProfile, SupportedLanguage, ChatMessage } from '../lib/types';
 import { answerUserQuestion } from '../lib/faqHelper';
+import { useTranslation } from '../lib/i18n/useTranslation';
+import { getLocalizedScheme } from '../lib/i18n/schemeTranslations';
 import {
   MessageSquare,
   Mic,
@@ -10,15 +12,13 @@ import {
   Volume2,
   Sparkles,
   Loader2,
-  RotateCcw,
-  Compass,
   ArrowLeft
 } from 'lucide-react';
 
 interface FollowUpChatProps {
   activeScheme: Scheme | null;
   profile: UserProfile;
-  language: SupportedLanguage;
+  language?: SupportedLanguage;
   voiceGuideEnabled: boolean;
   onSpeakText: (text: string) => void;
   onEditDetails: () => void;
@@ -30,7 +30,7 @@ interface FollowUpChatProps {
 export function FollowUpChat({
   activeScheme,
   profile,
-  language,
+  language: propLanguage,
   voiceGuideEnabled,
   onSpeakText,
   onEditDetails,
@@ -38,28 +38,60 @@ export function FollowUpChat({
   onBackToResults,
   isSenior = false
 }: FollowUpChatProps) {
-  const [selectedAssistant, setSelectedAssistant] = useState<'gemini' | 'grok'>('gemini');
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'init-1',
-      sender: 'assistant',
-      text:
-        language === 'hi'
-          ? `मैं ${activeScheme ? activeScheme.nameHindi : 'योजनाओं'} के बारे में आपके सभी सवालों का उत्तर दे सकता हूँ। आप माइक दबाकर बोल सकते हैं या नीचे लिख सकते हैं।`
-          : `I am here to answer any questions about ${activeScheme ? activeScheme.name : 'the recommended schemes'}. You can speak or type below.`,
-      timestamp: 'Just now',
-      actionSuggestions: [
-        'What documents do I need?',
-        'Can I apply offline?',
-        'Where should I apply?',
-        'What is the next step?'
-      ]
-    }
-  ]);
+  const { t, language: contextLang, currentLanguageMeta } = useTranslation();
+  const language = propLanguage || contextLang;
 
+  const [selectedAssistant, setSelectedAssistant] = useState<'gemini' | 'grok'>('gemini');
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputVal, setInputVal] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isVoiceInputActive, setIsVoiceInputActive] = useState(false);
+
+  // Initialize or update initial greeting when scheme or language changes
+  useEffect(() => {
+    const locScheme = activeScheme ? getLocalizedScheme(activeScheme, language) : null;
+    const schemeDisplayName = locScheme ? locScheme.name : (language === 'hi' ? 'योजनाओं' : 'recommended schemes');
+
+    const greetingText =
+      language === 'hi'
+        ? `मैं ${schemeDisplayName} के बारे में आपके सभी सवालों का उत्तर दे सकता हूँ। आप माइक दबाकर बोल सकते हैं या नीचे लिख सकते हैं।`
+        : language === 'ta'
+        ? `நான் ${schemeDisplayName} குறித்த உங்கள் கேள்விகளுக்கு பதிலளிக்க முடியும். நீங்கள் மைக்கை அழுத்தி பேசலாம் அல்லது தட்டச்சு செய்யலாம்.`
+        : language === 'te'
+        ? `నేను ${schemeDisplayName} గురించిన మీ ప్రశ్నలకు సమాధానం ఇవ్వగలను. మీరు మైక్ నొక్కి మాట్లాడవచ్చు లేదా టైప్ చేయవచ్చు.`
+        : language === 'ml'
+        ? `${schemeDisplayName} സംബന്ധിച്ച നിങ്ങളുടെ സംശയങ്ങൾക്ക് മറുപടി നൽകാൻ ഞാൻ ഇവിടെയുണ്ട്. മൈക്ക് അമർത്തി സംസാരിക്കുകയോ ടൈപ്പ് ചെയ്യുകയോ ചെയ്യാം.`
+        : language === 'kn'
+        ? `ನಾನು ${schemeDisplayName} ಕುರಿತು ನಿಮ್ಮ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಬಲ್ಲೆ. ನೀವು ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಬಹುದು ಅಥವಾ ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಬಹುದು.`
+        : language === 'bn'
+        ? `আমি ${schemeDisplayName} সম্পর্কে আপনার প্রশ্নের উত্তর দিতে প্রস্তুত। মাইক চেপে কথা বলতে পারেন বা নিচে লিখতে পারেন।`
+        : language === 'mr'
+        ? `मी ${schemeDisplayName} बद्दलच्या आपल्या प्रश्नांची उत्तरे देऊ शकतो. आपण माइक दाबून बोलू शकता किंवा खाली लिहू शकता.`
+        : language === 'gu'
+        ? `હું ${schemeDisplayName} વિશેના તમારા પ્રશ્નોના જવાબ આપી શકું છું. તમે માઇક દબાવીને બોલી શકો છો અથવા નીચે લખી શકો છો.`
+        : language === 'pa'
+        ? `ਮੈਂ ${schemeDisplayName} ਬਾਰੇ ਤੁਹਾਡੇ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਦੇ ਸਕਦਾ ਹਾਂ। ਤੁਸੀਂ ਮਾਈਕ ਦਬਾ ਕੇ ਬੋਲ ਸਕਦੇ ਹੋ ਜਾਂ ਹੇਠਾਂ ਲਿਖ ਸਕਦੇ ਹੋ।`
+        : language === 'or'
+        ? `ମୁଁ ${schemeDisplayName} ବିଷୟରେ ଆପଣଙ୍କ ପ୍ରଶ୍ନର ଉତ୍ତର ଦେଇପାରିବି। ମାଇକ୍ ଦବାଇ କହିପାରିବେ କିମ୍ବା ଲେଖିପାରିବେ।`
+        : language === 'ur'
+        ? `میں ${schemeDisplayName} کے بارے میں آپ کے سوالات کے جوابات دے سکتا ہوں۔ آپ مائیک دبا کر بول سکتے ہیں یا نیچے ٹائپ کر سکتے ہیں۔`
+        : `I am here to answer any questions about ${schemeDisplayName}. You can speak using the microphone or type below.`;
+
+    setMessages([
+      {
+        id: `init-${Date.now()}`,
+        sender: 'assistant',
+        text: greetingText,
+        timestamp: 'Just now',
+        actionSuggestions: [
+          t.chat.promptDocs,
+          t.chat.promptWhere,
+          t.chat.promptOffline,
+          t.chat.promptNext
+        ]
+      }
+    ]);
+  }, [activeScheme?.id, language, t.chat.promptDocs, t.chat.promptWhere, t.chat.promptOffline, t.chat.promptNext]);
 
   const handleSendQuestion = async (questionText: string) => {
     if (!questionText.trim() || isLoading) return;
@@ -101,7 +133,7 @@ export function FollowUpChat({
         provider = data.aiProvider || (selectedAssistant === 'grok' ? 'Grok' : 'Gemini');
       } else {
         const local = answerUserQuestion(questionText, activeScheme, profile, language);
-        finalText = language === 'hi' ? local.answerHi : language === 'hinglish' ? local.answerHinglish : local.answerEn;
+        finalText = local.answer || local.answerEn;
         isAi = false;
         provider = 'Local';
       }
@@ -114,9 +146,9 @@ export function FollowUpChat({
         isAiGenerated: isAi,
         aiProvider: provider,
         actionSuggestions: [
-          'What documents do I need?',
-          'Where should I apply?',
-          'Can I apply offline?'
+          t.chat.promptDocs,
+          t.chat.promptWhere,
+          t.chat.promptOffline
         ]
       };
 
@@ -127,7 +159,7 @@ export function FollowUpChat({
       }
     } catch {
       const local = answerUserQuestion(questionText, activeScheme, profile, language);
-      const finalText = language === 'hi' ? local.answerHi : language === 'hinglish' ? local.answerHinglish : local.answerEn;
+      const finalText = local.answer || local.answerEn;
 
       const asstMsg: ChatMessage = {
         id: `asst-${Date.now() + 1}`,
@@ -135,7 +167,12 @@ export function FollowUpChat({
         text: finalText,
         timestamp: 'Just now',
         isAiGenerated: false,
-        aiProvider: 'Local'
+        aiProvider: 'Local',
+        actionSuggestions: [
+          t.chat.promptDocs,
+          t.chat.promptWhere,
+          t.chat.promptOffline
+        ]
       };
 
       setMessages((prev) => [...prev, asstMsg]);
@@ -147,25 +184,27 @@ export function FollowUpChat({
 
   const handleMicTapInChat = () => {
     if (typeof window === 'undefined') return;
-    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognitionAPI =
+      (window as unknown as { SpeechRecognition?: any }).SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: any }).webkitSpeechRecognition;
+
     if (!SpeechRecognitionAPI) {
-      alert('Speech recognition is not supported in this browser. Please type below.');
+      alert(t.mic.unsupported || 'Speech recognition is not supported in this browser. Please type below.');
       return;
     }
 
     const recognition = new SpeechRecognitionAPI();
-    recognition.lang = language === 'hi' || language === 'hinglish' ? 'hi-IN' : 'en-IN';
+    recognition.lang = currentLanguageMeta.speechLocale;
     recognition.interimResults = false;
 
     recognition.onstart = () => setIsVoiceInputActive(true);
     recognition.onend = () => setIsVoiceInputActive(false);
     recognition.onerror = () => {
       setIsVoiceInputActive(false);
-      alert('Could not hear speech clearly. Please try again or type below.');
     };
 
     recognition.onresult = (event: any) => {
-      const heard = event.results[0][0].transcript;
+      const heard = event.results?.[0]?.[0]?.transcript;
       if (heard) {
         handleSendQuestion(heard);
       }
@@ -178,20 +217,22 @@ export function FollowUpChat({
     }
   };
 
+  const locActiveScheme = activeScheme ? getLocalizedScheme(activeScheme, language) : null;
+
   return (
     <div className={`rounded-3xl border border-slate-200 bg-white shadow-card space-y-4 ${isSenior ? 'p-6 sm:p-7' : 'p-5 sm:p-6'}`}>
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-civic-teal-50 text-civic-teal-700 flex items-center justify-center font-bold text-xs">
+          <div className="w-8 h-8 rounded-xl bg-civic-teal-50 text-civic-teal-700 flex items-center justify-center font-bold text-xs shrink-0">
             <MessageSquare className="w-4 h-4" />
           </div>
           <div>
             <h3 className={`font-bold text-civic-navy ${isSenior ? 'text-xl' : 'text-base'}`}>
-              {language === 'hi' ? 'योजना सहायता व सवाल' : 'Follow-Up Voice & Text Assistant'}
+              {t.chat.title}
             </h3>
             <p className="text-xs text-slate-500">
-              Active Context: <strong className="text-slate-800">{activeScheme ? activeScheme.name : 'Matched Schemes'}</strong>
+              {t.chat.subtitle}: <strong className="text-slate-800">{locActiveScheme ? locActiveScheme.name : activeScheme?.name || t.results.title}</strong>
             </p>
           </div>
         </div>
@@ -205,7 +246,7 @@ export function FollowUpChat({
               className="px-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 text-xs font-semibold text-slate-700 flex items-center gap-1 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to cards</span>
+              <span>{t.results.title}</span>
             </button>
           )}
 
@@ -230,7 +271,7 @@ export function FollowUpChat({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Grok (xAI)
+              Grok
             </button>
           </div>
         </div>
@@ -253,7 +294,7 @@ export function FollowUpChat({
               {msg.isAiGenerated && (
                 <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-civic-teal-800 bg-civic-teal-50 border border-civic-teal-200 px-2 py-0.5 rounded-full">
                   <Sparkles className="w-2.5 h-2.5 text-civic-teal-600" />
-                  <span>AI-generated guidance ({msg.aiProvider})</span>
+                  <span>{t.chat.aiBadge} ({msg.aiProvider})</span>
                 </div>
               )}
 
@@ -264,7 +305,7 @@ export function FollowUpChat({
                     type="button"
                     onClick={() => onSpeakText(msg.text)}
                     className="p-1 text-slate-400 hover:text-civic-navy shrink-0"
-                    title="Read aloud"
+                    title={t.chat.readAloud}
                   >
                     <Volume2 className="w-3.5 h-3.5" />
                   </button>
@@ -294,7 +335,7 @@ export function FollowUpChat({
         {isLoading && (
           <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 font-medium">
             <Loader2 className="w-4 h-4 animate-spin text-civic-teal-600" />
-            <span>Consulting {selectedAssistant === 'grok' ? 'Grok' : 'Gemini'} with verified scheme facts...</span>
+            <span>Consulting {selectedAssistant === 'grok' ? 'Grok' : 'Gemini'}...</span>
           </div>
         )}
       </div>
@@ -315,7 +356,7 @@ export function FollowUpChat({
               ? 'bg-civic-teal-600 text-white border-civic-teal-600 ring-4 ring-civic-teal-100 animate-pulse'
               : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
           }`}
-          title="Speak your question"
+          title={t.chat.listening}
         >
           <Mic className="w-4 h-4" />
         </button>
@@ -326,8 +367,8 @@ export function FollowUpChat({
           onChange={(e) => setInputVal(e.target.value)}
           placeholder={
             isVoiceInputActive
-              ? 'Listening to question...'
-              : 'Ask a question (e.g. Can I apply offline?)...'
+              ? t.chat.listening
+              : t.chat.placeholder
           }
           className="flex-1 text-xs sm:text-sm p-3 rounded-2xl border border-slate-200 bg-slate-50/50 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-civic-teal-500 focus:border-civic-teal-500 transition-all"
         />
@@ -336,7 +377,7 @@ export function FollowUpChat({
           type="submit"
           disabled={!inputVal.trim() || isLoading}
           className="p-3 rounded-2xl bg-civic-navy text-white disabled:opacity-40 hover:bg-civic-navy-hover transition-colors shadow-xs"
-          title="Send"
+          title={t.chat.sendButton}
         >
           <Send className="w-4 h-4" />
         </button>
