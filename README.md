@@ -2,27 +2,140 @@
 
 > **"Your benefits. Your voice. Your rights."**
 
-**HAQ** is a voice-first government welfare benefits navigator tailored for Indian citizens. It empowers **elderly citizens, low-income families, rural and semi-urban residents, first-generation smartphone users, and individuals with limited digital literacy** to discover public welfare schemes, understand eligibility in simple language, collect necessary documents, and receive personalized application guidance through natural multilingual conversations.
+**HAQ** is a voice-first government welfare benefits navigator designed for Indian citizens. It empowers **elderly citizens, low-income families, rural and semi-urban residents, first-generation smartphone users, and individuals with limited digital literacy** to discover public welfare schemes, understand eligibility in plain language, organize required documents, and receive step-by-step application roadmaps through natural multilingual conversations.
 
 ---
 
-## 🎨 Visual Identity & Design System
+## 📑 Table of Contents
 
-HAQ features an **accessible, modern, trustworthy Indian civic-tech visual system**:
-- **Predominantly White Surface**: Clean, calm, approachable white backgrounds with soft grey secondary surfaces (`#F8FAFC`, `#F1F5F9`) and subtle borders (`#E2E8F0`).
-- **Refined Typography**: Deep navy (`#0F294A`) and dark charcoal (`#1E293B`) headers and body text for readability.
-- **Civic Accents**: Restrained teal (`#0D9488`), emerald (`#059669`), and sapphire blue accents for status indicators, confidence badges, and primary actions.
-- **Card-Based Progressive Disclosure**: Rounded cards (`rounded-3xl`), soft elevation shadows (`shadow-card`), generous touch targets (48px–56px+), and accessible spacing.
-- **Responsive Layout**: Wide two-column desktop hero featuring the voice interaction alongside an illustrative guidance panel, stacking into a clean mobile layout.
+- [Architectural Overview](#-architectural-overview)
+- [Docker & Container Setup (Recommended Evaluation Method)](#-docker--container-setup-recommended-for-evaluation)
+  - [Prerequisites](#prerequisites)
+  - [Quick Start in 3 Commands](#quick-start-in-3-commands)
+  - [Container Management Commands](#container-management-commands)
+  - [How Docker Runs HAQ (Container Architecture)](#how-docker-runs-haq-container-architecture)
+- [Alternative: Running Locally with Node.js & npm](#-alternative-running-locally-with-nodejs--npm)
+- [Configuration & Environment Variables](#-configuration--environment-variables)
+  - [Zero-Config Offline Fallback](#zero-config-resilient-offline-fallback)
+  - [Enabling Optional Cloud AI (Gemini & Grok)](#enabling-optional-cloud-ai-gemini--grok)
+- [The Complete 7-Step User Journey](#-the-complete-7-step-user-journey)
+- [Senior Citizen View](#-senior-citizen-view)
+- [Conversational Voice Engine (Web Speech API)](#-conversational-voice-engine-web-speech-api)
+- [Curated Welfare Schemes Dataset](#-curated-welfare-schemes-dataset)
+- [Troubleshooting & FAQ](#-troubleshooting--faq)
+- [Mandatory Civic Disclaimer](#-mandatory-civic-disclaimer)
 
 ---
 
-## 🚀 Quick Setup & Local Execution
+## 🏛️ Architectural Overview
 
-The application runs locally without requiring live government database credentials or paid subscriptions:
+HAQ is engineered as a unified, full-stack Next.js application:
 
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                       HAQ APPLICATION (Next.js 14)                         │
+├────────────────────────────────────────┬────────────────────────────────────┤
+│  Frontend Client (Browser)             │  Backend Server (Node.js API)     │
+│  ─────────────────────────             │  ────────────────────────────     │
+│  • React 18 & Next.js App Router       │  • Route Handlers (/api/*)         │
+│  • Web Speech API (Voice Input & TTS)  │  • Status Check (/api/status)      │
+│  • Web Audio API (Realtime Waveform)   │  • Secure Gemini Route Handler     │
+│  • Senior Citizen View (CSS + Storage) │  • Secure Grok Route Handler       │
+│  • Client-Side PDF Generation (jsPDF)  │  • Local NLP Extractor (Fallback)  │
+│  • Browser Print View (@media print)   │  • Rule-Based Matcher (Fallback)   │
+│  • Tailwind CSS Civic Design System    │  • Curated Schemes (schemes.json)  │
+└────────────────────────────────────────┴────────────────────────────────────┘
+```
+
+- **Frontend**: Clean Indian civic-tech visual design (predominantly white surface, deep navy typography, soft slate secondary surfaces, restrained teal/emerald accents).
+- **Backend API Routes**: Server-side proxy endpoints (`/api/gemini/extract`, `/api/gemini/chat`, `/api/gemini/plan`, `/api/grok`, `/api/status`) protect external credentials and automatically fall back to local rule-based algorithms if keys are omitted.
+- **Portability**: Packaged into a minimal, self-contained standalone container image using Alpine Linux and Docker Compose.
+
+---
+
+## 🐳 Docker & Container Setup (Recommended for Evaluation)
+
+Using Docker Compose is the easiest and most reliable way to evaluate HAQ. It packages the Next.js frontend, backend API routes, static data, and Node.js runtime into an isolated, production-grade container.
+
+### Prerequisites
+
+Ensure you have the following installed on your machine:
+- **Docker Desktop** (for Windows / macOS) or **Docker Engine 20.10+** (for Linux)
+- **Docker Compose v2+** (included with modern Docker Desktop and `docker compose`)
+
+Verify your installation:
 ```bash
-# 1. Navigate to the repository
+docker --version
+docker compose version
+```
+
+### Quick Start in 3 Commands
+
+1. **Clone the repository and enter the directory**:
+   ```bash
+   git clone https://github.com/Mithun616/haq-benefits-navigator.git
+   cd haq-benefits-navigator
+   ```
+
+2. **(Optional) Configure environment variables**:
+   HAQ works 100% out-of-the-box without API keys. If you wish to test with live Gemini or Grok models:
+   ```bash
+   # On macOS / Linux:
+   cp .env.example .env
+
+   # On Windows (PowerShell):
+   Copy-Item .env.example .env
+   ```
+   Edit `.env` and add your keys (see [Configuration](#-configuration--environment-variables)).
+
+3. **Build and launch the container**:
+   ```bash
+   docker compose up --build
+   ```
+
+4. **Access the application**:
+   Open **[http://localhost:3000](http://localhost:3000)** in your browser (preferably Google Chrome or Edge for the standard Web Speech API).
+
+---
+
+### Container Management Commands
+
+| Action | Command | Description |
+|---|---|---|
+| **Start in background (detached)** | `docker compose up -d` | Runs the container in the background, freeing your terminal |
+| **View live logs** | `docker compose logs -f` | Streams real-time server and request logs |
+| **Stop container** | `docker compose down` | Gracefully stops and removes container instances |
+| **Rebuild from scratch** | `docker compose build --no-cache` | Rebuilds the image without cached layers |
+| **Check container health** | `docker compose ps` | Displays container status and healthcheck result |
+
+---
+
+### How Docker Runs HAQ (Container Architecture)
+
+The included `Dockerfile` implements a secure, **multi-stage build**:
+
+1. **Stage 1 (`base`)**: Starts from `node:20-alpine` (minimal, secure Linux image) and installs `libc6-compat`.
+2. **Stage 2 (`deps`)**: Copies `package.json` and `package-lock.json` and runs `npm ci` for deterministic, clean dependency installation.
+3. **Stage 3 (`builder`)**: Compiles the TypeScript source code and Tailwind CSS, executing `next build` with Next.js `output: 'standalone'`. This automatically traces all required dependencies and builds an optimized, minimal `server.js` output.
+4. **Stage 4 (`runner`)**: 
+   - Creates an unprivileged system user (`nextjs:nodejs`, UID/GID 1001) for strict container security.
+   - Copies only the standalone build output, static chunks (`.next/static`), and public assets (`public/`).
+   - Runs an automatic `HEALTHCHECK` using Node's native HTTP fetch against `/api/status`.
+   - Exposes port `3000` on `0.0.0.0` and executes `node server.js`.
+
+---
+
+## 💻 Alternative: Running Locally with Node.js & npm
+
+If you prefer running directly on your host machine without Docker:
+
+### Prerequisites
+- **Node.js**: v18.17.0+ or v20.x
+- **npm**: v9.x or v10.x
+
+### Steps:
+```bash
+# 1. Enter the repository
 cd haq-benefits-navigator
 
 # 2. Install dependencies
@@ -32,127 +145,171 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser (preferably Google Chrome or Edge for the standard Web Speech API).
+Open **[http://localhost:3000](http://localhost:3000)** (or `http://localhost:3001` if port 3000 is occupied).
+
+For a production-mode local build:
+```bash
+npm run build
+npm start
+```
 
 ---
 
-## 🔑 Environment Variables & AI Architecture
+## 🔑 Configuration & Environment Variables
 
-Configure optional server-side AI keys in `.env` (copy from `.env.example`):
-
-```bash
-cp .env.example .env
-```
+HAQ provides a `.env.example` file with documented configuration settings:
 
 ```env
-# Optional server-side API keys:
-GEMINI_API_KEY=your_gemini_api_key
-GROK_API_KEY=your_grok_api_key
+# =====================================================================
+# HAQ — Environment Configuration
+# =====================================================================
+# HAQ is designed to run 100% offline out-of-the-box without any API keys.
+# If these variables are omitted or empty, HAQ automatically activates its
+# built-in local rule-based engine for speech extraction, scheme matching,
+# action plan generation, and grounded Q&A.
+#
+# (Optional) Provide API keys to enable cloud LLM features:
+GEMINI_API_KEY=your_gemini_api_key_here
+GROK_API_KEY=your_grok_api_key_here
+
+# Container port configuration (default: 3000)
+PORT=3000
 ```
 
-### Server-Side Security & Resilient Fallback:
-- **Never Hardcoded or Exposed**: Keys are kept strictly on the server (`/api/gemini/*` and `/api/grok`) and are never exposed to the client bundle.
-- **100% Functional Fallback**: If keys are omitted or unavailable, HAQ operates with its local rule-based extractor (`src/lib/extractor.ts`), deterministic eligibility matcher (`src/lib/matcher.ts`), and grounded civic FAQ engine (`src/lib/faqHelper.ts`).
-- **No Clutter Banners**: There is no permanent technical error banner displayed on the main interface. If external AI services are not configured, the app operates in local knowledge mode.
-- **AI Attribution Badge**: When responses are synthesized by Gemini or Grok, they are labeled:
-  > *“AI-generated guidance (Gemini / Grok)”*
+### Zero-Config Resilient Offline Fallback
+
+Unlike apps that crash when API keys are absent:
+- **No API Keys Required for Full Demo**: If `GEMINI_API_KEY` and `GROK_API_KEY` are not set, HAQ automatically uses:
+  - `src/lib/extractor.ts`: Local multilingual pattern extractor (handles English, Hindi, and Hinglish).
+  - `src/lib/matcher.ts`: Deterministic eligibility matching engine.
+  - `src/lib/faqHelper.ts`: Scheme-grounded FAQ knowledge responder.
+- **No Intrusive Error Banners**: The main interface remains clean, calm, and trustworthy.
+- **Client Security**: API keys are accessed exclusively inside server-side Route Handlers (`src/app/api/*`) via `process.env`. They are never passed to or exposed in the client-side JavaScript bundle.
+
+---
+
+## 🌟 The Complete 7-Step User Journey
+
+HAQ demonstrates a complete, uninterrupted end-to-end journey:
+
+```text
+[ 1. Voice or Text Input ]
+   • Prominent microphone with dynamic audio waveform scaling
+   • Language toggle: English, Hindi, Hinglish
+   • One-click sample situations (e.g., 68-year-old widow in UP)
+        ↓
+[ 2. Detail Extraction ]
+   • NLP parses: Age, State, Income Tier, Family Situation, Disability, Benefits, Documents
+   • Real-time speech transcript box with inline text editing and re-recording
+        ↓
+[ 3. Transparent Confirmation ]
+   • Clean editable cards for extracted profile fields
+   • Single targeted follow-up question if critical details are missing
+        ↓
+[ 4. Deterministic Scheme Matching ]
+   • Evaluates profile against 8 curated Indian welfare schemes
+   • Strictly displays the top 2–3 most relevant schemes
+   • Displays match reasons ("Why you match") and verification points ("Things to confirm")
+        ↓
+[ 5. Scheme Result Cards ]
+   • Benefit summaries in plain language, required documents, official links
+   • Bookmark / save scheme for later review
+   • One-click action plan generator
+        ↓
+[ 6. Personalized Action Plan ]
+   • Interactive document checklist with toggle checkboxes
+   • Step-by-step roadmap with realistic timelines
+   • Nearest physical office (Gram Panchayat / Block Office / CSC) and official portal link
+   • Download official PDF (jsPDF) or launch print view (window.print())
+        ↓
+[ 7. Grounded Follow-Up Q&A ]
+   • Ask questions by voice or text
+   • Grounded strictly in the selected scheme dataset
+   • Text-to-speech audio narration
+```
 
 ---
 
 ## 👴 Senior Citizen View
 
-A prominent **Senior Citizen View** toggle is available on the home screen and remains accessible on every screen via the sticky header.
-
-When enabled:
-- **Enlarged Typography**: Scales base font size to `1.25rem`–`2.5rem`.
-- **Taller Touch Targets**: Buttons, inputs, and dropdowns expand to 56px+ heights.
-- **Enlarged Microphone Button**: Expands from 112px to 160px with bold status indicators.
-- **Simplified Content**: Reduces on-screen clutter to focus on key actions.
-- **Persistent State**: Persisted in `localStorage` (`haq_senior_view`) so settings remain active across visits.
+Designed specifically for elderly citizens and first-generation smartphone users:
+- **Toggle Button**: Always available on the home hero card and sticky header.
+- **Large Typography**: Scales text from `1.25rem` up to `2.5rem`.
+- **Large Touch Targets**: 56px+ button heights with high-contrast borders and generous spacing.
+- **160px Giant Microphone Button**: Tactile, easy-to-tap interface with prominent status text.
+- **Persistent State**: Saved in browser `localStorage` (`haq_senior_view`) so preference persists across reloads.
 
 ---
 
-## 🎙️ Conversational Voice Workflow (7 Primary States)
+## 🎙️ Conversational Voice Engine (Web Speech API)
 
-The interactive microphone supports 7 distinct states:
-1. **Idle**: Tactile primary button ready for speech input.
-2. **Recording / Listening**: Dynamic waveform animation responsive to real-time audio volume levels.
-3. **Processing**: Animated feedback while speech is interpreted.
-4. **Transcript Ready**: Transcript preview with options to edit text or re-record.
-5. **Confirmation Required**: Displays extracted details before matching schemes.
-6. **Responding**: Audio feedback when browser speech synthesis reads guidance aloud.
-7. **Error / Retry**: Graceful error handling with permission instructions and manual text input fallback.
+HAQ connects directly to the browser's standard Web Speech Recognition API:
 
-### Supported Languages:
-- **English (`en-IN`)**: Indian English accent and phrasing.
-- **Hindi (`hi-IN`)**: Natural Devanagari Hindi speech recognition.
-- **Hinglish**: Conversational mixed Hindi-English speech (e.g. *"Mere papa 68 saal ke hain, hum Uttar Pradesh mein rehte hain..."*).
+- **Supported Languages**:
+  - `en-IN` (Indian English)
+  - `hi-IN` (Devanagari Hindi)
+  - Hinglish (Mixed conversational syntax)
+- **Visual State Machine**:
+  - `idle`: Ready to speak.
+  - `listening`: Dynamic concentric ripple animation scaled to real microphone volume via Web Audio API.
+  - `processing`: Interpreting speech into text.
+  - `transcript_ready`: Completed capture with edit and re-record options.
+  - `confirming`: Reviewing extracted profile details.
+  - `responding`: Speaking guidance aloud.
+  - `denied`: Helpful prompt explaining how to enable microphone permissions.
+  - `unsupported`: Graceful fallback notice guiding user to text input.
 
 ---
 
-## 🌟 The Complete User Journey
+## 🏛️ Curated Welfare Schemes Dataset
 
-```text
-[ 1. Home Screen ]
-  • Two-column desktop hero with prominent microphone button
-  • Speaker button to read instructions aloud
-  • Language selector (English, Hindi, Hinglish) and Senior Citizen View toggle
-  • Text-input alternative for typing without a microphone
-  • One-click sample queries for instant testing
-        ↓
-[ 2. Natural Information Gathering ]
-  • Captures age, state, income, beneficiary type, disability, existing benefits, and documents available
-  • Real-time speech transcript with inline editing and re-recording
-        ↓
-[ 3. Transparent Detail Confirmation ]
-  • Displays extracted fields in clean cards with manual edit controls
-  • Asks one essential follow-up question if critical details are missing
-  • User confirms details before scheme matching begins
-        ↓
-[ 4. Deterministic Scheme Matching ]
-  • Evaluates confirmed profile against 8 curated welfare schemes
-  • Displays top 2–3 relevant schemes
-  • Shows match status: "Likely eligible", "May be eligible", or "More information needed"
-  • Transparent match reasons ("Age matches 60+", "Location matches Uttar Pradesh", "No prior pension")
-  • Never claims guaranteed eligibility
-        ↓
-[ 5. Scheme Results & Quick Actions ]
-  • Scheme cards with benefit summaries, required documents, application routes, and official links
-  • Save scheme bookmarking feature
-  • Quick actions: "Show documents", "Explain eligibility", "Download plan", "Ask HAQ about this scheme"
-        ↓
-[ 6. Personalised Action Plan ]
-  • Interactive document checklist (mark documents as collected)
-  • Step-by-step application roadmap with realistic timelines
-  • Online portal and local offline centers (CSC / Gram Panchayat / Block Development Office)
-  • Highlighted immediate next action
-  • Download official PDF (jsPDF) or launch the browser Print View (window.print())
-        ↓
-[ 7. Follow-Up AI & Voice Assistance ]
-  • Ask follow-up questions by voice or text
-  • Dual AI: Gemini for detailed roadmap guidance, Grok for simplified terms
-  • Contextual answers for "What documents do I need?", "Where should I apply?", "Can I apply offline?", and "What is the next step?"
-  • Text-to-Speech (TTS) narration aloud via browser speechSynthesis
+HAQ includes 8 verified Indian welfare schemes in `src/data/schemes.json`:
+
+1. **IGNOAPS** (Indira Gandhi National Old Age Pension Scheme) — Monthly pension for citizens aged 60+ living below poverty line.
+2. **Ayushman Bharat (PM-JAY)** — ₹5,00,000 cashless health cover per family per year for secondary/tertiary care.
+3. **PMAY-G** (Pradhan Mantri Awas Yojana - Gramin) — Housing grant of ₹1,20,000–₹1,30,000 for constructing a permanent home.
+4. **IGNDPS** (Indira Gandhi National Disability Pension Scheme) — Monthly pension for adults with 40%+ benchmark disability.
+5. **IGNWPS** (Indira Gandhi National Widow Pension Scheme) — Monthly financial support for destitute widows aged 40–79.
+6. **PMGKAY** (Pradhan Mantri Garib Kalyan Anna Yojana / NFSA) — Free 5kg monthly foodgrains per beneficiary.
+7. **MGNREGS** (Mahatma Gandhi National Rural Employment Guarantee) — Guaranteed 100 days of wage employment in rural areas.
+8. **Post-Matric Scholarship Scheme** — Tuition and maintenance allowance for SC, ST, and OBC students.
+
+---
+
+## 🔧 Troubleshooting & FAQ
+
+### 1. Port 3000 is already in use
+If another application is using port 3000, you can map the container to any available host port (e.g., 3005) in `docker-compose.yml`:
+```yaml
+ports:
+  - "3005:3000"
 ```
+Then visit `http://localhost:3005`.
 
----
+### 2. Microphone does not record in browser
+- **Browser Compatibility**: The Web Speech API is supported natively in **Google Chrome**, **Microsoft Edge**, **Brave**, and **Safari**.
+- **Localhost Permission**: Browsers allow microphone access on `localhost` without requiring HTTPS. Ensure you click **"Allow"** when the browser asks for microphone permission.
+- **Text Alternative**: If using a browser without microphone support, click the **"Type your situation"** button on the home screen.
 
-## 🏛️ Curated Welfare Schemes Database (`src/data/schemes.json`)
+### 3. Checking Container Health & Logs
+To verify that the Next.js container is healthy and responding to requests:
+```bash
+docker compose ps
+docker compose logs -f haq-app
+```
+You can also verify the status API endpoint in your browser: `http://localhost:3000/api/status`.
 
-Includes 8 real Indian public welfare schemes:
-1. **Indira Gandhi National Old Age Pension Scheme (IGNOAPS)** — Monthly pension for 60+ BPL citizens
-2. **Ayushman Bharat - PM-JAY** — ₹5,00,000 cashless health insurance cover per family per year
-3. **Pradhan Mantri Awas Yojana - Gramin (PMAY-G)** — Housing grant (₹1,20,000–₹1,30,000) for pucca house construction
-4. **Indira Gandhi National Disability Pension Scheme (IGNDPS)** — Monthly pension for citizens with 40%+ benchmark disability
-5. **Indira Gandhi National Widow Pension Scheme (IGNWPS)** — Monthly pension support for destitute widows aged 40–79
-6. **Pradhan Mantri Garib Kalyan Anna Yojana (PMGKAY / NFSA)** — Free monthly rations (wheat/rice) for ration card holders
-7. **Mahatma Gandhi National Rural Employment Guarantee Scheme (MGNREGS)** — Legal guarantee of 100 days of unskilled wage work
-8. **Post-Matric Scholarship Scheme** — Tuition and maintenance assistance for low-income students
+### 4. Clearing Docker cache for a clean rebuild
+```bash
+docker compose down --volumes --remove-orphans
+docker compose build --no-cache
+docker compose up
+```
 
 ---
 
 ## ⚠️ Mandatory Civic Disclaimer
 
-Displayed on every scheme result card, action plan modal, and downloadable document:
+Displayed prominently on every scheme card, action plan, and downloadable PDF:
 
 > **“This is guidance only. Final eligibility and approval are decided by the official government department.”**
