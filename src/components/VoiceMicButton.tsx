@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { MicState } from '../lib/types';
-import { Mic, MicOff, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
+import { Mic, MicOff, Loader2, RefreshCw } from 'lucide-react';
 
 interface VoiceMicButtonProps {
   state: MicState;
@@ -10,6 +10,7 @@ interface VoiceMicButtonProps {
   onStart: () => void;
   onStop: () => void;
   language: string;
+  isSenior?: boolean;
 }
 
 export function VoiceMicButton({
@@ -17,7 +18,8 @@ export function VoiceMicButton({
   audioLevel,
   onStart,
   onStop,
-  language
+  language,
+  isSenior = false
 }: VoiceMicButtonProps) {
   const isListening = state === 'listening';
   const isProcessing = state === 'processing';
@@ -32,59 +34,61 @@ export function VoiceMicButton({
     }
   };
 
-  // Dynamic scale calculation based on audio decibel level
-  const pulseScale = 1 + (audioLevel / 100) * 0.25;
+  const buttonSizeClass = isSenior
+    ? 'w-36 h-36 sm:w-40 sm:h-40'
+    : 'w-24 h-24 sm:w-28 sm:h-28';
+
+  const iconSizeClass = isSenior ? 'w-16 h-16' : 'w-10 h-10';
 
   return (
-    <div className="flex flex-col items-center justify-center my-6">
-      {/* Outer Pulse Rings when Listening */}
+    <div className={`flex flex-col items-center justify-center ${isSenior ? 'my-8' : 'my-5'}`}>
+      {/* High-contrast Black & White Mic Container */}
       <div className="relative flex items-center justify-center">
+        {/* Black Pulsing Outline when Listening */}
         {isListening && (
           <>
-            <span
-              className="absolute w-36 h-36 rounded-full bg-red-400/25 animate-ping duration-1000"
-              style={{ transform: `scale(${pulseScale})` }}
-            />
-            <span className="absolute w-44 h-44 rounded-full bg-red-500/10 animate-pulse duration-700" />
+            <span className="absolute w-full h-full rounded-full border-2 border-black animate-ping" />
+            <span className="absolute w-[125%] h-[125%] rounded-full border border-black/40 animate-pulse" />
           </>
         )}
 
-        {/* Central Tactical Mic Button */}
+        {/* Central Tactile Mic Button */}
         <button
           type="button"
           onClick={handleClick}
           disabled={isProcessing}
           aria-label={
             isListening
-              ? 'Listening, click to stop'
+              ? 'Listening, tap to stop'
               : isDenied
-              ? 'Microphone permission denied, click to retry'
+              ? 'Microphone permission denied, tap to retry'
               : 'Tap to speak'
           }
-          className={`relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full flex flex-col items-center justify-center shadow-lg transition-all duration-300 transform active:scale-95 focus:outline-none focus:ring-4 ${
+          className={`relative z-10 ${buttonSizeClass} rounded-full flex flex-col items-center justify-center transition-all border-2 border-black select-none ${
             isListening
-              ? 'bg-red-600 text-white shadow-red-500/40 focus:ring-red-300 ring-4 ring-red-200'
+              ? 'bg-white text-black ring-4 ring-neutral-400'
               : isProcessing
-              ? 'bg-civic-blue-800 text-white shadow-civic-blue-500/30'
+              ? 'bg-neutral-800 text-white'
               : isDenied || isFailed
-              ? 'bg-amber-500 text-white shadow-amber-500/30 focus:ring-amber-200'
-              : 'bg-civic-blue-900 text-white hover:bg-civic-blue-800 shadow-civic-blue-900/30 focus:ring-civic-blue-300'
+              ? 'bg-neutral-100 text-black hover:bg-neutral-200'
+              : 'bg-black text-white hover:bg-neutral-800 active:scale-95'
           }`}
-          style={isListening ? { transform: `scale(${pulseScale})` } : undefined}
         >
           {isProcessing ? (
-            <Loader2 className="w-10 h-10 animate-spin" />
+            <Loader2 className={`${iconSizeClass} animate-spin`} />
           ) : isListening ? (
             <div className="flex flex-col items-center">
-              <span className="w-6 h-6 rounded-md bg-white animate-pulse mb-1" />
-              <span className="text-[10px] font-bold uppercase tracking-wider">Stop</span>
+              <span className="w-5 h-5 bg-black rounded-sm mb-1 animate-pulse" />
+              <span className={`${isSenior ? 'text-xs' : 'text-[10px]'} font-black uppercase tracking-wider text-black`}>
+                STOP
+              </span>
             </div>
           ) : isDenied ? (
-            <MicOff className="w-10 h-10 text-white" />
+            <MicOff className={iconSizeClass} />
           ) : isFailed ? (
-            <RefreshCw className="w-10 h-10 text-white" />
+            <RefreshCw className={iconSizeClass} />
           ) : (
-            <Mic className="w-11 h-11 text-white" />
+            <Mic className={iconSizeClass} />
           )}
         </button>
       </div>
@@ -93,44 +97,43 @@ export function VoiceMicButton({
       <div className="mt-4 text-center">
         {isListening ? (
           <div className="flex items-center justify-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping" />
-            <span className="text-base font-bold text-red-600">
+            <span className="w-2.5 h-2.5 rounded-full bg-black animate-ping" />
+            <span className={`font-black text-black ${isSenior ? 'text-xl' : 'text-base'}`}>
               {language === 'hi' ? 'सुन रहे हैं... बोलिए' : 'Listening... Speak now'}
             </span>
           </div>
         ) : isProcessing ? (
-          <span className="text-base font-semibold text-civic-blue-900 flex items-center justify-center gap-1.5">
-            <Loader2 className="w-4 h-4 animate-spin text-civic-blue-700" />
+          <span className={`font-bold text-black flex items-center justify-center gap-2 ${isSenior ? 'text-lg' : 'text-sm'}`}>
+            <Loader2 className="w-4 h-4 animate-spin text-black" />
             {language === 'hi' ? 'समझ रहे हैं...' : 'Processing your voice...'}
           </span>
         ) : isDenied ? (
-          <div className="flex items-center gap-1 text-amber-700 text-sm font-semibold">
-            <AlertCircle className="w-4 h-4" />
-            <span>
-              {language === 'hi'
-                ? 'माइक अनुमति अस्वीकृत है'
-                : 'Microphone permission blocked'}
-            </span>
+          <div className="text-black text-xs sm:text-sm font-bold border border-black p-2 rounded-md bg-neutral-100">
+            {language === 'hi'
+              ? 'माइक अनुमति अस्वीकृत है। कृपया ब्राउज़र में अनुमति दें या नीचे लिखें।'
+              : 'Microphone permission blocked. Please allow mic access or type below.'}
           </div>
         ) : isFailed ? (
-          <div className="text-amber-800 text-sm font-medium">
+          <div className={`text-black font-bold ${isSenior ? 'text-base' : 'text-xs sm:text-sm'}`}>
             {language === 'hi'
-              ? 'आवाज़ साफ़ नहीं आई। दोबारा दबाएँ।'
-              : 'Could not hear clearly. Tap to try again.'}
+              ? 'आवाज़ साफ़ नहीं आई। दोबारा दबाएँ या धीरे बोलें।'
+              : 'Could not hear clearly. Tap to try again or speak slower.'}
           </div>
         ) : (
-          <div className="text-sm font-bold tracking-tight text-slate-800">
+          <div className={`font-black text-black ${isSenior ? 'text-xl' : 'text-sm sm:text-base'}`}>
             {language === 'hi'
               ? 'माइक पर टैप करें और अपनी स्थिति बताएं'
               : 'Tap the microphone and tell us about your situation'}
           </div>
         )}
 
-        <p className="text-xs text-slate-500 mt-0.5">
-          {language === 'hi'
-            ? 'हिन्दी, English या Hinglish में बोलें'
-            : 'Speak naturally in English, Hindi, or Hinglish'}
-        </p>
+        {!isSenior && (
+          <p className="text-xs text-neutral-600 mt-1">
+            {language === 'hi'
+              ? 'स्वाभाविक रूप से बोलें — हिन्दी, English या Hinglish'
+              : 'Speak naturally in English, Hindi, or Hinglish'}
+          </p>
+        )}
       </div>
     </div>
   );

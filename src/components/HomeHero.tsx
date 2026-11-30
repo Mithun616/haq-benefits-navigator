@@ -3,16 +3,7 @@
 import React, { useState } from 'react';
 import { VoiceMicButton } from './VoiceMicButton';
 import { MicState, SupportedLanguage } from '../lib/types';
-import {
-  Sparkles,
-  ShieldCheck,
-  CheckCircle2,
-  ArrowRight,
-  Keyboard,
-  Info,
-  Mic,
-  Volume2
-} from 'lucide-react';
+import { Eye, Keyboard, ShieldCheck } from 'lucide-react';
 
 interface HomeHeroProps {
   micState: MicState;
@@ -25,6 +16,8 @@ interface HomeHeroProps {
   onSubmitText: (text: string) => void;
   language: SupportedLanguage;
   onLanguageChange: (lang: SupportedLanguage) => void;
+  isSenior: boolean;
+  onToggleSenior: () => void;
 }
 
 export function HomeHero({
@@ -37,26 +30,27 @@ export function HomeHero({
   onStopListening,
   onSubmitText,
   language,
-  onLanguageChange
+  onLanguageChange,
+  isSenior,
+  onToggleSenior
 }: HomeHeroProps) {
   const [showTextFallback, setShowTextFallback] = useState(false);
   const [textInput, setTextInput] = useState('');
 
-  // Sample real-life queries for instant one-click testing
   const sampleQueries = [
     {
-      label: 'English Pension Sample',
+      label: 'Sample 1: Pension (English)',
       text: 'My father is 68 years old. We live in Uttar Pradesh. His income is low and he does not receive a pension.',
       lang: 'en' as const
     },
     {
-      label: 'Hinglish Mixed Sample',
+      label: 'Sample 2: Hinglish Pension',
       text: 'Mere papa 68 saal ke hain, hum Uttar Pradesh mein rehte hain, income kam hai, aur unhe pension nahi mil raha.',
       lang: 'hinglish' as const
     },
     {
-      label: 'Health & BPL Sample',
-      text: 'Hamare parivar ki aamadni kam hai, hum Bihar mein rehte hain, aur hume aspatal ilaj ke liye card chahiye.',
+      label: 'Sample 3: Health & Ration (Bihar)',
+      text: 'Hamare parivar ki income kam hai, hum Bihar mein rehte hain, aur aspatal ilaj ke liye card chahiye.',
       lang: 'hinglish' as const
     }
   ];
@@ -73,95 +67,101 @@ export function HomeHero({
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto px-4 py-4 space-y-6">
-      {/* Hero Welcome Card */}
-      <div className="text-center pt-2 pb-1 space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-civic-blue-50 border border-civic-blue-200 text-civic-blue-800 text-xs font-semibold">
-          <Sparkles className="w-3.5 h-3.5 text-civic-blue-600" />
-          <span>
-            {language === 'hi'
-              ? 'भारतीय नागरिकों के लिए सुलभ सेवा'
-              : 'Voice-First Civic Assistance for India'}
-          </span>
-        </div>
-
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-civic-blue-950">
+    <div className={`w-full max-w-xl mx-auto px-4 ${isSenior ? 'py-4 space-y-8' : 'py-3 space-y-6'}`}>
+      {/* Title & Tagline */}
+      <div className="text-center pt-1 space-y-2">
+        <h1 className={`font-black tracking-tight text-black ${isSenior ? 'text-4xl sm:text-5xl' : 'text-3xl'}`}>
           HAQ
         </h1>
 
-        <p className="text-base sm:text-lg font-medium text-slate-700 max-w-md mx-auto">
+        <p className={`font-bold text-black max-w-md mx-auto ${isSenior ? 'text-xl sm:text-2xl' : 'text-base text-neutral-800'}`}>
           {language === 'hi'
-            ? 'जानिए सरकार की किन कल्याणकारी योजनाओं के आप हकदार हैं।'
+            ? 'जानिए सरकार की किन योजनाओं के आप पात्र हैं।'
             : 'Find the government support you may be eligible for.'}
         </p>
 
-        <p className="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto">
-          {language === 'hi'
-            ? 'स्वाभाविक रूप से बोलें। HAQ आपको योजनाएं, दस्तावेज और आवेदन के चरण बताएगा।'
-            : 'Speak naturally. HAQ will help you find schemes, documents, and next steps.'}
-        </p>
+        {!isSenior && (
+          <p className="text-xs text-neutral-600 max-w-sm mx-auto">
+            {language === 'hi'
+              ? 'स्वाभाविक रूप से बोलें। HAQ योजनाएं, जरूरी दस्तावेज और अगले चरण बताएगा।'
+              : 'Speak naturally. HAQ will help you find schemes, documents, and next steps.'}
+          </p>
+        )}
+
+        {/* Prominent Senior Citizen View Toggle on Home Screen */}
+        <div className="pt-1 flex items-center justify-center">
+          <button
+            type="button"
+            onClick={onToggleSenior}
+            className={`px-4 py-2 rounded-md border border-black font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors ${
+              isSenior
+                ? 'bg-black text-white'
+                : 'bg-white text-black hover:bg-neutral-100'
+            }`}
+          >
+            <Eye className="w-4 h-4" />
+            <span>Senior Citizen View: <strong>{isSenior ? 'ENABLED (Tap to normal)' : 'DISABLED (Tap to enlarge)'}</strong></span>
+          </button>
+        </div>
       </div>
 
-      {/* Main Microphone Interaction Area */}
-      <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 text-center relative overflow-hidden">
-        {/* Subtle decorative gradient */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-civic-blue-700 via-civic-blue-500 to-emerald-500" />
-
-        {/* Live Audio / Interim Transcript Visualizer */}
+      {/* Main Mic Card - Pure Minimal Black & White */}
+      <div className={`bg-white rounded-2xl border border-black text-center ${isSenior ? 'p-8' : 'p-6'}`}>
+        {/* Live Interim Transcript */}
         {interimTranscript && (
-          <div className="mb-4 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-700 italic animate-pulse">
+          <div className="mb-4 p-3 rounded-lg border border-neutral-300 bg-neutral-50 text-sm text-neutral-800 italic">
             "{interimTranscript}"
           </div>
         )}
 
-        {/* Central Tactical Mic Button */}
+        {/* Large Prominent Mic Button */}
         <VoiceMicButton
           state={micState}
           audioLevel={audioLevel}
           onStart={onStartListening}
           onStop={onStopListening}
           language={language}
+          isSenior={isSenior}
         />
 
-        {/* Error message alert */}
+        {/* Error Alert if any */}
         {errorMessage && (
-          <div className="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm text-left">
-            <p className="font-semibold">{errorMessage}</p>
+          <div className="mt-4 p-3 rounded-md border border-black bg-neutral-100 text-xs sm:text-sm font-bold text-black text-left">
+            {errorMessage}
           </div>
         )}
 
-        {/* Quick Sample Voice Prompts (for easy evaluation or testing) */}
-        <div className="mt-6 pt-5 border-t border-slate-100">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-center gap-1">
-            <Volume2 className="w-3.5 h-3.5" />
-            <span>Or try a quick realistic situation</span>
+        {/* Quick Sample Voice Prompts (for testing) */}
+        {!isSenior && (
+          <div className="mt-6 pt-5 border-t border-neutral-200">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
+              Or tap a sample situation to test:
+            </div>
+            <div className="flex flex-col gap-2">
+              {sampleQueries.map((sample, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => handleSelectSample(sample.text, sample.lang)}
+                  className="text-left text-xs p-2 rounded-md border border-neutral-300 hover:border-black bg-white hover:bg-neutral-50 text-black transition-colors font-medium"
+                >
+                  {sample.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-col sm:flex-row gap-2 justify-center">
-            {sampleQueries.map((sample, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => handleSelectSample(sample.text, sample.lang)}
-                className="text-left sm:text-center text-xs px-3 py-2 rounded-xl bg-slate-50 hover:bg-civic-blue-50 border border-slate-200 hover:border-civic-blue-300 text-slate-700 hover:text-civic-blue-900 transition-all font-medium"
-              >
-                {sample.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        )}
 
-        {/* Text-Input Fallback Toggle */}
-        <div className="mt-4 pt-3 border-t border-slate-100 text-center">
+        {/* Text-Input Fallback */}
+        <div className="mt-5 pt-4 border-t border-neutral-200 text-center">
           <button
             type="button"
             onClick={() => setShowTextFallback(!showTextFallback)}
-            className="text-xs font-semibold text-civic-blue-700 hover:text-civic-blue-900 inline-flex items-center gap-1"
+            className="text-xs font-bold text-black underline underline-offset-2 flex items-center justify-center gap-1 mx-auto"
           >
             <Keyboard className="w-3.5 h-3.5" />
             <span>
-              {showTextFallback
-                ? 'Hide text typing box'
-                : 'Having mic issues? Type your situation instead'}
+              {showTextFallback ? 'Hide text typing box' : 'Microphone problem? Type your situation'}
             </span>
           </button>
 
@@ -172,83 +172,83 @@ export function HomeHero({
                 onChange={(e) => setTextInput(e.target.value)}
                 placeholder="Example: My father is 68 years old, we live in Uttar Pradesh, low income, no pension..."
                 rows={3}
-                className="w-full text-sm p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-civic-blue-500 focus:border-civic-blue-500"
+                className="w-full text-sm p-3 rounded-md border border-black bg-white text-black focus:outline-none focus:ring-1 focus:ring-black"
               />
               <button
                 type="submit"
                 disabled={!textInput.trim()}
-                className="w-full py-2.5 px-4 rounded-xl bg-civic-blue-900 text-white text-sm font-semibold hover:bg-civic-blue-800 disabled:opacity-50 transition-colors shadow-xs"
+                className="w-full py-3 px-4 rounded-md bg-black text-white text-xs sm:text-sm font-bold hover:bg-neutral-800 disabled:opacity-40 transition-colors"
               >
-                Analyze and Find Schemes
+                Find Schemes
               </button>
             </form>
           )}
         </div>
       </div>
 
-      {/* Three Simple Steps Section */}
-      <div className="bg-slate-50/70 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-          {language === 'hi' ? 'केवल 3 सरल चरण' : 'How HAQ works in 3 simple steps'}
+      {/* Three Simple Steps */}
+      <div className={`rounded-2xl border border-neutral-300 bg-neutral-50 ${isSenior ? 'p-6 space-y-4' : 'p-4 space-y-3'}`}>
+        <h2 className={`font-black uppercase tracking-wider text-black ${isSenior ? 'text-sm' : 'text-xs'}`}>
+          {language === 'hi' ? 'केवल 3 सरल चरण' : 'Three Simple Steps'}
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs flex sm:flex-col items-center sm:items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-civic-blue-100 text-civic-blue-800 font-bold flex items-center justify-center shrink-0 text-sm">
+          <div className="bg-white p-3.5 rounded-xl border border-neutral-300 flex sm:flex-col items-center sm:items-start gap-3">
+            <span className="w-7 h-7 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center shrink-0">
               1
-            </div>
+            </span>
             <div>
-              <h3 className="text-xs font-bold text-slate-900">
-                {language === 'hi' ? 'अपनी स्थिति बताएं' : 'Speak your situation'}
+              <h3 className={`font-bold text-black ${isSenior ? 'text-base' : 'text-xs'}`}>
+                {language === 'hi' ? 'स्थिति बताएं' : 'Speak situation'}
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                {language === 'hi'
-                  ? 'उम्र, राज्य, आय और परेशानी बोलें'
-                  : 'Tell us your age, state, and income'}
-              </p>
+              {!isSenior && (
+                <p className="text-[11px] text-neutral-600 mt-0.5">
+                  Age, state, income, needs
+                </p>
+              )}
             </div>
           </div>
 
-          <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs flex sm:flex-col items-center sm:items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center shrink-0 text-sm">
+          <div className="bg-white p-3.5 rounded-xl border border-neutral-300 flex sm:flex-col items-center sm:items-start gap-3">
+            <span className="w-7 h-7 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center shrink-0">
               2
-            </div>
+            </span>
             <div>
-              <h3 className="text-xs font-bold text-slate-900">
-                {language === 'hi' ? 'विवरण की पुष्टि करें' : 'Confirm your details'}
+              <h3 className={`font-bold text-black ${isSenior ? 'text-base' : 'text-xs'}`}>
+                {language === 'hi' ? 'पुष्टि करें' : 'Confirm details'}
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                {language === 'hi'
-                  ? 'निकाले गए विवरण को एक टैप में जांचें'
-                  : 'Review extracted info transparently'}
-              </p>
+              {!isSenior && (
+                <p className="text-[11px] text-neutral-600 mt-0.5">
+                  Check extracted info
+                </p>
+              )}
             </div>
           </div>
 
-          <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs flex sm:flex-col items-center sm:items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 font-bold flex items-center justify-center shrink-0 text-sm">
+          <div className="bg-white p-3.5 rounded-xl border border-neutral-300 flex sm:flex-col items-center sm:items-start gap-3">
+            <span className="w-7 h-7 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center shrink-0">
               3
-            </div>
+            </span>
             <div>
-              <h3 className="text-xs font-bold text-slate-900">
-                {language === 'hi' ? 'योजनाएं व रोडमैप पाएं' : 'Get schemes & plan'}
+              <h3 className={`font-bold text-black ${isSenior ? 'text-base' : 'text-xs'}`}>
+                {language === 'hi' ? 'योजनाएं पाएं' : 'Get schemes & plan'}
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                {language === 'hi'
-                  ? 'दस्तावेज सूची व आवेदन डाउनलोड करें'
-                  : 'Checklist, official links & PDF plan'}
-              </p>
+              {!isSenior && (
+                <p className="text-[11px] text-neutral-600 mt-0.5">
+                  Checklist & PDF plan
+                </p>
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Trust & Privacy Note */}
-      <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-100/80 text-slate-600 text-xs">
-        <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+      {/* Privacy Note */}
+      <div className="flex items-center gap-2 p-3 rounded-xl border border-neutral-300 bg-white text-neutral-700 text-xs">
+        <ShieldCheck className="w-4 h-4 text-black shrink-0" />
         <p>
           {language === 'hi'
-            ? 'गोपनीयता नोट: आपकी बातचीत केवल इस प्रोटोटाइप में रहती है। इसे कभी भी मिटाया जा सकता है।'
+            ? 'गोपनीयता नोट: आपकी बातचीत केवल इस प्रोटोटाइप में रहती है। इसे कभी भी मिटा सकते हैं।'
             : 'Your conversation stays in this prototype. You can clear it anytime.'}
         </p>
       </div>

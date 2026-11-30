@@ -58,6 +58,7 @@ export interface UserProfile {
   isRural: boolean | null;
   rawTranscript: string;
   language: SupportedLanguage;
+  isAiGenerated?: boolean;
 }
 
 export type MatchStatus = 'Likely eligible' | 'May be eligible' | 'More information needed';
@@ -103,6 +104,8 @@ export interface ActionPlan {
   immediateNextAction: string;
   immediateNextActionHindi: string;
   generatedAt: string;
+  isAiGenerated?: boolean;
+  aiProvider?: 'Gemini' | 'Grok' | 'Local';
 }
 
 export type MicState = 'idle' | 'listening' | 'processing' | 'failed' | 'denied' | 'unsupported';
@@ -113,4 +116,6 @@ export interface ChatMessage {
   text: string;
   timestamp: string;
   actionSuggestions?: string[];
+  isAiGenerated?: boolean;
+  aiProvider?: 'Gemini' | 'Grok' | 'Local';
 }

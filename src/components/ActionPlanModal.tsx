@@ -6,16 +6,9 @@ import { generatePlanPDF, generatePlanPlainText } from '../lib/pdfGenerator';
 import {
   X,
   Download,
-  FileCheck,
-  CheckCircle,
-  AlertCircle,
-  Building,
-  Calendar,
-  ExternalLink,
-  ShieldAlert,
-  Share2,
   Copy,
   Check,
+  ExternalLink,
   Sparkles
 } from 'lucide-react';
 
@@ -23,14 +16,14 @@ interface ActionPlanModalProps {
   plan: ActionPlan;
   language: SupportedLanguage;
   onClose: () => void;
-  onAskQuestionAboutPlan: (question: string) => void;
+  isSenior?: boolean;
 }
 
 export function ActionPlanModal({
   plan,
   language,
   onClose,
-  onAskQuestionAboutPlan
+  isSenior = false
 }: ActionPlanModalProps) {
   const [copied, setCopied] = useState(false);
   const [checkedDocs, setCheckedDocs] = useState<Record<string, boolean>>(() => {
@@ -71,37 +64,43 @@ export function ActionPlanModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-      <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-6 max-h-[92vh] flex flex-col">
-        {/* Header Bar */}
-        <div className="sticky top-0 z-10 bg-white/95 backdrop-blur px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 flex items-center justify-center p-3 sm:p-4">
+      <div className="relative w-full max-w-xl bg-white rounded-2xl border-2 border-black overflow-hidden my-4 max-h-[92vh] flex flex-col text-black">
+        {/* Header */}
+        <div className="sticky top-0 z-10 bg-white px-5 py-4 border-b border-black flex items-center justify-between">
           <div>
-            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-civic-blue-50 text-civic-blue-800 border border-civic-blue-200">
-              Personalised Roadmap
-            </span>
-            <h2 className="text-base sm:text-lg font-extrabold text-civic-blue-950 mt-0.5">
-              Action Plan: {plan.scheme.name}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-sm bg-black text-white">
+                Personalised Action Plan
+              </span>
+              {plan.isAiGenerated && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-sm border border-black bg-neutral-100 flex items-center gap-1">
+                  <Sparkles className="w-3 h-3" /> AI-generated guidance
+                </span>
+              )}
+            </div>
+            <h2 className={`font-black text-black mt-1 ${isSenior ? 'text-2xl' : 'text-lg'}`}>
+              {plan.scheme.name}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors"
-            aria-label="Close action plan"
+            className="p-1.5 rounded-md border border-black hover:bg-neutral-100 transition-colors"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Modal Scrollable Body */}
-        <div className="p-5 overflow-y-auto space-y-5 text-sm">
-          {/* Immediate Next Action Highlight */}
-          <div className="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 shadow-xs space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-800">
-              <Sparkles className="w-4 h-4 text-amber-600" />
-              <span>Immediate Next Action / आज का पहला कदम</span>
-            </div>
-            <p className="text-sm font-bold text-slate-950">
+        {/* Scrollable Content */}
+        <div className="p-5 overflow-y-auto space-y-6 text-sm">
+          {/* Immediate Next Action */}
+          <div className="p-4 rounded-xl border-2 border-black bg-neutral-50 space-y-1">
+            <span className="text-[11px] font-black uppercase tracking-wider text-black">
+              Immediate Next Action / आज का पहला कदम:
+            </span>
+            <p className={`font-black text-black ${isSenior ? 'text-xl' : 'text-sm sm:text-base'}`}>
               {language === 'hi' ? plan.immediateNextActionHindi : plan.immediateNextAction}
             </p>
           </div>
@@ -109,11 +108,10 @@ export function ActionPlanModal({
           {/* Section 1: Documents Checklist */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-civic-blue-950 flex items-center gap-1.5">
-                <FileCheck className="w-4 h-4 text-civic-blue-700" />
-                <span>1. Documents to Collect (चेकलिस्ट)</span>
+              <h3 className={`font-black text-black uppercase tracking-wider ${isSenior ? 'text-base' : 'text-xs'}`}>
+                1. Required Documents Checklist
               </h3>
-              <span className="text-xs text-slate-500 font-medium">
+              <span className="text-xs text-neutral-500 font-medium">
                 Tap to check items you have
               </span>
             </div>
@@ -125,38 +123,32 @@ export function ActionPlanModal({
                   <div
                     key={idx}
                     onClick={() => toggleDoc(doc.name)}
-                    className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 select-none ${
-                      isChecked
-                        ? 'bg-emerald-50/70 border-emerald-300'
-                        : 'bg-slate-50/90 border-slate-200 hover:border-slate-300'
+                    className={`p-3 rounded-xl border border-black transition-colors cursor-pointer flex items-start gap-3 select-none ${
+                      isChecked ? 'bg-neutral-100' : 'bg-white hover:bg-neutral-50'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => toggleDoc(doc.name)}
-                      className="w-4 h-4 mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                      className="w-4 h-4 mt-0.5 rounded-xs accent-black cursor-pointer"
                     />
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        <span
-                          className={`text-xs font-bold ${
-                            isChecked ? 'text-emerald-950 line-through opacity-80' : 'text-slate-900'
-                          }`}
-                        >
+                        <span className={`text-xs font-bold ${isChecked ? 'line-through text-neutral-500' : 'text-black'}`}>
                           {doc.name}
                         </span>
                         {doc.mandatory ? (
-                          <span className="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-red-100 text-red-700">
+                          <span className="text-[9px] font-bold px-1 rounded-xs bg-black text-white">
                             Mandatory
                           </span>
                         ) : (
-                          <span className="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-slate-200 text-slate-700">
+                          <span className="text-[9px] font-bold px-1 rounded-xs border border-neutral-300">
                             Optional
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-slate-500 mt-0.5">{doc.description}</p>
+                      <p className="text-[11px] text-neutral-600 mt-0.5">{doc.description}</p>
                     </div>
                   </div>
                 );
@@ -164,28 +156,27 @@ export function ActionPlanModal({
             </div>
           </div>
 
-          {/* Section 2: Step-by-Step Application Roadmap */}
+          {/* Section 2: Step-by-Step Roadmap */}
           <div className="space-y-3">
-            <h3 className="text-sm font-extrabold text-civic-blue-950 flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-civic-blue-700" />
-              <span>2. Application Steps in Order</span>
+            <h3 className={`font-black text-black uppercase tracking-wider ${isSenior ? 'text-base' : 'text-xs'}`}>
+              2. Application Steps in Order
             </h3>
 
-            <div className="space-y-3 pl-2 border-l-2 border-civic-blue-200">
+            <div className="space-y-3 pl-2 border-l-2 border-black">
               {plan.orderedSteps.map((step) => (
                 <div key={step.stepNumber} className="relative pl-4 space-y-1">
-                  <span className="absolute -left-[17px] top-0 w-6 h-6 rounded-full bg-civic-blue-900 text-white text-xs font-bold flex items-center justify-center">
+                  <span className="absolute -left-[15px] top-0 w-6 h-6 rounded-full bg-black text-white text-xs font-black flex items-center justify-center">
                     {step.stepNumber}
                   </span>
                   <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold text-slate-900">
+                    <h4 className={`font-black text-black ${isSenior ? 'text-base' : 'text-xs'}`}>
                       {language === 'hi' ? step.titleHindi : step.title}
                     </h4>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-xs border border-neutral-300 bg-neutral-100">
                       {step.timeline}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600">
+                  <p className={`text-neutral-700 font-medium ${isSenior ? 'text-sm' : 'text-xs'}`}>
                     {language === 'hi' ? step.descriptionHindi : step.description}
                   </p>
                 </div>
@@ -193,29 +184,27 @@ export function ActionPlanModal({
             </div>
           </div>
 
-          {/* Section 3: Where to Apply (Portal & Offline Office) */}
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-              <Building className="w-3.5 h-3.5 text-civic-blue-700" />
-              <span>3. Where to Apply (Online & Offline)</span>
+          {/* Section 3: Where to Apply */}
+          <div className="p-4 rounded-xl border border-black bg-neutral-50 space-y-2">
+            <h3 className="text-xs font-black uppercase tracking-wider text-black">
+              3. Where to Apply
             </h3>
-
-            <div className="text-xs space-y-1.5">
+            <div className="text-xs space-y-1 text-black font-medium">
               <div>
-                <span className="font-bold text-slate-900">Official Portal: </span>
+                <strong>Online: </strong>
                 <a
                   href={plan.officeAndPortal.portalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-civic-blue-700 hover:underline font-semibold inline-flex items-center gap-1"
+                  className="font-bold underline inline-flex items-center gap-1"
                 >
                   <span>{plan.officeAndPortal.portalUrl}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
               <div>
-                <span className="font-bold text-slate-900">Offline Location: </span>
-                <span className="text-slate-700">
+                <strong>Offline: </strong>
+                <span>
                   {language === 'hi'
                     ? plan.officeAndPortal.offlineOfficeHindi
                     : plan.officeAndPortal.offlineOffice}
@@ -225,54 +214,55 @@ export function ActionPlanModal({
           </div>
 
           {/* Section 4: Warnings & Limitations */}
-          <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
-            <h4 className="text-xs font-bold text-amber-900 flex items-center gap-1">
-              <ShieldAlert className="w-3.5 h-3.5 text-amber-700" />
-              <span>Important Warnings:</span>
-            </h4>
-            <ul className="text-[11px] text-amber-900 space-y-1 list-disc list-inside">
+          <div className="p-3.5 rounded-xl border border-black bg-white space-y-1.5">
+            <span className="text-xs font-black text-black uppercase tracking-wider">
+              Important Warnings:
+            </span>
+            <ul className="text-xs text-neutral-800 space-y-1 list-disc list-inside font-medium">
               {plan.warningsAndLimitations.map((w, idx) => (
                 <li key={idx}>{w}</li>
               ))}
             </ul>
           </div>
 
-          {/* Mandatory Civic Disclaimer */}
-          <div className="p-3 rounded-xl bg-slate-100 border border-slate-200 text-center">
-            <p className="text-[11px] font-semibold text-slate-600">
+          {/* Mandatory Disclaimer */}
+          <div className="p-3 rounded-lg border border-neutral-300 bg-neutral-100 text-center">
+            <p className="text-xs font-bold text-black">
               “This is guidance only. Final eligibility and approval are decided by the official government department.”
             </p>
           </div>
         </div>
 
-        {/* Footer Actions: Download PDF / Copy */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        {/* Footer Actions */}
+        <div className="p-4 bg-white border-t border-black flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleCopySummary}
-              className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              className="px-3 py-2 rounded-md border border-black bg-white hover:bg-neutral-100 text-xs font-bold flex items-center gap-1 transition-colors"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copied!' : 'Copy Summary'}</span>
+              {copied ? <Check className="w-3.5 h-3.5 text-black" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copied ? 'Copied' : 'Copy Text'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleDownloadText}
-              className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              className="px-3 py-2 rounded-md border border-black bg-white hover:bg-neutral-100 text-xs font-bold transition-colors"
             >
-              <span>Download .TXT</span>
+              Download .TXT
             </button>
           </div>
 
           <button
             type="button"
             onClick={handleDownloadPDF}
-            className="px-5 py-2.5 rounded-xl bg-civic-blue-900 hover:bg-civic-blue-800 text-white text-xs font-bold flex items-center gap-2 shadow-sm shadow-civic-blue-900/20 transition-all active:scale-95"
+            className={`rounded-md border border-black bg-black text-white font-black hover:bg-neutral-800 flex items-center gap-2 transition-colors ${
+              isSenior ? 'px-6 py-3 text-base' : 'px-4 py-2.5 text-xs'
+            }`}
           >
             <Download className="w-4 h-4" />
-            <span>Download Official PDF</span>
+            <span>Download PDF</span>
           </button>
         </div>
       </div>

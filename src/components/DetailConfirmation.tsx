@@ -7,15 +7,10 @@ import {
   CheckCircle2,
   Edit3,
   Mic,
-  AlertTriangle,
+  AlertCircle,
   HelpCircle,
   ArrowRight,
-  User,
-  MapPin,
-  IndianRupee,
-  ShieldAlert,
-  Award,
-  Users
+  Sparkles
 } from 'lucide-react';
 
 interface DetailConfirmationProps {
@@ -24,6 +19,7 @@ interface DetailConfirmationProps {
   onConfirm: (finalProfile: UserProfile) => void;
   onSpeakAgain: () => void;
   language: SupportedLanguage;
+  isSenior?: boolean;
 }
 
 export function DetailConfirmation({
@@ -31,12 +27,12 @@ export function DetailConfirmation({
   transcript,
   onConfirm,
   onSpeakAgain,
-  language
+  language,
+  isSenior = false
 }: DetailConfirmationProps) {
   const [currentProfile, setCurrentProfile] = useState<UserProfile>(profile);
   const [isEditing, setIsEditing] = useState<boolean>(false);
 
-  // Check for one essential follow-up question
   const followUpQuestion: FollowUpQuestion | null = getEssentialFollowUpQuestion(currentProfile);
 
   const handleQuickAnswer = (field: string, value: any) => {
@@ -54,52 +50,60 @@ export function DetailConfirmation({
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto px-4 py-4 space-y-5">
-      {/* Title & Progress */}
+    <div className={`w-full max-w-xl mx-auto px-4 ${isSenior ? 'py-4 space-y-7' : 'py-3 space-y-5'}`}>
+      {/* Title */}
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">
+          <span className="w-6 h-6 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center">
             2
           </span>
-          <h2 className="text-xl font-extrabold text-civic-blue-950">
+          <h2 className={`font-black text-black ${isSenior ? 'text-2xl' : 'text-xl'}`}>
             {language === 'hi' ? 'विवरण की पुष्टि करें' : 'Confirm Extracted Details'}
           </h2>
         </div>
-        <p className="text-xs text-slate-500">
+        <p className={`text-neutral-600 ${isSenior ? 'text-base font-medium' : 'text-xs'}`}>
           {language === 'hi'
-            ? 'कृपया जांचें कि आपकी बातचीत से निकाली गई जानकारी सही है।'
-            : 'Review the details extracted from your voice before matching schemes.'}
+            ? 'कृपया जांचें कि आपकी बातचीत से समझी गई जानकारी सही है।'
+            : 'Please review the information extracted before matching schemes.'}
         </p>
+
+        {/* AI-Generated Guidance Badge if extracted with Gemini */}
+        {profile.isAiGenerated && (
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-neutral-300 bg-neutral-100 text-xs font-bold text-black mt-1">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>AI-generated guidance (Gemini NLU)</span>
+          </div>
+        )}
       </div>
 
       {/* Transcript Box */}
-      <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 flex items-center justify-between">
-          <span>{language === 'hi' ? 'आपकी आवाज़ का ट्रांसक्रिप्ट' : 'Your Voice Transcript'}</span>
+      <div className="rounded-2xl border border-black p-4 bg-white space-y-2">
+        <div className="flex items-center justify-between text-xs font-bold text-neutral-500 uppercase tracking-wider">
+          <span>{language === 'hi' ? 'आपकी आवाज़ का ट्रांसक्रिप्ट' : 'Voice Transcript'}</span>
           <button
             type="button"
             onClick={onSpeakAgain}
-            className="text-civic-blue-700 hover:text-civic-blue-900 font-semibold flex items-center gap-1 text-[11px]"
+            className="text-black font-bold underline flex items-center gap-1"
           >
             <Mic className="w-3 h-3" />
             <span>{language === 'hi' ? 'फिर से बोलें' : 'Speak again'}</span>
           </button>
         </div>
-        <p className="text-sm font-medium text-slate-800 italic">
+        <p className={`font-medium text-black italic ${isSenior ? 'text-lg' : 'text-sm'}`}>
           "{transcript || currentProfile.rawTranscript || 'No speech recorded'}"
         </p>
       </div>
 
-      {/* Single Follow-Up Question Card (If critical info is missing) */}
+      {/* Single Follow-Up Question Card if critical info is missing */}
       {followUpQuestion && (
-        <div className="bg-amber-50/90 rounded-2xl p-4 border-2 border-amber-300 shadow-xs space-y-3">
-          <div className="flex items-start gap-2.5">
-            <HelpCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="rounded-2xl border-2 border-black bg-neutral-50 p-4 space-y-3">
+          <div className="flex items-start gap-2">
+            <HelpCircle className="w-5 h-5 text-black shrink-0 mt-0.5" />
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-200 text-amber-900">
-                Quick Clarification Needed
+              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-sm bg-black text-white">
+                One Quick Clarification
               </span>
-              <p className="text-sm font-bold text-slate-900 mt-1">
+              <p className={`font-black text-black mt-1 ${isSenior ? 'text-xl' : 'text-sm'}`}>
                 {language === 'hi'
                   ? followUpQuestion.questionHi
                   : language === 'hinglish'
@@ -109,14 +113,15 @@ export function DetailConfirmation({
             </div>
           </div>
 
-          {/* One-tap answer chips */}
           <div className="flex flex-wrap gap-2 pt-1">
             {followUpQuestion.quickOptions.map((opt, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => handleQuickAnswer(followUpQuestion.field, opt.value)}
-                className="text-xs px-3 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 hover:border-amber-400 text-slate-800 font-semibold shadow-2xs transition-all active:scale-95"
+                className={`rounded-md border border-black bg-white hover:bg-black hover:text-white text-black font-bold transition-colors ${
+                  isSenior ? 'text-sm px-4 py-3' : 'text-xs px-3 py-2'
+                }`}
               >
                 {language === 'hi' ? opt.labelHi : opt.labelEn}
               </button>
@@ -126,29 +131,25 @@ export function DetailConfirmation({
       )}
 
       {/* Extracted Details Grid */}
-      <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            {language === 'hi' ? 'निकाले गए प्रमुख बिंदु' : 'Extracted Profile Fields'}
+      <div className="rounded-2xl border border-black bg-white p-5 space-y-4">
+        <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
+          <span className="text-xs font-bold uppercase tracking-wider text-black">
+            {language === 'hi' ? 'विवरण सूची' : 'Extracted Profile'}
           </span>
           <button
             type="button"
             onClick={() => setIsEditing(!isEditing)}
-            className="text-xs font-semibold text-civic-blue-700 hover:text-civic-blue-900 flex items-center gap-1"
+            className="text-xs font-bold text-black underline underline-offset-2 flex items-center gap-1"
           >
             <Edit3 className="w-3.5 h-3.5" />
-            <span>{isEditing ? 'Done Editing' : 'Edit details'}</span>
+            <span>{isEditing ? 'Done' : 'Edit details'}</span>
           </button>
         </div>
 
-        {/* Fields List */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
           {/* Age */}
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="flex items-center gap-1.5 text-slate-500 text-xs font-medium">
-              <User className="w-3.5 h-3.5 text-civic-blue-600" />
-              <span>Age (उम्र)</span>
-            </div>
+          <div className="p-3 rounded-xl border border-neutral-300 bg-neutral-50">
+            <span className="text-xs font-bold text-neutral-500 uppercase">Age (उम्र)</span>
             {isEditing ? (
               <input
                 type="number"
@@ -160,27 +161,18 @@ export function DetailConfirmation({
                   })
                 }
                 placeholder="e.g. 68"
-                className="mt-1 w-full text-sm p-1.5 rounded-lg border border-slate-300 bg-white"
+                className="mt-1 w-full text-sm p-1.5 rounded-md border border-black bg-white"
               />
             ) : (
-              <p className="font-bold text-slate-900 mt-0.5">
-                {currentProfile.age !== null ? (
-                  `${currentProfile.age} Years (${currentProfile.age >= 60 ? 'Senior Citizen' : 'Adult'})`
-                ) : (
-                  <span className="text-amber-600 font-semibold text-xs flex items-center gap-1">
-                    <AlertTriangle className="w-3 h-3" /> Unclear / Missing
-                  </span>
-                )}
+              <p className={`font-black text-black mt-0.5 ${isSenior ? 'text-lg' : 'text-sm'}`}>
+                {currentProfile.age !== null ? `${currentProfile.age} Years` : 'Not specified'}
               </p>
             )}
           </div>
 
-          {/* State / Location */}
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="flex items-center gap-1.5 text-slate-500 text-xs font-medium">
-              <MapPin className="w-3.5 h-3.5 text-civic-blue-600" />
-              <span>State (राज्य)</span>
-            </div>
+          {/* State */}
+          <div className="p-3 rounded-xl border border-neutral-300 bg-neutral-50">
+            <span className="text-xs font-bold text-neutral-500 uppercase">State (राज्य)</span>
             {isEditing ? (
               <input
                 type="text"
@@ -189,27 +181,18 @@ export function DetailConfirmation({
                   setCurrentProfile({ ...currentProfile, state: e.target.value || null })
                 }
                 placeholder="e.g. Uttar Pradesh"
-                className="mt-1 w-full text-sm p-1.5 rounded-lg border border-slate-300 bg-white"
+                className="mt-1 w-full text-sm p-1.5 rounded-md border border-black bg-white"
               />
             ) : (
-              <p className="font-bold text-slate-900 mt-0.5">
-                {currentProfile.state ? (
-                  currentProfile.state
-                ) : (
-                  <span className="text-amber-600 font-semibold text-xs flex items-center gap-1">
-                    <AlertTriangle className="w-3 h-3" /> Unclear / Missing
-                  </span>
-                )}
+              <p className={`font-black text-black mt-0.5 ${isSenior ? 'text-lg' : 'text-sm'}`}>
+                {currentProfile.state || 'Not specified'}
               </p>
             )}
           </div>
 
           {/* Income Level */}
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="flex items-center gap-1.5 text-slate-500 text-xs font-medium">
-              <IndianRupee className="w-3.5 h-3.5 text-civic-blue-600" />
-              <span>Income Level (आय)</span>
-            </div>
+          <div className="p-3 rounded-xl border border-neutral-300 bg-neutral-50">
+            <span className="text-xs font-bold text-neutral-500 uppercase">Income (आय स्तर)</span>
             {isEditing ? (
               <select
                 value={currentProfile.incomeLevel ?? 'low'}
@@ -219,32 +202,23 @@ export function DetailConfirmation({
                     incomeLevel: e.target.value as IncomeLevel
                   })
                 }
-                className="mt-1 w-full text-sm p-1.5 rounded-lg border border-slate-300 bg-white"
+                className="mt-1 w-full text-sm p-1.5 rounded-md border border-black bg-white"
               >
                 <option value="low">Low Income / कम आय</option>
-                <option value="bpl">BPL Card Holder / बीपीएल</option>
+                <option value="bpl">BPL Card / बीपीएल</option>
                 <option value="moderate">Moderate / मध्यम</option>
-                <option value="high">Above Limit / उच्च आय</option>
+                <option value="high">Above Limit / उच्च</option>
               </select>
             ) : (
-              <p className="font-bold text-slate-900 mt-0.5 capitalize">
-                {currentProfile.incomeLevel ? (
-                  currentProfile.incomeLevel === 'bpl' ? 'Below Poverty Line (BPL)' : `${currentProfile.incomeLevel} Income`
-                ) : (
-                  <span className="text-amber-600 font-semibold text-xs flex items-center gap-1">
-                    <AlertTriangle className="w-3 h-3" /> Not specified
-                  </span>
-                )}
+              <p className={`font-black text-black mt-0.5 capitalize ${isSenior ? 'text-lg' : 'text-sm'}`}>
+                {currentProfile.incomeLevel === 'bpl' ? 'Below Poverty Line (BPL)' : `${currentProfile.incomeLevel || 'Low'} Income`}
               </p>
             )}
           </div>
 
-          {/* Family Situation / Role */}
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="flex items-center gap-1.5 text-slate-500 text-xs font-medium">
-              <Users className="w-3.5 h-3.5 text-civic-blue-600" />
-              <span>Beneficiary (लाभार्थी)</span>
-            </div>
+          {/* Beneficiary */}
+          <div className="p-3 rounded-xl border border-neutral-300 bg-neutral-50">
+            <span className="text-xs font-bold text-neutral-500 uppercase">Beneficiary (लाभार्थी)</span>
             {isEditing ? (
               <select
                 value={currentProfile.familySituation ?? 'father'}
@@ -254,7 +228,7 @@ export function DetailConfirmation({
                     familySituation: e.target.value as FamilySituation
                   })
                 }
-                className="mt-1 w-full text-sm p-1.5 rounded-lg border border-slate-300 bg-white capitalize"
+                className="mt-1 w-full text-sm p-1.5 rounded-md border border-black bg-white capitalize"
               >
                 <option value="father">Father / पिता</option>
                 <option value="mother">Mother / माता</option>
@@ -265,30 +239,19 @@ export function DetailConfirmation({
                 <option value="family">Family / परिवार</option>
               </select>
             ) : (
-              <p className="font-bold text-slate-900 mt-0.5 capitalize">
+              <p className={`font-black text-black mt-0.5 capitalize ${isSenior ? 'text-lg' : 'text-sm'}`}>
                 {currentProfile.familySituation || 'Individual'}
               </p>
             )}
           </div>
 
-          {/* Existing Benefits / Pension Status */}
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 sm:col-span-2">
-            <div className="flex items-center gap-1.5 text-slate-500 text-xs font-medium">
-              <Award className="w-3.5 h-3.5 text-civic-blue-600" />
-              <span>Existing Government Benefits (वर्तमान पेंशन/लाभ)</span>
-            </div>
-            <p className="font-bold text-slate-900 mt-0.5">
-              {currentProfile.existingBenefits.includes('no-pension') ? (
-                <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 text-xs font-semibold">
-                  Does NOT receive any government pension
-                </span>
-              ) : currentProfile.existingBenefits.length > 0 ? (
-                currentProfile.existingBenefits.join(', ')
-              ) : (
-                <span className="text-slate-600 text-xs font-medium">
-                  None reported (Eligible for fresh pension application)
-                </span>
-              )}
+          {/* Existing Pension/Benefits */}
+          <div className="p-3 rounded-xl border border-neutral-300 bg-neutral-50 sm:col-span-2">
+            <span className="text-xs font-bold text-neutral-500 uppercase">Existing Pension / Benefits</span>
+            <p className={`font-black text-black mt-0.5 ${isSenior ? 'text-lg' : 'text-sm'}`}>
+              {currentProfile.existingBenefits.includes('no-pension')
+                ? 'No prior pension received (Eligible for pension schemes)'
+                : currentProfile.existingBenefits.join(', ') || 'None reported'}
             </p>
           </div>
         </div>
@@ -298,19 +261,22 @@ export function DetailConfirmation({
           <button
             type="button"
             onClick={onSpeakAgain}
-            className="flex-1 py-3 px-4 rounded-xl border-2 border-slate-300 hover:border-slate-400 bg-white text-slate-700 font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+            className={`flex-1 rounded-md border border-black bg-white text-black font-bold hover:bg-neutral-100 flex items-center justify-center gap-2 transition-colors ${
+              isSenior ? 'py-4 text-base' : 'py-3 text-sm'
+            }`}
           >
-            <Mic className="w-4 h-4 text-slate-500" />
+            <Mic className="w-4 h-4 text-black" />
             <span>{language === 'hi' ? 'फिर से बोलें' : 'Speak again'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleSaveAndConfirm}
-            className="flex-2 py-3 px-6 rounded-xl bg-civic-blue-900 hover:bg-civic-blue-800 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-civic-blue-900/20 transition-all active:scale-95"
+            className={`flex-2 rounded-md border border-black bg-black text-white font-black hover:bg-neutral-800 flex items-center justify-center gap-2 transition-colors ${
+              isSenior ? 'py-4 text-lg' : 'py-3 text-sm'
+            }`}
           >
-            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-            <span>{language === 'hi' ? 'विवरण की पुष्टि करें और योजनाएं देखें' : 'Confirm Details & Find Schemes'}</span>
+            <span>{language === 'hi' ? 'पुष्टि करें और योजनाएं देखें' : 'Confirm Details & View Schemes'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

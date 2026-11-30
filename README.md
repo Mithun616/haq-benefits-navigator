@@ -1,44 +1,22 @@
-# HAQ - Voice-First Welfare Benefits Navigator for India
+# HAQ — Voice-First Government Benefits Navigator for India
 
 > **"Find the government support you may be eligible for."**
 
-**HAQ** (हक़ / Rights & Entitlements) is a voice-first government benefits navigator tailored for Indian citizens. It is specifically designed to help **elderly citizens, low-income families, rural and semi-urban residents, first-generation smartphone users, and individuals with limited digital literacy** discover public welfare schemes they may qualify for.
+**HAQ** is an accessible, voice-first welfare scheme navigator created for Indian citizens — particularly **elderly citizens, low-income families, rural and semi-urban residents, first-generation smartphone users, and individuals with limited digital literacy**.
+
+The interface uses an **extremely minimal, high-contrast black-and-white design** with an accessible **Senior Citizen View** toggle, and operates with standard browser Web Speech APIs alongside optional **Google Gemini** and **xAI Grok** server-side integrations with a 100% resilient local rule-based fallback.
 
 ---
 
-## 🌟 The Complete End-to-End User Journey
+## 🚀 Quick Setup & Local Execution
 
-HAQ demonstrates one complete, frictionless civic journey:
-
-```text
-[ Voice Input ]
-       ↓
-[ Transcript & Multilingual Detail Extraction ] (Age, Location, Income, Beneficiary, Disability, Benefits)
-       ↓
-[ Transparent User Confirmation ] (One-tap corrections & single essential follow-up question)
-       ↓
-[ Rule-Based Scheme Matching ] (Transparent scoring: Likely eligible, May be eligible, More info needed)
-       ↓
-[ Scheme Results Cards ] (Category badges, match reasons, missing details, official links)
-       ↓
-[ Personalised Document Checklist & Action Plan ] (Step-by-step roadmap, required certificates, CSC routes)
-       ↓
-[ Downloadable Official PDF & Text Summary ] (Client-side jsPDF docket with official civic disclaimer)
-       ↓
-[ Follow-Up Conversational Q&A ] (Offline answers for "Where to apply", "What documents", "Apply offline")
-```
-
----
-
-## 🚀 Quick Local Setup (No Secret API Keys Required)
-
-HAQ runs entirely locally and client-side without any third-party paid AI or cloud keys:
+The application runs locally without requiring live government database credentials or paid subscriptions:
 
 ```bash
 # 1. Install dependencies
 npm install
 
-# 2. Start development server
+# 2. Run local development server
 npm run dev
 ```
 
@@ -46,56 +24,114 @@ Open [http://localhost:3000](http://localhost:3000) in your browser (preferably 
 
 ---
 
-## 🛠️ Tech Stack
+## 🔑 Environment Variables & AI Fallback Architecture
 
-- **Framework**: Next.js 14 (App Router)
-- **Language**: TypeScript 5 (Strict Mode)
-- **Styling**: Tailwind CSS with custom Indian Civic Tech palette (Trust Navy `#0F2F64`, Emerald Success `#15803D`, Amber Alert `#D97706`)
-- **Icons**: Lucide React
-- **Voice Recognition**: Browser Web Speech API (`window.SpeechRecognition || window.webkitSpeechRecognition`)
-- **Speech Synthesis (TTS)**: Native browser `window.speechSynthesis` for spoken guidance
-- **PDF Generation**: `jspdf` for client-side printable action plans and document checklists
-- **Dataset**: Curated local dataset in `src/data/schemes.json`
+Copy `.env.example` to `.env` to configure AI assistants:
 
----
+```bash
+cp .env.example .env
+```
 
-## 🌐 Multilingual Voice Support
+```env
+# Optional AI API keys:
+GEMINI_API_KEY=your_gemini_api_key
+GROK_API_KEY=your_grok_api_key
+```
 
-HAQ supports speech in three language modes:
-1. **English (Indian English `en-IN`)**:
-   > *"My father is 68 years old. We live in Uttar Pradesh. His income is low and he does not receive a pension."*
-2. **Hinglish (Code-switched Hindi + English)**:
-   > *"Mere papa 68 saal ke hain, hum Uttar Pradesh mein rehte hain, income kam hai, aur unhe pension nahi mil raha."*
-3. **Hindi (हिन्दी `hi-IN`)**:
-   > *"मेरे पिताजी की उम्र 68 वर्ष है। हम उत्तर प्रदेश में रहते हैं। उनकी आय बहुत कम है और उन्हें कोई पेंशन नहीं मिलती है।"*
-
-Users can toggle languages anytime via the top bar or use the built-in text-input fallback if microphone permissions are denied or unavailable.
+### Resilient Fallback (Works without API Keys):
+- **Never Hardcoded**: Keys are read strictly on the server (`/api/gemini/*` and `/api/grok`) and never exposed to the client.
+- **Graceful Fallback**: If either key is missing or invalid, the app functions completely using its built-in rule-based multilingual extractor (`src/lib/extractor.ts`), deterministic eligibility matcher (`src/lib/matcher.ts`), and action plan roadmap generator.
+- **Non-Blocking Notice**: When an API key is not configured, a subtle header notice states:
+  > *“AI assistance is limited because an API key is not configured.”*
+- **AI Guidance Label**: When responses are synthesized by Gemini or Grok, they are labeled:
+  > *“AI-generated guidance (Gemini / Grok)”*
 
 ---
 
-## 📂 Curated Schemes Dataset (`src/data/schemes.json`)
+## 👴 Senior Citizen View
 
-HAQ includes 8 realistic Indian welfare schemes across essential citizen categories:
+A dedicated **Senior Citizen View** toggle is available on the home screen and remains accessible from every screen via the top navigation bar.
 
-1. **Indira Gandhi National Old Age Pension Scheme (IGNOAPS)** - Old-age pension for 60+ BPL citizens
-2. **Ayushman Bharat - PM-JAY** - Cashless health cover up to ₹5,00,000 per family per year
-3. **Pradhan Mantri Awas Yojana - Gramin (PMAY-G)** - Financial assistance for pucca house construction
-4. **Indira Gandhi National Disability Pension Scheme (IGNDPS)** - Disability pension for 40%+ benchmark disability
-5. **Indira Gandhi National Widow Pension Scheme (IGNWPS)** - Pension support for widows aged 40–79
-6. **Pradhan Mantri Garib Kalyan Anna Yojana (PMGKAY / NFSA)** - Free monthly rations (5kg/person or 35kg/family)
-7. **Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA)** - 100 days guaranteed rural employment
-8. **Post-Matric Scholarship Scheme** - Higher education tuition and maintenance assistance
-
----
-
-## 🔒 Privacy & Civic Trust
-
-- **No Data Retention**: All profile details remain ephemeral in the local browser state. Nothing is sent to third-party tracking servers or stored permanently.
-- **Clear & Reset**: Users can clear their conversation and start over anytime with one click.
-- **Transparent Matching**: Every scheme result explicitly shows **why it matched** and what conditions apply. It **never claims guaranteed eligibility**.
+When enabled:
+- **Enlarged Typography**: Base font sizes increase significantly for readability.
+- **Taller Touch Targets**: Buttons, inputs, and interactive chips expand to 56px+ heights.
+- **High-Contrast Styling**: Pure black text on white backgrounds with bold black borders.
+- **Simplified Labels**: Clutter and unnecessary text are hidden.
+- **Super-Sized Mic Button**: Expands from 112px to 160px with bold status indicators.
+- **Persistent State**: The user's preference is saved in `localStorage` across page visits.
 
 ---
 
-## ⚠️ Civic Guidance Disclaimer
+## 🌟 The Complete Voice-to-Action-Plan Flow
 
-> **IMPORTANT**: This application is guidance only. Final eligibility, documentation verification, and application approval are decided exclusively by the respective official government department and designated competent authorities. HAQ does not charge any fees, issue official cards, or claim access to confidential state databases.
+```text
+[ 1. Voice Input ]
+  • High-contrast microphone button with listening, processing, failed, and denied states
+  • Web Speech API (window.SpeechRecognition || window.webkitSpeechRecognition)
+  • Multilingual: English (en-IN), Hindi (hi-IN), and conversational Hinglish
+  • Preset test scenarios for one-click evaluation without microphone hardware
+  • Text-input fallback
+        ↓
+[ 2. Detail Extraction ]
+  • Secure server route (/api/gemini/extract) parses natural speech into structured fields:
+    Age, State/Location, Income Level, Beneficiary Type, Disability, Existing Benefits, Support Needed
+  • Transparent fallback to local rule-based extractor
+        ↓
+[ 3. Detail Confirmation ]
+  • Full speech transcript displayed
+  • Extracted fields in clear labeled cards
+  • Single essential follow-up question if critical details are missing (e.g. age, state, pension status)
+  • "Confirm details", "Edit details", and "Speak again" controls
+        ↓
+[ 4. Rule-Based Scheme Matching ]
+  • Transparent criteria scoring against 8 curated welfare schemes
+  • Top 2–3 most relevant schemes shown
+  • Clear match reasons ("Age matches 60+", "Location matches Uttar Pradesh", "No prior pension")
+  • Match statuses: "Likely eligible", "May be eligible", "More information needed"
+  • Never claims guaranteed eligibility
+        ↓
+[ 5. Scheme Result Cards ]
+  • Scheme name, category badge, benefit summary, eligibility criteria, required documents
+  • Quick actions: "Show documents", "Explain eligibility", "Download plan", "Ask question"
+        ↓
+[ 6. Personalised Action Plan & Downloadable Summary ]
+  • Immediate next action highlighted
+  • Interactive document checklist with checkboxes
+  • Step-by-step roadmap with realistic timelines
+  • Application routes (Online portal and nearest Common Service Centre / Gram Panchayat)
+  • Download official high-contrast PDF (via jsPDF) and Download/Copy Text docket
+  • Prominent civic disclaimer
+        ↓
+[ 7. AI Voice & Text Follow-Up Assistant ]
+  • Ask follow-up questions by voice or text
+  • Switch between Gemini (Primary AI) and Grok (Secondary AI for simplified explanations)
+  • Text-to-Speech (TTS) narration aloud via browser speechSynthesis
+```
+
+---
+
+## 🏛️ Curated Welfare Schemes Database (`src/data/schemes.json`)
+
+Includes 8 real Indian public welfare schemes:
+1. **Indira Gandhi National Old Age Pension Scheme (IGNOAPS)** — Old-age pension for 60+ BPL citizens
+2. **Ayushman Bharat - PM-JAY** — ₹5,00,000 cashless health insurance per family per year
+3. **Pradhan Mantri Awas Yojana - Gramin (PMAY-G)** — Housing assistance for pucca house construction
+4. **Indira Gandhi National Disability Pension Scheme (IGNDPS)** — Monthly pension for 40%+ disability
+5. **Indira Gandhi National Widow Pension Scheme (IGNWPS)** — Pension for widows aged 40–79
+6. **Pradhan Mantri Garib Kalyan Anna Yojana (PMGKAY / NFSA)** — Free monthly rations (wheat/rice)
+7. **Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGS)** — 100 days guaranteed wage employment
+8. **Post-Matric Scholarship Scheme** — Higher education fee reimbursement for low-income students
+
+---
+
+## 🔒 Privacy & Civic Ethics
+
+- **No Permanent Storage**: Personal voice recordings and extracted details remain in the browser session.
+- **Minimum Context**: API calls only send the minimal text necessary to answer the question.
+- **No Direct Portal Submission**: HAQ does not submit forms or claim authority on behalf of government agencies.
+
+---
+
+## ⚠️ Mandatory Civic Disclaimer
+
+> **“This is guidance only. Final eligibility and approval are decided by the official government department.”**

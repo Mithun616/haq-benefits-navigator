@@ -6,16 +6,10 @@ import { answerUserQuestion } from '../lib/faqHelper';
 import {
   MessageSquare,
   Mic,
-  MicOff,
   Send,
   Volume2,
-  VolumeX,
-  RotateCcw,
   Sparkles,
-  HelpCircle,
-  FileText,
-  Building,
-  CheckCircle2
+  Loader2
 } from 'lucide-react';
 
 interface FollowUpChatProps {
@@ -26,6 +20,7 @@ interface FollowUpChatProps {
   onSpeakText: (text: string) => void;
   onEditDetails: () => void;
   onStartAgain: () => void;
+  isSenior?: boolean;
 }
 
 export function FollowUpChat({
@@ -35,15 +30,17 @@ export function FollowUpChat({
   voiceGuideEnabled,
   onSpeakText,
   onEditDetails,
-  onStartAgain
+  onStartAgain,
+  isSenior = false
 }: FollowUpChatProps) {
+  const [selectedAssistant, setSelectedAssistant] = useState<'gemini' | 'grok'>('gemini');
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'init-1',
       sender: 'assistant',
       text:
         language === 'hi'
-          ? `मैं ${activeScheme ? activeScheme.nameHindi : 'योजनाओं'} के बारे में आपके सवालों के जवाब दे सकता हूँ। आप माइक दबाकर बोल सकते हैं या नीचे लिख सकते हैं।`
+          ? `मैं ${activeScheme ? activeScheme.nameHindi : 'योजनाओं'} के बारे में आपके प्रश्नों का उत्तर दे सकता हूँ। आप माइक से बोलें या नीचे लिखें।`
           : `I can answer your questions about ${activeScheme ? activeScheme.name : 'the matched schemes'}. You can speak or type below.`,
       timestamp: 'Just now',
       actionSuggestions: [
@@ -56,10 +53,11 @@ export function FollowUpChat({
   ]);
 
   const [inputVal, setInputVal] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [isVoiceInputActive, setIsVoiceInputActive] = useState(false);
 
-  const handleSendQuestion = (questionText: string) => {
-    if (!questionText.trim()) return;
+  const handleSendQuestion = async (questionText: string) => {
+    if (!questionText.trim() || isLoading) return;
 
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -68,24 +66,80 @@ export function FollowUpChat({
       timestamp: 'Just now'
     };
 
-    const res = answerUserQuestion(questionText, activeScheme, profile, language);
-    const chosenAnswer =
-      language === 'hi' ? res.answerHi : language === 'hinglish' ? res.answerHinglish : res.answerEn;
-
-    const assistantMsg: ChatMessage = {
-      id: `asst-${Date.now() + 1}`,
-      sender: 'assistant',
-      text: chosenAnswer,
-      timestamp: 'Just now',
-      actionSuggestions: res.suggestions
-    };
-
-    setMessages((prev) => [...prev, userMsg, assistantMsg]);
+    setMessages((prev) => [...prev, userMsg]);
     setInputVal('');
+    setIsLoading(true);
 
-    // If voice guidance is enabled, speak aloud
-    if (voiceGuideEnabled) {
-      onSpeakText(chosenAnswer);
+    try {
+      // Choose API endpoint based on assistant preference
+      const endpoint = selectedAssistant === 'grok' ? '/api/grok' : '/api/gemini/chat';
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: questionText.trim(),
+          scheme: activeScheme,
+          profile,
+          language
+        })
+      });
+
+      const data = await res.json();
+
+      let finalText = '';
+      let isAi = false;
+      let provider: 'Gemini' | 'Grok' | 'Local' = 'Local';
+
+      if (data && !data.usedFallback && data.answer) {
+        finalText = data.answer;
+        isAi = true;
+        provider = data.aiProvider || (selectedAssistant === 'grok' ? 'Grok' : 'Gemini');
+      } else {
+        // Local rule-based fallback
+        const local = answerUserQuestion(questionText, activeScheme, profile, language);
+        finalText = language === 'hi' ? local.answerHi : language === 'hinglish' ? local.answerHinglish : local.answerEn;
+        isAi = false;
+        provider = 'Local';
+      }
+
+      const asstMsg: ChatMessage = {
+        id: `asst-${Date.now() + 1}`,
+        sender: 'assistant',
+        text: finalText,
+        timestamp: 'Just now',
+        isAiGenerated: isAi,
+        aiProvider: provider,
+        actionSuggestions: [
+          'What documents do I need?',
+          'Where should I apply?',
+          'Can I apply offline?'
+        ]
+      };
+
+      setMessages((prev) => [...prev, asstMsg]);
+
+      if (voiceGuideEnabled) {
+        onSpeakText(finalText);
+      }
+    } catch {
+      // Local fallback on network error
+      const local = answerUserQuestion(questionText, activeScheme, profile, language);
+      const finalText = language === 'hi' ? local.answerHi : language === 'hinglish' ? local.answerHinglish : local.answerEn;
+
+      const asstMsg: ChatMessage = {
+        id: `asst-${Date.now() + 1}`,
+        sender: 'assistant',
+        text: finalText,
+        timestamp: 'Just now',
+        isAiGenerated: false,
+        aiProvider: 'Local'
+      };
+
+      setMessages((prev) => [...prev, asstMsg]);
+      if (voiceGuideEnabled) onSpeakText(finalText);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -105,7 +159,7 @@ export function FollowUpChat({
     recognition.onend = () => setIsVoiceInputActive(false);
     recognition.onerror = () => {
       setIsVoiceInputActive(false);
-      alert('Could not hear speech clearly. Please try speaking closer to the mic or type your question.');
+      alert('Could not hear speech clearly. Please try again or type below.');
     };
 
     recognition.onresult = (event: any) => {
@@ -123,36 +177,50 @@ export function FollowUpChat({
   };
 
   return (
-    <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+    <div className={`rounded-2xl border border-black bg-white space-y-4 ${isSenior ? 'p-6' : 'p-5'}`}>
+      {/* Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-3">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-civic-blue-50 text-civic-blue-800 flex items-center justify-center">
-            <MessageSquare className="w-4 h-4" />
+          <div className="w-7 h-7 rounded-md bg-black text-white flex items-center justify-center font-bold text-xs">
+            AI
           </div>
           <div>
-            <h3 className="text-sm font-extrabold text-civic-blue-950">
-              {language === 'hi' ? 'योजना सहायता व सवाल' : 'Follow-Up Assistance'}
+            <h3 className={`font-black text-black ${isSenior ? 'text-lg' : 'text-sm'}`}>
+              {language === 'hi' ? 'योजना सहायता व सवाल' : 'AI Scheme Assistant'}
             </h3>
-            <p className="text-[11px] text-slate-500">
-              Ask by voice or text in English, Hindi, or Hinglish
+            <p className="text-[11px] text-neutral-500 font-medium">
+              Voice or text in English, Hindi, or Hinglish
             </p>
           </div>
         </div>
 
-        {/* Small controls */}
-        <div className="flex items-center gap-1.5 text-xs">
-          <button
-            type="button"
-            onClick={onEditDetails}
-            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px]"
-          >
-            Edit details
-          </button>
+        {/* Assistant Selector & Reset Controls */}
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-md border border-black p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setSelectedAssistant('gemini')}
+              className={`px-2 py-0.5 rounded-sm font-bold ${
+                selectedAssistant === 'gemini' ? 'bg-black text-white' : 'text-black'
+              }`}
+            >
+              Gemini
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedAssistant('grok')}
+              className={`px-2 py-0.5 rounded-sm font-bold ${
+                selectedAssistant === 'grok' ? 'bg-black text-white' : 'text-black'
+              }`}
+            >
+              Grok (xAI)
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={onStartAgain}
-            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 hover:text-red-700 text-slate-700 font-semibold text-[11px]"
+            className="px-2 py-1 rounded-md border border-neutral-300 hover:border-black text-[11px] font-bold text-black"
           >
             Start again
           </button>
@@ -164,24 +232,29 @@ export function FollowUpChat({
         {messages.map((msg) => (
           <div
             key={msg.id}
-            className={`flex flex-col ${
-              msg.sender === 'user' ? 'items-end' : 'items-start'
-            }`}
+            className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
           >
             <div
-              className={`max-w-[88%] p-3.5 rounded-2xl text-xs leading-relaxed ${
+              className={`max-w-[90%] p-3.5 rounded-xl text-xs leading-relaxed ${
                 msg.sender === 'user'
-                  ? 'bg-civic-blue-900 text-white rounded-tr-xs'
-                  : 'bg-slate-50 text-slate-800 border border-slate-200/80 rounded-tl-xs space-y-2'
+                  ? 'bg-black text-white'
+                  : 'bg-neutral-50 text-black border border-neutral-300 space-y-2'
               }`}
             >
+              {msg.isAiGenerated && (
+                <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-neutral-700 bg-white border border-neutral-300 px-1.5 py-0.2 rounded-xs">
+                  <Sparkles className="w-2.5 h-2.5" />
+                  <span>AI-generated guidance ({msg.aiProvider})</span>
+                </div>
+              )}
+
               <div className="flex items-start justify-between gap-2">
-                <p>{msg.text}</p>
+                <p className={`font-medium ${isSenior ? 'text-base' : 'text-xs'}`}>{msg.text}</p>
                 {msg.sender === 'assistant' && (
                   <button
                     type="button"
                     onClick={() => onSpeakText(msg.text)}
-                    className="p-1 rounded-md text-slate-400 hover:text-civic-blue-700 shrink-0"
+                    className="p-1 text-neutral-500 hover:text-black shrink-0"
                     title="Listen aloud"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
@@ -189,15 +262,15 @@ export function FollowUpChat({
                 )}
               </div>
 
-              {/* Action Suggestion Chips */}
+              {/* Action Suggestions */}
               {msg.actionSuggestions && msg.actionSuggestions.length > 0 && (
-                <div className="flex flex-wrap gap-1 pt-1 border-t border-slate-200/60">
+                <div className="flex flex-wrap gap-1 pt-1 border-t border-neutral-200">
                   {msg.actionSuggestions.map((sug, i) => (
                     <button
                       key={i}
                       type="button"
                       onClick={() => handleSendQuestion(sug)}
-                      className="text-[10px] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-civic-blue-50 hover:text-civic-blue-900 hover:border-civic-blue-200 transition-all"
+                      className="text-[10px] px-2 py-0.5 rounded-xs border border-neutral-300 bg-white hover:border-black text-black font-bold transition-colors"
                     >
                       {sug}
                     </button>
@@ -205,26 +278,31 @@ export function FollowUpChat({
                 </div>
               )}
             </div>
-            <span className="text-[10px] text-slate-400 px-1 mt-0.5">{msg.timestamp}</span>
+            <span className="text-[10px] text-neutral-400 px-1 mt-0.5">{msg.timestamp}</span>
           </div>
         ))}
+
+        {isLoading && (
+          <div className="flex items-center gap-2 p-3 rounded-xl bg-neutral-50 border border-neutral-200 text-xs text-neutral-700 font-bold">
+            <Loader2 className="w-4 h-4 animate-spin text-black" />
+            <span>Consulting {selectedAssistant === 'grok' ? 'Grok' : 'Gemini'} with curated scheme facts...</span>
+          </div>
+        )}
       </div>
 
-      {/* Input Bar with Voice Mic & Text */}
+      {/* Input Bar */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           handleSendQuestion(inputVal);
         }}
-        className="flex items-center gap-2 pt-2 border-t border-slate-100"
+        className="flex items-center gap-2 pt-2 border-t border-neutral-200"
       >
         <button
           type="button"
           onClick={handleMicTapInChat}
-          className={`p-2.5 rounded-xl border transition-all ${
-            isVoiceInputActive
-              ? 'bg-red-600 text-white border-red-600 animate-pulse'
-              : 'bg-civic-blue-50 text-civic-blue-900 border-civic-blue-200 hover:bg-civic-blue-100'
+          className={`p-2.5 rounded-md border border-black transition-colors ${
+            isVoiceInputActive ? 'bg-white text-black ring-2 ring-black' : 'bg-black text-white hover:bg-neutral-800'
           }`}
           title="Speak your question"
         >
@@ -237,16 +315,16 @@ export function FollowUpChat({
           onChange={(e) => setInputVal(e.target.value)}
           placeholder={
             isVoiceInputActive
-              ? 'Listening to question...'
+              ? 'Listening...'
               : 'Ask a question (e.g. Can I apply offline?)...'
           }
-          className="flex-1 text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-civic-blue-500 focus:border-civic-blue-500"
+          className="flex-1 text-xs sm:text-sm p-2.5 rounded-md border border-black bg-white text-black focus:outline-none focus:ring-1 focus:ring-black"
         />
 
         <button
           type="submit"
-          disabled={!inputVal.trim()}
-          className="p-2.5 rounded-xl bg-civic-blue-900 text-white disabled:opacity-40 hover:bg-civic-blue-800 transition-colors"
+          disabled={!inputVal.trim() || isLoading}
+          className="p-2.5 rounded-md bg-black text-white disabled:opacity-40 hover:bg-neutral-800 transition-colors"
           title="Send"
         >
           <Send className="w-4 h-4" />
