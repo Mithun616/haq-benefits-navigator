@@ -9,7 +9,10 @@ import {
   Send,
   Volume2,
   Sparkles,
-  Loader2
+  Loader2,
+  RotateCcw,
+  Compass,
+  ArrowLeft
 } from 'lucide-react';
 
 interface FollowUpChatProps {
@@ -20,6 +23,7 @@ interface FollowUpChatProps {
   onSpeakText: (text: string) => void;
   onEditDetails: () => void;
   onStartAgain: () => void;
+  onBackToResults?: () => void;
   isSenior?: boolean;
 }
 
@@ -31,6 +35,7 @@ export function FollowUpChat({
   onSpeakText,
   onEditDetails,
   onStartAgain,
+  onBackToResults,
   isSenior = false
 }: FollowUpChatProps) {
   const [selectedAssistant, setSelectedAssistant] = useState<'gemini' | 'grok'>('gemini');
@@ -40,14 +45,14 @@ export function FollowUpChat({
       sender: 'assistant',
       text:
         language === 'hi'
-          ? `मैं ${activeScheme ? activeScheme.nameHindi : 'योजनाओं'} के बारे में आपके प्रश्नों का उत्तर दे सकता हूँ। आप माइक से बोलें या नीचे लिखें।`
-          : `I can answer your questions about ${activeScheme ? activeScheme.name : 'the matched schemes'}. You can speak or type below.`,
+          ? `मैं ${activeScheme ? activeScheme.nameHindi : 'योजनाओं'} के बारे में आपके सभी सवालों का उत्तर दे सकता हूँ। आप माइक दबाकर बोल सकते हैं या नीचे लिख सकते हैं।`
+          : `I am here to answer any questions about ${activeScheme ? activeScheme.name : 'the recommended schemes'}. You can speak or type below.`,
       timestamp: 'Just now',
       actionSuggestions: [
         'What documents do I need?',
         'Can I apply offline?',
         'Where should I apply?',
-        'Explain this scheme'
+        'What is the next step?'
       ]
     }
   ]);
@@ -71,7 +76,6 @@ export function FollowUpChat({
     setIsLoading(true);
 
     try {
-      // Choose API endpoint based on assistant preference
       const endpoint = selectedAssistant === 'grok' ? '/api/grok' : '/api/gemini/chat';
 
       const res = await fetch(endpoint, {
@@ -96,7 +100,6 @@ export function FollowUpChat({
         isAi = true;
         provider = data.aiProvider || (selectedAssistant === 'grok' ? 'Grok' : 'Gemini');
       } else {
-        // Local rule-based fallback
         const local = answerUserQuestion(questionText, activeScheme, profile, language);
         finalText = language === 'hi' ? local.answerHi : language === 'hinglish' ? local.answerHinglish : local.answerEn;
         isAi = false;
@@ -123,7 +126,6 @@ export function FollowUpChat({
         onSpeakText(finalText);
       }
     } catch {
-      // Local fallback on network error
       const local = answerUserQuestion(questionText, activeScheme, profile, language);
       const finalText = language === 'hi' ? local.answerHi : language === 'hinglish' ? local.answerHinglish : local.answerEn;
 
@@ -177,31 +179,44 @@ export function FollowUpChat({
   };
 
   return (
-    <div className={`rounded-2xl border border-black bg-white space-y-4 ${isSenior ? 'p-6' : 'p-5'}`}>
+    <div className={`rounded-3xl border border-slate-200 bg-white shadow-card space-y-4 ${isSenior ? 'p-6 sm:p-7' : 'p-5 sm:p-6'}`}>
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-md bg-black text-white flex items-center justify-center font-bold text-xs">
-            AI
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-civic-teal-50 text-civic-teal-700 flex items-center justify-center font-bold text-xs">
+            <MessageSquare className="w-4 h-4" />
           </div>
           <div>
-            <h3 className={`font-black text-black ${isSenior ? 'text-lg' : 'text-sm'}`}>
-              {language === 'hi' ? 'योजना सहायता व सवाल' : 'AI Scheme Assistant'}
+            <h3 className={`font-bold text-civic-navy ${isSenior ? 'text-xl' : 'text-base'}`}>
+              {language === 'hi' ? 'योजना सहायता व सवाल' : 'Follow-Up Voice & Text Assistant'}
             </h3>
-            <p className="text-[11px] text-neutral-500 font-medium">
-              Voice or text in English, Hindi, or Hinglish
+            <p className="text-xs text-slate-500">
+              Active Context: <strong className="text-slate-800">{activeScheme ? activeScheme.name : 'Matched Schemes'}</strong>
             </p>
           </div>
         </div>
 
-        {/* Assistant Selector & Reset Controls */}
+        {/* Assistant Preference Toggle & Return Button */}
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-md border border-black p-0.5 text-xs">
+          {onBackToResults && (
+            <button
+              type="button"
+              onClick={onBackToResults}
+              className="px-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 text-xs font-semibold text-slate-700 flex items-center gap-1 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to cards</span>
+            </button>
+          )}
+
+          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
             <button
               type="button"
               onClick={() => setSelectedAssistant('gemini')}
-              className={`px-2 py-0.5 rounded-sm font-bold ${
-                selectedAssistant === 'gemini' ? 'bg-black text-white' : 'text-black'
+              className={`px-2.5 py-1 rounded-lg font-semibold transition-all ${
+                selectedAssistant === 'gemini'
+                  ? 'bg-white text-civic-navy shadow-xs border border-slate-200/80 font-bold'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Gemini
@@ -209,68 +224,62 @@ export function FollowUpChat({
             <button
               type="button"
               onClick={() => setSelectedAssistant('grok')}
-              className={`px-2 py-0.5 rounded-sm font-bold ${
-                selectedAssistant === 'grok' ? 'bg-black text-white' : 'text-black'
+              className={`px-2.5 py-1 rounded-lg font-semibold transition-all ${
+                selectedAssistant === 'grok'
+                  ? 'bg-white text-civic-navy shadow-xs border border-slate-200/80 font-bold'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Grok (xAI)
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={onStartAgain}
-            className="px-2 py-1 rounded-md border border-neutral-300 hover:border-black text-[11px] font-bold text-black"
-          >
-            Start again
-          </button>
         </div>
       </div>
 
       {/* Messages Feed */}
-      <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+      <div className="space-y-3.5 max-h-80 overflow-y-auto pr-1">
         {messages.map((msg) => (
           <div
             key={msg.id}
             className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
           >
             <div
-              className={`max-w-[90%] p-3.5 rounded-xl text-xs leading-relaxed ${
+              className={`max-w-[88%] p-4 rounded-2xl text-xs sm:text-sm leading-relaxed ${
                 msg.sender === 'user'
-                  ? 'bg-black text-white'
-                  : 'bg-neutral-50 text-black border border-neutral-300 space-y-2'
+                  ? 'bg-civic-navy text-white rounded-tr-xs shadow-xs'
+                  : 'bg-slate-50 text-slate-800 border border-slate-200/80 rounded-tl-xs space-y-2'
               }`}
             >
               {msg.isAiGenerated && (
-                <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-neutral-700 bg-white border border-neutral-300 px-1.5 py-0.2 rounded-xs">
-                  <Sparkles className="w-2.5 h-2.5" />
+                <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-civic-teal-800 bg-civic-teal-50 border border-civic-teal-200 px-2 py-0.5 rounded-full">
+                  <Sparkles className="w-2.5 h-2.5 text-civic-teal-600" />
                   <span>AI-generated guidance ({msg.aiProvider})</span>
                 </div>
               )}
 
               <div className="flex items-start justify-between gap-2">
-                <p className={`font-medium ${isSenior ? 'text-base' : 'text-xs'}`}>{msg.text}</p>
+                <p className={`font-normal ${isSenior ? 'text-lg' : 'text-xs sm:text-sm'}`}>{msg.text}</p>
                 {msg.sender === 'assistant' && (
                   <button
                     type="button"
                     onClick={() => onSpeakText(msg.text)}
-                    className="p-1 text-neutral-500 hover:text-black shrink-0"
-                    title="Listen aloud"
+                    className="p-1 text-slate-400 hover:text-civic-navy shrink-0"
+                    title="Read aloud"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
 
-              {/* Action Suggestions */}
+              {/* Action Suggestion Pills */}
               {msg.actionSuggestions && msg.actionSuggestions.length > 0 && (
-                <div className="flex flex-wrap gap-1 pt-1 border-t border-neutral-200">
+                <div className="flex flex-wrap gap-1.5 pt-1.5 border-t border-slate-200/60">
                   {msg.actionSuggestions.map((sug, i) => (
                     <button
                       key={i}
                       type="button"
                       onClick={() => handleSendQuestion(sug)}
-                      className="text-[10px] px-2 py-0.5 rounded-xs border border-neutral-300 bg-white hover:border-black text-black font-bold transition-colors"
+                      className="text-[11px] px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:border-civic-teal-300 hover:bg-civic-teal-50/50 text-slate-700 font-semibold transition-all shadow-2xs"
                     >
                       {sug}
                     </button>
@@ -278,14 +287,14 @@ export function FollowUpChat({
                 </div>
               )}
             </div>
-            <span className="text-[10px] text-neutral-400 px-1 mt-0.5">{msg.timestamp}</span>
+            <span className="text-[10px] text-slate-400 px-1 mt-0.5">{msg.timestamp}</span>
           </div>
         ))}
 
         {isLoading && (
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-neutral-50 border border-neutral-200 text-xs text-neutral-700 font-bold">
-            <Loader2 className="w-4 h-4 animate-spin text-black" />
-            <span>Consulting {selectedAssistant === 'grok' ? 'Grok' : 'Gemini'} with curated scheme facts...</span>
+          <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 font-medium">
+            <Loader2 className="w-4 h-4 animate-spin text-civic-teal-600" />
+            <span>Consulting {selectedAssistant === 'grok' ? 'Grok' : 'Gemini'} with verified scheme facts...</span>
           </div>
         )}
       </div>
@@ -296,13 +305,15 @@ export function FollowUpChat({
           e.preventDefault();
           handleSendQuestion(inputVal);
         }}
-        className="flex items-center gap-2 pt-2 border-t border-neutral-200"
+        className="flex items-center gap-2 pt-2 border-t border-slate-100"
       >
         <button
           type="button"
           onClick={handleMicTapInChat}
-          className={`p-2.5 rounded-md border border-black transition-colors ${
-            isVoiceInputActive ? 'bg-white text-black ring-2 ring-black' : 'bg-black text-white hover:bg-neutral-800'
+          className={`p-3 rounded-2xl border transition-all ${
+            isVoiceInputActive
+              ? 'bg-civic-teal-600 text-white border-civic-teal-600 ring-4 ring-civic-teal-100 animate-pulse'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
           }`}
           title="Speak your question"
         >
@@ -315,16 +326,16 @@ export function FollowUpChat({
           onChange={(e) => setInputVal(e.target.value)}
           placeholder={
             isVoiceInputActive
-              ? 'Listening...'
+              ? 'Listening to question...'
               : 'Ask a question (e.g. Can I apply offline?)...'
           }
-          className="flex-1 text-xs sm:text-sm p-2.5 rounded-md border border-black bg-white text-black focus:outline-none focus:ring-1 focus:ring-black"
+          className="flex-1 text-xs sm:text-sm p-3 rounded-2xl border border-slate-200 bg-slate-50/50 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-civic-teal-500 focus:border-civic-teal-500 transition-all"
         />
 
         <button
           type="submit"
           disabled={!inputVal.trim() || isLoading}
-          className="p-2.5 rounded-md bg-black text-white disabled:opacity-40 hover:bg-neutral-800 transition-colors"
+          className="p-3 rounded-2xl bg-civic-navy text-white disabled:opacity-40 hover:bg-civic-navy-hover transition-colors shadow-xs"
           title="Send"
         >
           <Send className="w-4 h-4" />

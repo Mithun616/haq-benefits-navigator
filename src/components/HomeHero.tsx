@@ -3,7 +3,19 @@
 import React, { useState } from 'react';
 import { VoiceMicButton } from './VoiceMicButton';
 import { MicState, SupportedLanguage } from '../lib/types';
-import { Eye, Keyboard, ShieldCheck, ArrowRight, Check } from 'lucide-react';
+import {
+  Volume2,
+  Keyboard,
+  ShieldCheck,
+  ArrowRight,
+  Sparkles,
+  HelpCircle,
+  FileCheck2,
+  Compass,
+  CheckCircle2,
+  Users,
+  Eye
+} from 'lucide-react';
 
 interface HomeHeroProps {
   micState: MicState;
@@ -18,6 +30,7 @@ interface HomeHeroProps {
   onLanguageChange: (lang: SupportedLanguage) => void;
   isSenior: boolean;
   onToggleSenior: () => void;
+  onReadInstructionsAloud: () => void;
 }
 
 export function HomeHero({
@@ -32,26 +45,30 @@ export function HomeHero({
   language,
   onLanguageChange,
   isSenior,
-  onToggleSenior
+  onToggleSenior,
+  onReadInstructionsAloud
 }: HomeHeroProps) {
   const [showTextFallback, setShowTextFallback] = useState(false);
   const [textInput, setTextInput] = useState('');
 
   const sampleQueries = [
     {
-      label: 'Sample 1: Pension (English)',
+      title: 'Senior Citizen Pension (English)',
       text: 'My father is 68 years old. We live in Uttar Pradesh. His income is low and he does not receive a pension.',
-      lang: 'en' as const
+      lang: 'en' as const,
+      category: 'Old-Age Support'
     },
     {
-      label: 'Sample 2: Hinglish Pension',
+      title: 'Hinglish Family Pension',
       text: 'Mere papa 68 saal ke hain, hum Uttar Pradesh mein rehte hain, income kam hai, aur unhe pension nahi mil raha.',
-      lang: 'hinglish' as const
+      lang: 'hinglish' as const,
+      category: 'Elderly / Low Income'
     },
     {
-      label: 'Sample 3: Health & BPL (Bihar)',
+      title: 'Healthcare & Rations (Bihar)',
       text: 'Hamare parivar ki income kam hai, hum Bihar mein rehte hain, aur aspatal ilaj ke liye card chahiye.',
-      lang: 'hinglish' as const
+      lang: 'hinglish' as const,
+      category: 'Health & Food'
     }
   ];
 
@@ -67,206 +84,230 @@ export function HomeHero({
   };
 
   return (
-    <div className={`w-full max-w-xl mx-auto px-4 ${isSenior ? 'py-4 space-y-8' : 'py-3 space-y-6'}`}>
-      {/* Title & Tagline */}
-      <div className="text-center pt-1 space-y-2">
-        <h1 className={`font-black tracking-tight text-black ${isSenior ? 'text-4xl sm:text-5xl' : 'text-3xl'}`}>
-          HAQ
+    <div className={`w-full max-w-6xl mx-auto px-4 sm:px-6 ${isSenior ? 'py-6 space-y-8' : 'py-6 space-y-8'}`}>
+      {/* Top Banner / Value Proposition */}
+      <div className="text-center max-w-3xl mx-auto space-y-3">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-civic-navy text-xs font-semibold shadow-xs">
+          <Sparkles className="w-3.5 h-3.5 text-civic-teal-600" />
+          <span>India's Voice-First Welfare Benefits Navigator</span>
+        </div>
+
+        <h1 className={`font-black tracking-tight text-civic-navy ${isSenior ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'}`}>
+          Your benefits. Your voice. Your rights.
         </h1>
 
-        <p className={`font-bold text-black max-w-md mx-auto ${isSenior ? 'text-xl sm:text-2xl' : 'text-base text-neutral-800'}`}>
+        <p className={`font-normal text-slate-600 max-w-2xl mx-auto ${isSenior ? 'text-xl' : 'text-base sm:text-lg'}`}>
           {language === 'hi'
-            ? 'जानिए सरकार की किन योजनाओं के आप पात्र हैं।'
-            : 'Find the government support you may be eligible for.'}
+            ? 'अपनी स्थिति बताएं। हम सरकारी कल्याणकारी योजनाओं और सहायता को खोजने में आपकी मदद करेंगे।'
+            : 'Tell us about your situation. We’ll help you discover government support you may qualify for.'}
         </p>
 
-        {!isSenior && (
-          <p className="text-xs text-neutral-600 max-w-sm mx-auto">
-            {language === 'hi'
-              ? 'स्वाभाविक रूप से बोलें। HAQ योजनाएं, जरूरी दस्तावेज और अगले चरण बताएगा।'
-              : 'Speak naturally. HAQ will help you find schemes, documents, and next steps.'}
-          </p>
-        )}
-
-        {/* Prominent Senior Citizen View Toggle on Home Screen */}
-        <div className="pt-1 flex items-center justify-center">
+        {/* Read Instructions Aloud Button */}
+        <div className="flex items-center justify-center gap-2 pt-1">
           <button
             type="button"
-            onClick={onToggleSenior}
-            className={`px-4 py-2 rounded-md border border-black font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors ${
-              isSenior
-                ? 'bg-black text-white'
-                : 'bg-white text-black hover:bg-neutral-100'
-            }`}
+            onClick={onReadInstructionsAloud}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
           >
-            <Eye className="w-4 h-4" />
-            <span>Senior Citizen View: <strong>{isSenior ? 'ENABLED (Tap to normal)' : 'DISABLED (Tap to enlarge)'}</strong></span>
+            <Volume2 className="w-3.5 h-3.5 text-civic-teal-600" />
+            <span>Read instructions aloud</span>
           </button>
         </div>
       </div>
 
-      {/* Main Mic Card - Pure Minimal Black & White */}
-      <div className={`bg-white rounded-2xl border border-black text-center ${isSenior ? 'p-8' : 'p-6'}`}>
-        {/* Live Interim Transcript or Captured Transcript */}
-        {(interimTranscript || transcript) && (
-          <div className="mb-4 p-3 rounded-lg border border-black bg-neutral-50 text-sm text-black space-y-2 text-left">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-600">
-              Heard so far:
-            </span>
-            <p className="font-bold italic">
-              "{interimTranscript || transcript}"
-            </p>
+      {/* Two-Column Responsive Desktop Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        {/* Left Column: Primary Voice Interaction Surface */}
+        <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-civic-teal-700">
+                Voice Assistant
+              </span>
+              <p className="text-sm font-semibold text-slate-800">
+                Speak naturally. We're here to help.
+              </p>
+            </div>
 
-            {transcript && micState !== 'listening' && (
-              <button
-                type="button"
-                onClick={() => onSubmitText(transcript)}
-                className="w-full mt-2 py-2.5 px-3 rounded-md bg-black text-white text-xs font-bold hover:bg-neutral-800 flex items-center justify-center gap-1.5"
-              >
-                <span>Proceed with this speech</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+            {/* Quick Senior View Switch */}
+            <button
+              type="button"
+              onClick={onToggleSenior}
+              className={`px-3 py-1 rounded-lg border text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+                isSenior
+                  ? 'bg-civic-navy text-white border-civic-navy'
+                  : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>{isSenior ? 'Senior: ON' : 'Senior: OFF'}</span>
+            </button>
+          </div>
+
+          {/* Real-time Interim or Captured Speech Feedback */}
+          {(interimTranscript || transcript) && (
+            <div className="p-4 rounded-2xl border border-civic-teal-200 bg-civic-teal-50/50 space-y-2 text-left">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-civic-teal-800">
+                Heard so far:
+              </span>
+              <p className="text-sm font-semibold text-slate-900 italic">
+                "{interimTranscript || transcript}"
+              </p>
+
+              {transcript && micState !== 'listening' && (
+                <button
+                  type="button"
+                  onClick={() => onSubmitText(transcript)}
+                  className="w-full mt-2 py-2.5 px-4 rounded-xl bg-civic-navy text-white text-xs font-bold hover:bg-civic-navy-hover flex items-center justify-center gap-2 shadow-xs transition-all"
+                >
+                  <span>Confirm and Discover Schemes</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Central Microphone Button */}
+          <VoiceMicButton
+            state={micState}
+            audioLevel={audioLevel}
+            onStart={onStartListening}
+            onStop={onStopListening}
+            language={language}
+            isSenior={isSenior}
+          />
+
+          {/* Error Notice */}
+          {errorMessage && (
+            <div className="p-3.5 rounded-xl border border-rose-200 bg-rose-50 text-xs sm:text-sm font-semibold text-rose-800 text-left">
+              {errorMessage}
+            </div>
+          )}
+
+          {/* Text-Input Alternative */}
+          <div className="pt-4 border-t border-slate-100 text-center">
+            <button
+              type="button"
+              onClick={() => setShowTextFallback(!showTextFallback)}
+              className="text-xs font-semibold text-slate-600 hover:text-civic-navy inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Keyboard className="w-3.5 h-3.5 text-slate-500" />
+              <span>
+                {showTextFallback ? 'Hide typing form' : 'Cannot speak? Type your situation instead'}
+              </span>
+            </button>
+
+            {showTextFallback && (
+              <form onSubmit={handleTextSubmit} className="mt-3 text-left space-y-2">
+                <textarea
+                  value={textInput}
+                  onChange={(e) => setTextInput(e.target.value)}
+                  placeholder="Example: My father is 68 years old, we live in Uttar Pradesh, low income, no pension..."
+                  rows={3}
+                  className="w-full text-sm p-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-civic-teal-500 focus:border-civic-teal-500 transition-all"
+                />
+                <button
+                  type="submit"
+                  disabled={!textInput.trim()}
+                  className="w-full py-3 px-4 rounded-xl bg-civic-navy text-white text-xs sm:text-sm font-bold hover:bg-civic-navy-hover disabled:opacity-40 transition-colors shadow-xs"
+                >
+                  Find Government Support
+                </button>
+              </form>
             )}
           </div>
-        )}
+        </div>
 
-        {/* Large Prominent Mic Button */}
-        <VoiceMicButton
-          state={micState}
-          audioLevel={audioLevel}
-          onStart={onStartListening}
-          onStop={onStopListening}
-          language={language}
-          isSenior={isSenior}
-        />
-
-        {/* Error Alert if any */}
-        {errorMessage && (
-          <div className="mt-4 p-3 rounded-md border border-black bg-neutral-100 text-xs sm:text-sm font-bold text-black text-left">
-            {errorMessage}
-          </div>
-        )}
-
-        {/* Quick Sample Voice Prompts (for testing) */}
-        {!isSenior && (
-          <div className="mt-6 pt-5 border-t border-neutral-200">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
-              Or tap a sample situation to test:
+        {/* Right Column: Guidance & Sample Situations Panel */}
+        <div className="lg:col-span-5 space-y-6">
+          {/* Quick Real-Life Sample Queries */}
+          <div className="bg-slate-50 rounded-3xl p-6 border border-slate-200/90 shadow-card space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+              <Compass className="w-4 h-4 text-civic-teal-600" />
+              <span>Try a realistic situation (One-click)</span>
             </div>
-            <div className="flex flex-col gap-2">
+
+            <p className="text-xs text-slate-500">
+              Select an example to see how HAQ extracts details and matches schemes:
+            </p>
+
+            <div className="space-y-2.5 pt-1">
               {sampleQueries.map((sample, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => handleSelectSample(sample.text, sample.lang)}
-                  className="text-left text-xs p-2 rounded-md border border-neutral-300 hover:border-black bg-white hover:bg-neutral-50 text-black transition-colors font-medium"
+                  className="w-full text-left p-3 rounded-2xl bg-white border border-slate-200 hover:border-civic-teal-400 hover:shadow-xs transition-all group"
                 >
-                  {sample.label}
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-civic-navy group-hover:text-civic-teal-700">
+                      {sample.title}
+                    </span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                      {sample.category}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 italic">
+                    "{sample.text}"
+                  </p>
                 </button>
               ))}
             </div>
           </div>
-        )}
 
-        {/* Text-Input Fallback */}
-        <div className="mt-5 pt-4 border-t border-neutral-200 text-center">
-          <button
-            type="button"
-            onClick={() => setShowTextFallback(!showTextFallback)}
-            className="text-xs font-bold text-black underline underline-offset-2 flex items-center justify-center gap-1 mx-auto"
-          >
-            <Keyboard className="w-3.5 h-3.5" />
-            <span>
-              {showTextFallback ? 'Hide text typing box' : 'Microphone problem? Type your situation'}
-            </span>
-          </button>
+          {/* Three Simple Steps Overview */}
+          <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-card space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+              How HAQ Works
+            </h3>
 
-          {showTextFallback && (
-            <form onSubmit={handleTextSubmit} className="mt-3 text-left space-y-2">
-              <textarea
-                value={textInput}
-                onChange={(e) => setTextInput(e.target.value)}
-                placeholder="Example: My father is 68 years old, we live in Uttar Pradesh, low income, no pension..."
-                rows={3}
-                className="w-full text-sm p-3 rounded-md border border-black bg-white text-black focus:outline-none focus:ring-1 focus:ring-black"
-              />
-              <button
-                type="submit"
-                disabled={!textInput.trim()}
-                className="w-full py-3 px-4 rounded-md bg-black text-white text-xs sm:text-sm font-bold hover:bg-neutral-800 disabled:opacity-40 transition-colors"
-              >
-                Find Schemes
-              </button>
-            </form>
-          )}
-        </div>
-      </div>
+            <div className="space-y-3 text-xs">
+              <div className="flex items-start gap-3">
+                <span className="w-6 h-6 rounded-full bg-civic-navy text-white font-bold flex items-center justify-center shrink-0 text-xs">
+                  1
+                </span>
+                <div>
+                  <h4 className="font-bold text-slate-900">Explain your situation</h4>
+                  <p className="text-slate-500 text-[11px] mt-0.5">
+                    Speak your age, state, and needs in your own words.
+                  </p>
+                </div>
+              </div>
 
-      {/* Three Simple Steps */}
-      <div className={`rounded-2xl border border-neutral-300 bg-neutral-50 ${isSenior ? 'p-6 space-y-4' : 'p-4 space-y-3'}`}>
-        <h2 className={`font-black uppercase tracking-wider text-black ${isSenior ? 'text-sm' : 'text-xs'}`}>
-          {language === 'hi' ? 'केवल 3 सरल चरण' : 'Three Simple Steps'}
-        </h2>
+              <div className="flex items-start gap-3">
+                <span className="w-6 h-6 rounded-full bg-civic-teal-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">
+                  2
+                </span>
+                <div>
+                  <h4 className="font-bold text-slate-900">Confirm key facts</h4>
+                  <p className="text-slate-500 text-[11px] mt-0.5">
+                    Verify extracted details before any scheme is matched.
+                  </p>
+                </div>
+              </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-white p-3.5 rounded-xl border border-neutral-300 flex sm:flex-col items-center sm:items-start gap-3">
-            <span className="w-7 h-7 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center shrink-0">
-              1
-            </span>
-            <div>
-              <h3 className={`font-bold text-black ${isSenior ? 'text-base' : 'text-xs'}`}>
-                {language === 'hi' ? 'स्थिति बताएं' : 'Speak situation'}
-              </h3>
-              {!isSenior && (
-                <p className="text-[11px] text-neutral-600 mt-0.5">
-                  Age, state, income, needs
-                </p>
-              )}
+              <div className="flex items-start gap-3">
+                <span className="w-6 h-6 rounded-full bg-civic-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">
+                  3
+                </span>
+                <div>
+                  <h4 className="font-bold text-slate-900">Get checklist & action plan</h4>
+                  <p className="text-slate-500 text-[11px] mt-0.5">
+                    Download official document checklist and application steps.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="bg-white p-3.5 rounded-xl border border-neutral-300 flex sm:flex-col items-center sm:items-start gap-3">
-            <span className="w-7 h-7 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center shrink-0">
-              2
-            </span>
-            <div>
-              <h3 className={`font-bold text-black ${isSenior ? 'text-base' : 'text-xs'}`}>
-                {language === 'hi' ? 'पुष्टि करें' : 'Confirm details'}
-              </h3>
-              {!isSenior && (
-                <p className="text-[11px] text-neutral-600 mt-0.5">
-                  Check extracted info
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="bg-white p-3.5 rounded-xl border border-neutral-300 flex sm:flex-col items-center sm:items-start gap-3">
-            <span className="w-7 h-7 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center shrink-0">
-              3
-            </span>
-            <div>
-              <h3 className={`font-bold text-black ${isSenior ? 'text-base' : 'text-xs'}`}>
-                {language === 'hi' ? 'योजनाएं पाएं' : 'Get schemes & plan'}
-              </h3>
-              {!isSenior && (
-                <p className="text-[11px] text-neutral-600 mt-0.5">
-                  Checklist & PDF plan
-                </p>
-              )}
-            </div>
+          {/* Privacy & Trust Assurance */}
+          <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 text-slate-600 text-xs flex items-start gap-3">
+            <ShieldCheck className="w-4 h-4 text-civic-teal-600 shrink-0 mt-0.5" />
+            <p className="text-[11px] leading-relaxed">
+              <strong>Privacy Assurance:</strong> Share only what is necessary to find relevant schemes. Your details stay in this prototype session and are never permanently stored.
+            </p>
           </div>
         </div>
-      </div>
-
-      {/* Privacy Note */}
-      <div className="flex items-center gap-2 p-3 rounded-xl border border-neutral-300 bg-white text-neutral-700 text-xs">
-        <ShieldCheck className="w-4 h-4 text-black shrink-0" />
-        <p>
-          {language === 'hi'
-            ? 'गोपनीयता नोट: आपकी बातचीत केवल इस प्रोटोटाइप में रहती है। इसे कभी भी मिटा सकते हैं।'
-            : 'Your conversation stays in this prototype. You can clear it anytime.'}
-        </p>
       </div>
     </div>
   );

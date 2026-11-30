@@ -20,15 +20,14 @@ import {
   SupportedLanguage,
   Scheme
 } from '../lib/types';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Bookmark, CheckCircle2, Sparkles, UserCheck } from 'lucide-react';
 
 export default function HomePage() {
   const [language, setLanguage] = useState<SupportedLanguage>('en');
   const [voiceGuideEnabled, setVoiceGuideEnabled] = useState<boolean>(true);
   const [currentStep, setCurrentStep] = useState<'home' | 'confirm' | 'results'>('home');
-  const [aiNotice, setAiNotice] = useState<string | null>(null);
 
-  // Senior Citizen View persistent state
+  // Senior Citizen View state
   const { isSenior, toggleSenior } = useSeniorMode();
 
   // User profile & results
@@ -36,20 +35,7 @@ export default function HomePage() {
   const [matchedSchemes, setMatchedSchemes] = useState<SchemeMatch[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<ActionPlan | null>(null);
   const [activeSchemeForChat, setActiveSchemeForChat] = useState<Scheme | null>(null);
-
-  // Check API configuration on mount
-  useEffect(() => {
-    fetch('/api/status')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.notice) {
-          setAiNotice(data.notice);
-        }
-      })
-      .catch(() => {
-        setAiNotice('AI assistance is limited because an API key is not configured.');
-      });
-  }, []);
+  const [savedSchemeIds, setSavedSchemeIds] = useState<string[]>([]);
 
   // Web Speech API hook
   const {
@@ -66,7 +52,7 @@ export default function HomePage() {
     stopSpeaking
   } = useSpeechRecognition(language);
 
-  // Auto-process speech when speech recognition finishes in 'home' step
+  // Auto-process speech when speech recognition completes in 'home' step
   useEffect(() => {
     if (currentStep === 'home' && transcript.trim().length > 10 && micState === 'processing') {
       processSpeechTranscript(transcript);
@@ -84,7 +70,6 @@ export default function HomePage() {
       const data = await res.json();
 
       if (data && !data.usedFallback && data.profile) {
-        // Successfully extracted via Gemini
         const p = data.profile;
         const profile: UserProfile = {
           age: typeof p.age === 'number' ? p.age : null,
@@ -93,6 +78,7 @@ export default function HomePage() {
           familySituation: p.familySituation || null,
           disabilityStatus: typeof p.disabilityStatus === 'boolean' ? p.disabilityStatus : null,
           existingBenefits: Array.isArray(p.existingBenefits) ? p.existingBenefits : [],
+          documentsAvailable: Array.isArray(p.documentsAvailable) ? p.documentsAvailable : [],
           supportType: p.supportType || null,
           gender: p.gender || null,
           isRural: null,
@@ -102,13 +88,11 @@ export default function HomePage() {
         };
         setUserProfile(profile);
       } else {
-        // Fall back to local rule-based extractor
         const local = extractProfileFromText(rawText, language);
         local.isAiGenerated = false;
         setUserProfile(local);
       }
     } catch {
-      // Local fallback on network error
       const local = extractProfileFromText(rawText, language);
       local.isAiGenerated = false;
       setUserProfile(local);
@@ -119,7 +103,7 @@ export default function HomePage() {
     if (voiceGuideEnabled) {
       const spokenCue =
         language === 'hi'
-          ? 'कृपया निकाले गए विवरण की पुष्टि करें।'
+          ? 'हमने आपकी बात समझ ली है। कृपया निकाले गए विवरण की पुष्टि करें।'
           : 'Please review and confirm these extracted details.';
       speakText(spokenCue, language);
     }
@@ -161,7 +145,7 @@ export default function HomePage() {
     if (!userProfile) return;
     const basePlan = generateActionPlan(scheme, userProfile);
 
-    // Optional Gemini refinement
+    // Optional Gemini enhancement
     try {
       const res = await fetch('/api/gemini/plan', {
         method: 'POST',
@@ -193,6 +177,12 @@ export default function HomePage() {
     generatePlanPDF(plan);
   };
 
+  const handleToggleSaveScheme = (schemeId: string) => {
+    setSavedSchemeIds((prev) =>
+      prev.includes(schemeId) ? prev.filter((id) => id !== schemeId) : [...prev, schemeId]
+    );
+  };
+
   const handleClearConversation = () => {
     stopSpeaking();
     resetTranscript();
@@ -200,12 +190,21 @@ export default function HomePage() {
     setMatchedSchemes([]);
     setSelectedPlan(null);
     setActiveSchemeForChat(null);
+    setSavedSchemeIds([]);
     setCurrentStep('home');
   };
 
+  const handleReadInstructionsAloud = () => {
+    const text =
+      language === 'hi'
+        ? 'HAQ में आपका स्वागत है। माइक बटन पर टैप करें और अपनी स्थिति स्वाभाविक रूप से बताएं। हम आपको सही सरकारी योजनाएं और दस्तावेज बताएंगे।'
+        : 'Welcome to HAQ. Tap the microphone and tell us about your situation in your own words. We will help you find government schemes and documents.';
+    speakText(text, language);
+  };
+
   return (
-    <div className={`min-h-screen bg-white text-black flex flex-col font-sans ${isSenior ? 'senior-mode' : ''}`}>
-      {/* Header with Senior Citizen Toggle */}
+    <div className={`min-h-screen bg-white text-slate-900 flex flex-col font-sans ${isSenior ? 'senior-mode' : ''}`}>
+      {/* Premium Header */}
       <Header
         language={language}
         onLanguageChange={(newLang) => setLanguage(newLang)}
@@ -218,37 +217,36 @@ export default function HomePage() {
         currentStep={currentStep}
         isSenior={isSenior}
         onToggleSenior={toggleSenior}
-        aiNotice={aiNotice}
       />
 
-      {/* Main Flow Content */}
-      <main className="flex-1 pb-10">
+      {/* Main Flow Canvas */}
+      <main className="flex-1 pb-12">
         {/* Step Indicator Header (when beyond home) */}
         {currentStep !== 'home' && (
-          <div className="max-w-xl mx-auto px-4 pt-3 pb-1 flex items-center justify-between text-xs">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between text-xs">
             <button
               type="button"
               onClick={() => {
                 if (currentStep === 'results') setCurrentStep('confirm');
                 else if (currentStep === 'confirm') setCurrentStep('home');
               }}
-              className="text-black font-bold flex items-center gap-1 underline underline-offset-2"
+              className="text-civic-teal-700 hover:text-civic-teal-800 font-bold flex items-center gap-1.5 transition-colors"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to previous step</span>
             </button>
 
             {/* Stepper Dots */}
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-black transition-all" />
+              <span className="w-2.5 h-2.5 rounded-full bg-civic-teal-600 transition-all" />
               <span
-                className={`w-2 h-2 rounded-full ${
-                  currentStep === 'confirm' ? 'bg-black w-4' : currentStep === 'results' ? 'bg-black' : 'bg-neutral-300'
+                className={`h-2.5 rounded-full ${
+                  currentStep === 'confirm' ? 'bg-civic-navy w-6' : currentStep === 'results' ? 'bg-civic-teal-600 w-2.5' : 'bg-slate-200 w-2.5'
                 } transition-all`}
               />
               <span
-                className={`w-2 h-2 rounded-full ${
-                  currentStep === 'results' ? 'bg-black w-4' : 'bg-neutral-300'
+                className={`h-2.5 rounded-full ${
+                  currentStep === 'results' ? 'bg-civic-navy w-6' : 'bg-slate-200 w-2.5'
                 } transition-all`}
               />
             </div>
@@ -270,6 +268,7 @@ export default function HomePage() {
             onLanguageChange={(l) => setLanguage(l)}
             isSenior={isSenior}
             onToggleSenior={toggleSenior}
+            onReadInstructionsAloud={handleReadInstructionsAloud}
           />
         )}
 
@@ -285,27 +284,58 @@ export default function HomePage() {
           />
         )}
 
-        {/* 3. Scheme Results & Action Plan Screen */}
+        {/* 3. Scheme Results Screen */}
         {currentStep === 'results' && userProfile && (
-          <div className={`w-full max-w-xl mx-auto px-4 ${isSenior ? 'py-4 space-y-7' : 'py-3 space-y-5'}`}>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-black text-white text-xs font-black flex items-center justify-center">
-                  3
-                </span>
-                <h2 className={`font-black text-black ${isSenior ? 'text-2xl' : 'text-xl'}`}>
-                  {language === 'hi' ? 'योग्य सरकारी योजनाएं' : 'Matched Government Schemes'}
-                </h2>
+          <div className={`w-full max-w-4xl mx-auto px-4 sm:px-6 ${isSenior ? 'py-6 space-y-8' : 'py-6 space-y-7'}`}>
+            {/* Contextual Greeting & Confirmed Details Banner */}
+            <div className="bg-slate-50 rounded-3xl p-6 border border-slate-200/90 shadow-card space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-full bg-civic-emerald-600 text-white text-xs font-bold flex items-center justify-center">
+                    3
+                  </span>
+                  <h2 className={`font-black text-civic-navy ${isSenior ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}>
+                    {language === 'hi' ? 'आपके लिए योग्य सरकारी योजनाएं' : 'Matched Government Schemes'}
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep('confirm')}
+                  className="text-xs font-semibold text-civic-teal-700 hover:text-civic-teal-800 underline underline-offset-2"
+                >
+                  Edit confirmed details
+                </button>
               </div>
-              <p className={`text-neutral-600 ${isSenior ? 'text-base font-medium' : 'text-xs'}`}>
-                {language === 'hi'
-                  ? `आपके विवरण (${userProfile.age ? `${userProfile.age} वर्ष` : ''}, ${userProfile.state || 'भारत'}, ${userProfile.incomeLevel || 'निम्न आय'}) के अनुसार:`
-                  : `Based on your confirmed details (${userProfile.age ? `${userProfile.age} yrs` : ''}, ${userProfile.state || 'All India'}, ${userProfile.incomeLevel || 'low income'}):`}
+
+              {/* Context Summary */}
+              <p className={`text-slate-600 ${isSenior ? 'text-lg' : 'text-sm'}`}>
+                {matchedSchemes.length > 0 ? (
+                  <>
+                    We identified <strong>{matchedSchemes.length} high-relevance schemes</strong> based on your confirmed circumstances:
+                    <span className="font-semibold text-slate-800 ml-1">
+                      {userProfile.familySituation ? `${userProfile.familySituation}, ` : ''}
+                      {userProfile.age ? `Age ${userProfile.age}, ` : ''}
+                      {userProfile.state || 'All India'},
+                      {userProfile.incomeLevel ? ` ${userProfile.incomeLevel} income` : ''}.
+                    </span>
+                  </>
+                ) : (
+                  'No exact matching schemes found. Adjust your details to expand your search.'
+                )}
               </p>
+
+              {/* Saved Schemes Counter if any */}
+              {savedSchemeIds.length > 0 && (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
+                  <Bookmark className="w-3.5 h-3.5 fill-civic-teal-600 text-civic-teal-600" />
+                  <span>{savedSchemeIds.length} scheme(s) bookmarked in your session</span>
+                </div>
+              )}
             </div>
 
-            {/* Schemes Cards */}
-            <div className="space-y-4">
+            {/* Scheme Cards List */}
+            <div className="space-y-6">
               {matchedSchemes.length > 0 ? (
                 matchedSchemes.map((match) => (
                   <SchemeCard
@@ -319,34 +349,29 @@ export default function HomePage() {
                       chatElem?.scrollIntoView({ behavior: 'smooth' });
                     }}
                     onQuickDownload={() => handleQuickDownload(match.scheme)}
+                    isSaved={savedSchemeIds.includes(match.scheme.id)}
+                    onToggleSave={() => handleToggleSaveScheme(match.scheme.id)}
                     isSenior={isSenior}
                   />
                 ))
               ) : (
-                <div className="p-6 rounded-2xl border border-black bg-white text-center space-y-2">
-                  <p className="text-sm font-bold text-black">
+                <div className="p-8 rounded-3xl border border-slate-200 bg-white text-center space-y-3">
+                  <p className="text-base font-semibold text-slate-800">
                     No matching schemes found for these specific criteria.
                   </p>
                   <button
                     type="button"
                     onClick={() => setCurrentStep('confirm')}
-                    className="text-xs font-bold text-black underline"
+                    className="px-4 py-2 rounded-xl bg-civic-navy text-white text-xs font-bold hover:bg-civic-navy-hover transition-colors"
                   >
-                    Adjust details
+                    Adjust details or location
                   </button>
                 </div>
               )}
             </div>
 
-            {/* Mandatory Scheme Guidance Disclaimer */}
-            <div className="p-3 rounded-xl border border-neutral-300 bg-neutral-100 text-center">
-              <p className="text-xs font-bold text-black">
-                “This is guidance only. Final eligibility and approval are decided by the official government department.”
-              </p>
-            </div>
-
-            {/* Follow-Up AI Voice & Text Chat Assistant */}
-            <div id="follow-up-chat">
+            {/* Follow-Up Voice & Text Assistant */}
+            <div id="follow-up-chat" className="pt-2">
               <FollowUpChat
                 activeScheme={activeSchemeForChat}
                 profile={userProfile}
@@ -355,6 +380,9 @@ export default function HomePage() {
                 onSpeakText={(text) => speakText(text, language)}
                 onEditDetails={() => setCurrentStep('confirm')}
                 onStartAgain={handleClearConversation}
+                onBackToResults={() => {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
                 isSenior={isSenior}
               />
             </div>

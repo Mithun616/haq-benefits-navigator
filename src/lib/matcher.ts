@@ -13,7 +13,7 @@ export function matchSchemes(profile: UserProfile): SchemeMatch[] {
 
     const { criteria } = scheme;
 
-    // 1. Direct Support Type Match (High Intent Weight)
+    // 1. Direct Support Type Match (High Intent)
     if (profile.supportType) {
       if (
         (profile.supportType === 'pension' && scheme.category.toLowerCase().includes('pension')) ||
@@ -38,11 +38,10 @@ export function matchSchemes(profile: UserProfile): SchemeMatch[] {
         score += 30;
         reasons.push(`Age requirement matches (${profile.age} years within eligible range of ${minAge}+)`);
       } else {
-        // Incompatible age
         score -= 50;
       }
     } else {
-      missingDetails.push('Exact age verification needed');
+      missingDetails.push('Exact age proof needs verification');
     }
 
     // 3. Location / State Check
@@ -68,18 +67,17 @@ export function matchSchemes(profile: UserProfile): SchemeMatch[] {
       if (criteria.requiresBplOrLowIncome) {
         if (profile.incomeLevel === 'bpl') {
           score += 25;
-          reasons.push('Meets below-poverty-line (BPL) economic qualification');
+          reasons.push('Meets Below Poverty Line (BPL) economic criteria');
         } else if (profile.incomeLevel === 'low') {
           score += 20;
           reasons.push('Low household income condition matches requirement');
         } else if (profile.incomeLevel === 'moderate') {
-          // Some schemes (like Ayushman for 70+) allow moderate income
           if (scheme.id === 'pmjay-ayushman-bharat' && profile.age && profile.age >= 70) {
             score += 20;
-            reasons.push('Ayushman Vay Vandana covers 70+ seniors irrespective of income');
+            reasons.push('Ayushman covers 70+ seniors irrespective of income threshold');
           } else {
             score -= 10;
-            missingDetails.push('Income limit proof or certificate required');
+            missingDetails.push('Income certificate required to verify eligibility');
           }
         } else if (profile.incomeLevel === 'high') {
           score -= 40;
@@ -95,7 +93,7 @@ export function matchSchemes(profile: UserProfile): SchemeMatch[] {
         score += 35;
         reasons.push('Benchmark disability status identified (40%+ UDID required)');
       } else if (profile.disabilityStatus === false) {
-        score -= 50; // Incompatible
+        score -= 50;
       } else {
         missingDetails.push('Disability / UDID certificate status needs confirmation');
       }
@@ -105,7 +103,7 @@ export function matchSchemes(profile: UserProfile): SchemeMatch[] {
     if (criteria.gender && profile.gender) {
       if (criteria.gender === profile.gender) {
         score += 15;
-        reasons.push(`Target gender requirement matches (${criteria.gender})`);
+        reasons.push(`Target gender matches (${criteria.gender})`);
       } else {
         score -= 40;
       }
@@ -118,7 +116,7 @@ export function matchSchemes(profile: UserProfile): SchemeMatch[] {
       }
     }
 
-    // 7. Existing Benefits Check (e.g. no existing pension for IGNOAPS)
+    // 7. Existing Benefits Check
     if (criteria.existingBenefitsAllowed?.includes('no-pension')) {
       if (profile.existingBenefits.includes('no-pension')) {
         score += 15;
@@ -138,7 +136,6 @@ export function matchSchemes(profile: UserProfile): SchemeMatch[] {
       status = 'More information needed';
     }
 
-    // Filter out completely disqualified schemes
     if (score > 10) {
       matches.push({
         scheme,
@@ -153,17 +150,17 @@ export function matchSchemes(profile: UserProfile): SchemeMatch[] {
   // Sort descending by score
   matches.sort((a, b) => b.score - a.score);
 
-  // Return top 2–3 most relevant schemes
+  // Return top 2–3 most relevant schemes as strictly required
   return matches.slice(0, 3);
 }
 
 export function generateActionPlan(scheme: Scheme, profile: UserProfile): ActionPlan {
-  // Map documents into checklist items
+  // Map documents into checklist items, checking against available docs
   const documentsToCollect = scheme.requiredDocuments.map((doc) => {
-    // Check if user likely has it
     const likelyHas =
       doc.name.toLowerCase().includes('aadhaar') ||
-      (doc.name.toLowerCase().includes('ration') && profile.existingBenefits.includes('ration-card'));
+      (doc.name.toLowerCase().includes('ration') && profile.existingBenefits.includes('ration-card')) ||
+      profile.documentsAvailable?.some((d) => doc.name.toLowerCase().includes(d.toLowerCase()));
 
     return {
       name: doc.name,
@@ -174,37 +171,35 @@ export function generateActionPlan(scheme: Scheme, profile: UserProfile): Action
     };
   });
 
-  // Eligibility details still needing confirmation
   const eligibilityDetailsToConfirm: string[] = [];
   if (profile.age === null) {
-    eligibilityDetailsToConfirm.push('Official age verification document (Voter ID or Aadhaar)');
+    eligibilityDetailsToConfirm.push('Official age verification document (Voter ID, Birth certificate or Aadhaar)');
   }
   if (!profile.incomeLevel || profile.incomeLevel === 'low') {
     eligibilityDetailsToConfirm.push('Valid Income Certificate (Aay Praman Patra) under state threshold');
   }
   if (scheme.criteria.existingBenefitsAllowed?.includes('no-pension') && !profile.existingBenefits.includes('no-pension')) {
-    eligibilityDetailsToConfirm.push('Non-receipt of civil service or other central/state pension certificate');
+    eligibilityDetailsToConfirm.push('Affidavit confirming non-receipt of other state or central civil pensions');
   }
   if (scheme.criteria.disabilityRequired) {
     eligibilityDetailsToConfirm.push('Government Medical Board / UDID Disability Certificate with 40%+ rating');
   }
 
-  // Ordered steps for execution
   const orderedSteps: ActionPlanStep[] = [
     {
       stepNumber: 1,
       title: 'Assemble Core Documents',
       titleHindi: 'आवश्यक दस्तावेज एकत्रित करें',
-      description: 'Collect your original Aadhaar Card, active Bank Passbook (Aadhaar linked), passport photos, and family ration card.',
-      descriptionHindi: 'अपना मूल आधार कार्ड, आधार से जुड़ा बैंक खाता पासबुक, पासपोर्ट फोटो और राशन कार्ड एकत्रित करें।',
+      description: 'Gather your original Aadhaar Card, active Bank Passbook (Aadhaar DBT mapped), passport photos, and family ration card.',
+      descriptionHindi: 'मूल आधार कार्ड, आधार से जुड़ा बैंक खाता पासबुक, पासपोर्ट फोटो और राशन कार्ड एकत्रित करें।',
       timeline: 'Day 1'
     },
     {
       stepNumber: 2,
       title: 'Obtain Required Local Certificates',
-      titleHindi: 'आवश्यक स्थानीय प्रमाण पत्र प्राप्त करें',
-      description: `Visit your local Tehsil office or apply online for your Income Certificate / BPL verification if you do not already possess a valid certificate.`,
-      descriptionHindi: 'यदि आपके पास वैध आय प्रमाण पत्र या बीपीएल कार्ड नहीं है तो स्थानीय तहसील या सीएससी से बनवाएं।',
+      titleHindi: 'स्थानीय प्रमाण पत्र प्राप्त करें',
+      description: 'Visit your local Tehsil office or apply online for your Income Certificate / BPL verification if you do not already possess a valid certificate.',
+      descriptionHindi: 'यदि वैध आय प्रमाण पत्र या बीपीएल कार्ड नहीं है तो स्थानीय तहसील या सीएससी से बनवाएं।',
       timeline: 'Days 2–4'
     },
     {
@@ -225,7 +220,6 @@ export function generateActionPlan(scheme: Scheme, profile: UserProfile): Action
     }
   ];
 
-  // Offline office based on state
   const stateName = profile.state || 'your local district';
   const offlineOffice = `${stateName} Social Welfare Department / Block Development Office (BDO) / Gram Panchayat`;
   const offlineOfficeHindi = `${stateName} समाज कल्याण विभाग / ब्लॉक विकास अधिकारी (BDO) / ग्राम पंचायत कार्यालय`;
@@ -243,9 +237,9 @@ export function generateActionPlan(scheme: Scheme, profile: UserProfile): Action
     },
     orderedSteps,
     warningsAndLimitations: [
-      'Bank account must be seeded with Aadhaar (NPCI mapped) to receive Direct Benefit Transfer (DBT).',
-      'Never pay any unauthorized middlemen or agents. Government application forms are free.',
-      'Keep the biometric and mobile number on your Aadhaar card updated for OTP and e-KYC.'
+      'Savings bank account must be seeded with Aadhaar (NPCI mapped) to receive Direct Benefit Transfer (DBT).',
+      'Never pay unauthorized agents. Government application forms at Gram Panchayat/BDO are free of cost.',
+      'Keep the biometric and mobile number on your Aadhaar card updated for OTP verification.'
     ],
     immediateNextAction: scheme.urgentAction,
     immediateNextActionHindi: 'आज ही अपने आधार कार्ड और बैंक पासबुक की फोटोकॉपी तैयार करें और नजदीकी जन सेवा केंद्र (CSC) जाएं।',

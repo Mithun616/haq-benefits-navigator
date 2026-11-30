@@ -37,9 +37,11 @@ export interface Scheme {
   applicationMethodHindi: string;
   officialPortalUrl: string;
   sourceLink: string;
+  lastUpdated: string;
   statePortals?: Record<string, string>;
   notes: string;
   urgentAction: string;
+  isSaved?: boolean;
 }
 
 export type IncomeLevel = 'bpl' | 'low' | 'moderate' | 'high' | 'none';
@@ -53,6 +55,7 @@ export interface UserProfile {
   familySituation: FamilySituation | null;
   disabilityStatus: boolean | null;
   existingBenefits: string[];
+  documentsAvailable: string[];
   supportType: SupportType | null;
   gender: 'male' | 'female' | 'other' | null;
   isRural: boolean | null;
@@ -108,7 +111,18 @@ export interface ActionPlan {
   aiProvider?: 'Gemini' | 'Grok' | 'Local';
 }
 
-export type MicState = 'idle' | 'listening' | 'processing' | 'failed' | 'denied' | 'unsupported';
+// Conversational voice assistant states
+export type MicState =
+  | 'idle'
+  | 'listening'
+  | 'processing'
+  | 'transcript_ready'
+  | 'confirming'
+  | 'responding'
+  | 'error'
+  | 'denied'
+  | 'failed'
+  | 'unsupported';
 
 export interface ChatMessage {
   id: string;

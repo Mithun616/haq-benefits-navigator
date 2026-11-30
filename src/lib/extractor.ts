@@ -1,6 +1,6 @@
 import { UserProfile, IncomeLevel, FamilySituation, SupportType, SupportedLanguage } from './types';
 
-// Map Hindi number words to integers (for speech like "athsath saal" or "painsath")
+// Map Hindi number words to integers
 const HINDI_NUMBER_WORDS: Record<string, number> = {
   'bees': 20,
   'pachees': 25,
@@ -30,20 +30,7 @@ const HINDI_NUMBER_WORDS: Record<string, number> = {
   'assi': 80,
   'pachasi': 85,
   'nabbe': 90,
-  'sau': 100,
-  '60': 60,
-  '61': 61,
-  '62': 62,
-  '63': 63,
-  '64': 64,
-  '65': 65,
-  '66': 66,
-  '67': 67,
-  '68': 68,
-  '69': 69,
-  '70': 70,
-  '75': 75,
-  '80': 80
+  'sau': 100
 };
 
 const INDIAN_STATES = [
@@ -75,7 +62,6 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
 
   // 1. Extract Age
   let age: number | null = null;
-  // Match digit age patterns like "68 years", "68 saal", "age 68", "68 varsh", "68 yrs", "68"
   const ageRegex = /(\b\d{1,3}\b)\s*(years?|saal|varsh|yrs|साल|वर्ष|ke\s+hain|ki\s+hain|age)?/i;
   const directNumMatch = normalized.match(ageRegex);
   
@@ -86,7 +72,6 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     }
   }
 
-  // Check Hindi word numbers if no numeric digits matched
   if (age === null) {
     for (const [word, num] of Object.entries(HINDI_NUMBER_WORDS)) {
       if (new RegExp(`\\b${word}\\b(\\s*(saal|varsh|साल|वर्ष))?`, 'i').test(normalized)) {
@@ -96,7 +81,6 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     }
   }
 
-  // Senior citizen keywords if specific age is not mentioned
   if (age === null) {
     if (
       normalized.includes('senior citizen') ||
@@ -107,7 +91,7 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
       normalized.includes('बुजुर्ग') ||
       normalized.includes('वृद्ध')
     ) {
-      age = 65; // realistic default baseline for elderly
+      age = 65;
     }
   }
 
@@ -149,7 +133,6 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     }
   }
 
-  // Rural indicator
   const isRural =
     normalized.includes('gaon') ||
     normalized.includes('gram') ||
@@ -176,21 +159,21 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     normalized.includes('income kam') ||
     normalized.includes('kam income') ||
     normalized.includes('income is low') ||
+    normalized.includes('income is very low') ||
+    normalized.includes('very low') ||
     normalized.includes('paise nahi') ||
     normalized.includes('paise kam') ||
     normalized.includes('mazdoor') ||
     normalized.includes('daily wage') ||
-    normalized.includes('income bohot kam') ||
     normalized.includes('kam hai') ||
     normalized.includes('आय कम') ||
     normalized.includes('कम आय') ||
-    normalized.includes('no income') ||
-    normalized.includes('koi aamadni nahi')
+    normalized.includes('no income')
   ) {
     incomeLevel = 'low';
   } else if (normalized.includes('moderate') || normalized.includes('theek thaak')) {
     incomeLevel = 'moderate';
-  } else if (normalized.includes('high') || normalized.includes('ameer') || normalized.includes('acchi income')) {
+  } else if (normalized.includes('high') || normalized.includes('ameer')) {
     incomeLevel = 'high';
   }
 
@@ -202,7 +185,6 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     normalized.includes('papa') ||
     normalized.includes('pitaji') ||
     normalized.includes('father') ||
-    normalized.includes('pitaji ki') ||
     normalized.includes('पिता') ||
     normalized.includes('बाबूजी')
   ) {
@@ -213,7 +195,6 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     normalized.includes('widow') ||
     normalized.includes('pati nahi') ||
     normalized.includes('husband passed away') ||
-    normalized.includes('husband expired') ||
     normalized.includes('विधवा')
   ) {
     familySituation = 'widow';
@@ -222,7 +203,6 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     normalized.includes('mataji') ||
     normalized.includes('maa') ||
     normalized.includes('mother') ||
-    normalized.includes('ammi') ||
     normalized.includes('माता')
   ) {
     familySituation = 'mother';
@@ -233,8 +213,7 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     normalized.includes('college') ||
     normalized.includes('school') ||
     normalized.includes('chhatra') ||
-    normalized.includes('छात्र') ||
-    normalized.includes('छात्रा')
+    normalized.includes('छात्र')
   ) {
     familySituation = 'student';
   } else if (
@@ -247,7 +226,6 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
   } else if (
     normalized.includes('family') ||
     normalized.includes('parivar') ||
-    normalized.includes('ghar wale') ||
     normalized.includes('परिवार')
   ) {
     familySituation = 'family';
@@ -256,7 +234,6 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     normalized.includes('dadi') ||
     normalized.includes('bujurg') ||
     normalized.includes('elderly') ||
-    normalized.includes('senior citizen') ||
     (age !== null && age >= 60)
   ) {
     familySituation = 'elderly';
@@ -269,18 +246,14 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     normalized.includes('divyang') ||
     normalized.includes('handicap') ||
     normalized.includes('apang') ||
-    normalized.includes('divyangjan') ||
     normalized.includes('chal nahi sakte') ||
     normalized.includes('blind') ||
-    normalized.includes('dekh nahi sakte') ||
-    normalized.includes('दिव्यांग') ||
-    normalized.includes('अपंग')
+    normalized.includes('दिव्यांग')
   ) {
     disabilityStatus = true;
   } else if (
     normalized.includes('no disability') ||
-    normalized.includes('koi disability nahi') ||
-    normalized.includes('theek hain physically')
+    normalized.includes('koi disability nahi')
   ) {
     disabilityStatus = false;
   }
@@ -290,13 +263,10 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
   if (
     normalized.includes('no pension') ||
     normalized.includes('pension nahi') ||
-    normalized.includes('pension nahi mil') ||
     normalized.includes('does not receive a pension') ||
     normalized.includes('does not receive pension') ||
-    normalized.includes('pension nahi aati') ||
     normalized.includes('no govt pension') ||
-    normalized.includes('पेंशन नहीं मिलती') ||
-    normalized.includes('पेंशन नहीं')
+    normalized.includes('पेंशन नहीं मिलती')
   ) {
     existingBenefits.push('no-pension');
   }
@@ -304,25 +274,30 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
   if (
     normalized.includes('ration card hai') ||
     normalized.includes('ration milta hai') ||
-    normalized.includes('have ration card') ||
-    normalized.includes('bpl card hai')
+    normalized.includes('have ration card')
   ) {
     existingBenefits.push('ration-card');
   }
 
-  if (
-    normalized.includes('pm kisan') ||
-    normalized.includes('kisan samman')
-  ) {
-    existingBenefits.push('pm-kisan');
+  // 7. Documents Available
+  const documentsAvailable: string[] = [];
+  if (normalized.includes('aadhaar') || normalized.includes('aadhar') || normalized.includes('आधार')) {
+    documentsAvailable.push('Aadhaar Card');
+  }
+  if (normalized.includes('ration card') || normalized.includes('राशन कार्ड')) {
+    documentsAvailable.push('Ration Card');
+  }
+  if (normalized.includes('bank passbook') || normalized.includes('bank account') || normalized.includes('खाता')) {
+    documentsAvailable.push('Bank Passbook');
+  }
+  if (normalized.includes('udid') || normalized.includes('disability certificate')) {
+    documentsAvailable.push('Disability Certificate / UDID');
   }
 
-  // 7. Type of Support Needed
+  // 8. Type of Support Needed
   let supportType: SupportType | null = null;
   if (
     normalized.includes('pension') ||
-    normalized.includes('monthly money') ||
-    normalized.includes('pension chahiye') ||
     normalized.includes('वृद्धावस्था पेंशन') ||
     normalized.includes('पेंशन')
   ) {
@@ -333,10 +308,8 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     normalized.includes('bimari') ||
     normalized.includes('doctor') ||
     normalized.includes('ilaj') ||
-    normalized.includes('dawa') ||
     normalized.includes('ayushman') ||
-    normalized.includes('इलाज') ||
-    normalized.includes('अस्पताल')
+    normalized.includes('इलाज')
   ) {
     supportType = 'healthcare';
   } else if (
@@ -344,8 +317,6 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     normalized.includes('makan') ||
     normalized.includes('awas') ||
     normalized.includes('housing') ||
-    normalized.includes('chhat') ||
-    normalized.includes('मकान') ||
     normalized.includes('आवास')
   ) {
     supportType = 'housing';
@@ -353,17 +324,12 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     normalized.includes('ration') ||
     normalized.includes('food') ||
     normalized.includes('anaaj') ||
-    normalized.includes('khana') ||
-    normalized.includes('gehu') ||
-    normalized.includes('chawal') ||
     normalized.includes('राशन')
   ) {
     supportType = 'ration';
   } else if (
     normalized.includes('scholarship') ||
     normalized.includes('padhai') ||
-    normalized.includes('fees') ||
-    normalized.includes('fee mafi') ||
     normalized.includes('chhatravritti') ||
     normalized.includes('छात्रवृत्ति')
   ) {
@@ -372,10 +338,8 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     normalized.includes('naukri') ||
     normalized.includes('rozgar') ||
     normalized.includes('kam chahiye') ||
-    normalized.includes('employment') ||
     normalized.includes('mgnrega') ||
-    normalized.includes('रोजगार') ||
-    normalized.includes('काम')
+    normalized.includes('रोजगार')
   ) {
     supportType = 'employment';
   } else if (disabilityStatus === true) {
@@ -389,6 +353,7 @@ export function extractProfileFromText(text: string, currentLanguage: SupportedL
     familySituation,
     disabilityStatus,
     existingBenefits,
+    documentsAvailable,
     supportType,
     gender,
     isRural: isRural ? true : null,
@@ -406,7 +371,6 @@ export interface FollowUpQuestion {
 }
 
 export function getEssentialFollowUpQuestion(profile: UserProfile): FollowUpQuestion | null {
-  // Check in order of priority: 1. Age, 2. State, 3. Income, 4. Existing pension (if elderly)
   if (profile.age === null) {
     return {
       field: 'age',
@@ -453,11 +417,10 @@ export function getEssentialFollowUpQuestion(profile: UserProfile): FollowUpQues
     };
   }
 
-  // If age >= 60 and we don't know if they receive pension
-  if (profile.age >= 60 && !profile.existingBenefits.includes('no-pension')) {
+  if (profile.age >= 60 && !profile.existingBenefits.includes('no-pension') && !profile.existingBenefits.includes('has-pension')) {
     return {
       field: 'existingBenefits',
-      questionEn: 'Does the applicant currently receive any government pension?',
+      questionEn: 'Is your father or the applicant currently receiving any government pension?',
       questionHi: 'क्या आवेदक को वर्तमान में कोई सरकारी पेंशन मिलती है?',
       questionHinglish: 'Kya aavedak ko abhi koi sarkari pension milti hai?',
       quickOptions: [

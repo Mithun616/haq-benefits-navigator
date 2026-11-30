@@ -6,7 +6,6 @@ export async function GET() {
 
   return NextResponse.json({
     geminiConfigured,
-    grokConfigured,
-    notice: !geminiConfigured ? 'AI assistance is limited because an API key is not configured.' : null
+    grokConfigured
   });
 }

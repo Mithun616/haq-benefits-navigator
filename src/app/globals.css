@@ -4,61 +4,67 @@
 
 :root {
   --background: #FFFFFF;
-  --foreground: #000000;
+  --foreground: #0F172A;
 }
 
 body {
-  color: #000000;
+  color: #0F172A;
   background-color: #FFFFFF;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Base card and focus styling */
+*:focus-visible {
+  outline: 2px solid #0D9488;
+  outline-offset: 2px;
+}
+
 /* =========================================================
-   SENIOR CITIZEN VIEW (High Contrast, Large Targets, Scaled)
+   SENIOR CITIZEN VIEW (Genuinely Enlarged & High Legibility)
    ========================================================= */
 .senior-mode {
   font-size: 1.25rem !important;
-  line-height: 1.7 !important;
+  line-height: 1.75 !important;
 }
 
 .senior-mode p,
 .senior-mode span,
 .senior-mode label,
-.senior-mode div {
+.senior-mode li {
   letter-spacing: 0.015em;
 }
 
 .senior-mode .text-\[10px\],
 .senior-mode .text-\[11px\],
 .senior-mode .text-xs {
-  font-size: 0.95rem !important;
-  line-height: 1.4 !important;
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
 }
 
 .senior-mode .text-sm {
   font-size: 1.15rem !important;
-  line-height: 1.5 !important;
+  line-height: 1.6 !important;
 }
 
 .senior-mode .text-base {
   font-size: 1.35rem !important;
-  line-height: 1.5 !important;
+  line-height: 1.6 !important;
 }
 
 .senior-mode .text-lg {
-  font-size: 1.5rem !important;
+  font-size: 1.55rem !important;
   line-height: 1.4 !important;
 }
 
 .senior-mode .text-xl {
-  font-size: 1.75rem !important;
+  font-size: 1.8rem !important;
   line-height: 1.3 !important;
 }
 
 .senior-mode .text-2xl {
-  font-size: 2rem !important;
+  font-size: 2.15rem !important;
   line-height: 1.25 !important;
 }
 
@@ -68,38 +74,53 @@ body {
 }
 
 .senior-mode button {
-  min-height: 3.25rem;
+  min-height: 3.5rem;
   font-size: 1.15rem !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
 }
 
 .senior-mode input,
 .senior-mode select,
 .senior-mode textarea {
-  min-height: 3.25rem;
+  min-height: 3.5rem;
   font-size: 1.15rem !important;
   border-width: 2px !important;
 }
 
-.senior-mode svg {
-  transform: scale(1.15);
+/* Print Friendly Styles for Action Plan */
+@media print {
+  body {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  header, footer, .no-print, button:not(.print-include) {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-card {
+    border: 1px solid #CCCCCC !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
 }
 
-/* Accessible clean scrollbar */
+/* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #FAFAFA;
+  background: #F8FAFC;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #71717A;
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #000000;
+  background: #94A3B8;
 }
