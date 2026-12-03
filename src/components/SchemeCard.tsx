@@ -16,7 +16,9 @@ import {
   Building2,
   CheckCircle2,
   Sparkles,
-  HelpCircle
+  HelpCircle,
+  ShieldCheck,
+  AlertTriangle
 } from 'lucide-react';
 
 interface SchemeCardProps {
@@ -25,6 +27,7 @@ interface SchemeCardProps {
   onSelectActionPlan: () => void;
   onQuickAsk: (question: string) => void;
   onQuickDownload: () => void;
+  onInspectScheme?: (activityType: 'viewed_details' | 'viewed_eligibility') => void;
   isSaved?: boolean;
   onToggleSave?: () => void;
   isSenior?: boolean;
@@ -167,6 +170,7 @@ export function SchemeCard({
   onSelectActionPlan,
   onQuickAsk,
   onQuickDownload,
+  onInspectScheme,
   isSaved = false,
   onToggleSave,
   isSenior = false
@@ -180,6 +184,7 @@ export function SchemeCard({
 
   const getStatusBadge = () => {
     switch (status) {
+      case 'Likely compatible with available criteria':
       case 'Likely eligible':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-civic-emerald-50 text-civic-emerald-700 border border-civic-emerald-200">
@@ -187,6 +192,7 @@ export function SchemeCard({
             <span>{t.results.likelyEligible}</span>
           </span>
         );
+      case 'Potential match':
       case 'May be eligible':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-civic-teal-50 text-civic-teal-700 border border-civic-teal-200">
@@ -205,17 +211,57 @@ export function SchemeCard({
     }
   };
 
+  const getVerificationPill = () => {
+    const vStatus = scheme.verificationStatus || 'Unverified';
+    if (vStatus === 'Verified against official source') {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+          <ShieldCheck className="w-3 h-3" />
+          <span>{vStatus}</span>
+        </span>
+      );
+    }
+    if (vStatus === 'Partially verified') {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold">
+          <ShieldCheck className="w-3 h-3" />
+          <span>{vStatus}</span>
+        </span>
+      );
+    }
+    if (vStatus === 'Inactive or discontinued' || vStatus === 'Outdated') {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
+          <AlertTriangle className="w-3 h-3" />
+          <span>{vStatus}</span>
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">
+        <HelpCircle className="w-3 h-3" />
+        <span>{vStatus}</span>
+      </span>
+    );
+  };
+
+  const applicableLabel =
+    scheme.applicableStates && scheme.applicableStates.length > 0 && !scheme.applicableStates.includes('All India')
+      ? `${scheme.level} • ${scheme.applicableStates[0]}`
+      : scheme.level;
+
   return (
     <div className={`bg-white rounded-3xl border border-slate-200/90 shadow-card hover:shadow-card-hover transition-all duration-300 ${isSenior ? 'p-6 sm:p-7 space-y-6' : 'p-5 sm:p-6 space-y-5'}`}>
-      {/* Top Meta: Category, Level, Status, Save */}
+      {/* Top Meta: Category, Level, Verification, Status, Save */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wider">
             {locScheme.category}
           </span>
-          <span className="text-xs text-slate-400 font-medium">
-            • {scheme.lastUpdated || t.results.lastUpdated}
+          <span className="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600 text-[11px] font-semibold">
+            {applicableLabel}
           </span>
+          {getVerificationPill()}
         </div>
 
         <div className="flex items-center gap-2">
@@ -288,7 +334,11 @@ export function SchemeCard({
       <div>
         <button
           type="button"
-          onClick={() => setShowEligibility(!showEligibility)}
+          onClick={() => {
+            const next = !showEligibility;
+            setShowEligibility(next);
+            if (next && onInspectScheme) onInspectScheme('viewed_eligibility');
+          }}
           className="w-full py-2.5 px-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50/60 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-between transition-colors"
         >
           <span>{t.results.eligibilitySummary}</span>
@@ -296,10 +346,30 @@ export function SchemeCard({
         </button>
 
         {showEligibility && (
-          <div className="mt-2 p-4 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-700 space-y-2 animate-in fade-in">
+          <div className="mt-2 p-4 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-700 space-y-2.5 animate-in fade-in">
+            {scheme.implementingDepartment && (
+              <p className="text-xs font-semibold text-slate-600">
+                Implementing Dept: <span className="text-slate-800">{scheme.implementingDepartment}</span>
+              </p>
+            )}
             <p className="font-medium leading-relaxed">
               {locScheme.eligibilitySummary}
             </p>
+            {scheme.exclusions && scheme.exclusions.length > 0 && (
+              <div className="bg-rose-50/70 border border-rose-200/70 rounded-lg p-2.5 text-xs space-y-1">
+                <span className="font-bold text-rose-800">Known Exclusions / Ineligibility:</span>
+                <ul className="list-disc list-inside text-rose-700 space-y-0.5">
+                  {scheme.exclusions.map((ex, i) => (
+                    <li key={i}>{ex}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {scheme.sourceReferences && scheme.sourceReferences.length > 0 && (
+              <p className="text-[11px] text-slate-500 border-t border-slate-100 pt-2">
+                Sources: {scheme.sourceReferences.join(' • ')} (Checked: {scheme.lastVerifiedDate || scheme.lastUpdated})
+              </p>
+            )}
             {scheme.notes && (
               <p className="text-xs text-slate-500 border-t border-slate-100 pt-2 mt-1">
                 {scheme.notes}
@@ -313,7 +383,11 @@ export function SchemeCard({
       <div>
         <button
           type="button"
-          onClick={() => setShowDocuments(!showDocuments)}
+          onClick={() => {
+            const next = !showDocuments;
+            setShowDocuments(next);
+            if (next && onInspectScheme) onInspectScheme('viewed_details');
+          }}
           className="w-full py-2.5 px-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50/60 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-between transition-colors"
         >
           <span className="flex items-center gap-1.5">
@@ -357,6 +431,7 @@ export function SchemeCard({
           href={scheme.officialPortalUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => onInspectScheme?.('viewed_details')}
           className="inline-flex items-center gap-1 font-bold text-civic-teal-700 hover:text-civic-teal-800 underline underline-offset-2 shrink-0"
         >
           <span>{t.results.officialPortal}</span>

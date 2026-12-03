@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { callGemini } from '../../../../lib/geminiClient';
 import { answerUserQuestion } from '../../../../lib/faqHelper';
+import { searchFullCatalogue } from '../../../../lib/catalogue';
 import { Scheme, UserProfile, SupportedLanguage } from '../../../../lib/types';
 
 export async function POST(req: NextRequest) {
@@ -13,23 +14,53 @@ export async function POST(req: NextRequest) {
 
     const lang: SupportedLanguage = language || 'en';
 
+    // Dynamic RAG retrieval over the 2,000+ catalogue using query + profile (never dumps entire catalogue!)
+    let retrievedSchemes: Scheme[] = Array.isArray(allSchemes) ? [...allSchemes] : [];
+    if (profile) {
+      try {
+        const searchRes = searchFullCatalogue(profile as UserProfile, {
+          query: question,
+          limit: 4
+        });
+        const existingIds = new Set(retrievedSchemes.map((s) => s.id));
+        for (const m of searchRes.matches) {
+          if (!existingIds.has(m.scheme.id) && retrievedSchemes.length < 7) {
+            retrievedSchemes.push(m.scheme);
+            existingIds.add(m.scheme.id);
+          }
+        }
+      } catch {
+        // Ignore retrieval errors and use client allSchemes
+      }
+    }
+
+    // Cap context strictly at max 6 relevant scheme records
+    const groundedSchemes = retrievedSchemes.slice(0, 6);
+
     // Build grounded context
     const activeSchemeContext = scheme
       ? `Active Focused Scheme:
 Name: ${scheme.name} (${scheme.category})
-Level: ${scheme.level}
+Level: ${scheme.level} | States: ${(scheme.applicableStates || scheme.criteria?.applicableStates || ['All India']).join(', ')}
+Verification Status: ${scheme.verificationStatus || 'Unverified'} (Last checked: ${scheme.lastVerifiedDate || scheme.lastUpdated || 'Unknown'})
 Benefit: ${scheme.benefit}
 Eligibility: ${scheme.eligibilitySummary}
+Known Exclusions: ${(scheme.exclusions || []).join('; ') || 'None listed'}
 Required Documents: ${scheme.requiredDocuments?.map((d: any) => `${d.name} (${d.mandatory ? 'Mandatory' : 'Optional'})`).join(', ')}
 Application Method: ${scheme.applicationMethod}
 Official Portal: ${scheme.officialPortalUrl}
-Urgent Action: ${scheme.urgentAction || 'Visit local CSC/Panchayat'}`
+Sources: ${(scheme.sourceReferences || [scheme.sourceLink]).filter(Boolean).join(', ')}`
       : 'No single scheme currently selected.';
 
-    const matchedSchemesSummary = Array.isArray(allSchemes) && allSchemes.length > 0
-      ? `All Matched Schemes in Current Session:
-${allSchemes.map((s: Scheme, i: number) => `Scheme #${i + 1}: ${s.name} [Category: ${s.category}] - Benefit: ${s.benefit} - Portal: ${s.officialPortalUrl}`).join('\n')}`
-      : 'No list of matched schemes provided.';
+    const matchedSchemesSummary = groundedSchemes.length > 0
+      ? `Retrieved Relevant Schemes (Top ${groundedSchemes.length}):
+${groundedSchemes
+  .map(
+    (s: Scheme, i: number) =>
+      `Scheme #${i + 1}: ${s.name} [${s.level} | ${s.category} | Status: ${s.verificationStatus || 'Partially verified'}] - Benefit: ${s.benefit} - Eligibility: ${s.eligibilitySummary} - Portal: ${s.officialPortalUrl}`
+  )
+  .join('\n')}`
+      : 'No matching scheme records retrieved.';
 
     const profileSummary = profile
       ? `Applicant Profile:
@@ -78,8 +109,8 @@ STRICT GROUNDING & BEHAVIOR RULES:
       });
     }
 
-    // Local deterministic fallback
-    const local = answerUserQuestion(question, scheme, profile, lang);
+    // Local deterministic fallback grounded in retrieved records
+    const local = answerUserQuestion(question, scheme, profile, lang, groundedSchemes);
     return NextResponse.json({
       usedFallback: true,
       answer: local.answer || local.answerEn,

@@ -2,6 +2,11 @@
 const nextConfig = {
   reactStrictMode: true,
   output: 'standalone',
+  experimental: {
+    outputFileTracingIncludes: {
+      '/api/**': ['./src/data/schemes-catalogue.json', './src/data/catalogue-meta.json']
+    }
+  }
 };
 
 export default nextConfig;

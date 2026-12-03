@@ -11,20 +11,31 @@ import { Footer } from '../components/Footer';
 import { useSpeechRecognition } from '../lib/useSpeechRecognition';
 import { useSeniorMode } from '../lib/useSeniorMode';
 import { extractProfileFromText } from '../lib/extractor';
-import { matchSchemes, generateActionPlan } from '../lib/matcher';
+import { matchSchemes, searchAndMatchSchemes, generateActionPlan } from '../lib/matcher';
 import { generatePlanPDF } from '../lib/pdfGenerator';
 import { useTranslation } from '../lib/i18n/useTranslation';
+import { useAuth } from '../components/AuthProvider';
 import {
   UserProfile,
   SchemeMatch,
   ActionPlan,
+  ApplicationProgressStatus,
   SupportedLanguage,
   Scheme
 } from '../lib/types';
-import { ArrowLeft, Bookmark } from 'lucide-react';
+import { ArrowLeft, Bookmark, Search, Loader2 } from 'lucide-react';
 
 export default function HomePage() {
   const { language, setLanguage, t } = useTranslation();
+  const {
+    savedSchemes,
+    isSchemeSaved,
+    toggleSaveScheme,
+    trackSchemeView,
+    persistGeneratedPlan,
+    updateSavedPlanProgress,
+    trackSearch
+  } = useAuth();
   const [voiceGuideEnabled, setVoiceGuideEnabled] = useState<boolean>(true);
   const [currentStep, setCurrentStep] = useState<'home' | 'confirm' | 'results'>('home');
 
@@ -34,9 +45,18 @@ export default function HomePage() {
   // User profile & results
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [matchedSchemes, setMatchedSchemes] = useState<SchemeMatch[]>([]);
+  const [totalMatched, setTotalMatched] = useState<number>(0);
+  const [hasMoreSchemes, setHasMoreSchemes] = useState<boolean>(false);
+  const [catalogueSize, setCatalogueSize] = useState<number>(2035);
+  const [levelFilter, setLevelFilter] = useState<'all' | 'central' | 'state'>('all');
+  const [searchRefineQuery, setSearchRefineQuery] = useState<string>('');
+  const [isSearchingCatalogue, setIsSearchingCatalogue] = useState<boolean>(false);
   const [selectedPlan, setSelectedPlan] = useState<ActionPlan | null>(null);
+  const [selectedSavedPlanMeta, setSelectedSavedPlanMeta] = useState<{
+    planId: string;
+    status: ApplicationProgressStatus;
+  } | null>(null);
   const [activeSchemeForChat, setActiveSchemeForChat] = useState<Scheme | null>(null);
-  const [savedSchemeIds, setSavedSchemeIds] = useState<string[]>([]);
 
   // Web Speech API hook
   const {
@@ -94,6 +114,7 @@ export default function HomePage() {
           existingBenefits: Array.isArray(p.existingBenefits) ? p.existingBenefits : [],
           documentsAvailable: Array.isArray(p.documentsAvailable) ? p.documentsAvailable : [],
           supportType: p.supportType || null,
+          secondarySupportTypes: Array.isArray(p.secondarySupportTypes) ? p.secondarySupportTypes : [],
           isRural: typeof p.isRural === 'boolean' ? p.isRural : null,
           rawTranscript: rawText,
           language,
@@ -147,21 +168,123 @@ export default function HomePage() {
     processSpeechTranscript(text);
   };
 
-  const handleConfirmProfile = (confirmedProfile: UserProfile) => {
+  const fetchCatalogueMatches = async (
+    profile: UserProfile,
+    opts: {
+      offset?: number;
+      limit?: number;
+      append?: boolean;
+      level?: 'all' | 'central' | 'state';
+      query?: string;
+    } = {}
+  ): Promise<SchemeMatch[]> => {
+    const offset = opts.offset ?? 0;
+    const limit = opts.limit ?? 5;
+    const level = opts.level ?? levelFilter;
+    const query = opts.query ?? searchRefineQuery;
+
+    setIsSearchingCatalogue(true);
+    try {
+      const res = await fetch('/api/schemes/match', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          profile,
+          offset,
+          limit,
+          levelFilter: level,
+          query
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.matches)) {
+          setTotalMatched(data.totalMatched ?? data.matches.length);
+          setHasMoreSchemes(Boolean(data.hasMore));
+          if (data.catalogueSize) setCatalogueSize(data.catalogueSize);
+
+          if (opts.append) {
+            setMatchedSchemes((prev) => {
+              const seen = new Set(prev.map((m) => m.scheme.id));
+              const next = [...prev];
+              for (const m of data.matches as SchemeMatch[]) {
+                if (!seen.has(m.scheme.id)) next.push(m);
+              }
+              return next;
+            });
+          } else {
+            setMatchedSchemes(data.matches);
+          }
+          setIsSearchingCatalogue(false);
+          return data.matches as SchemeMatch[];
+        }
+      }
+    } catch {
+      // Seamless local offline fallback over bundled flagship dataset
+    }
+
+    const localRes = searchAndMatchSchemes(profile, {
+      offset,
+      limit,
+      levelFilter: level,
+      query
+    });
+    setTotalMatched(localRes.totalMatched);
+    setHasMoreSchemes(localRes.hasMore);
+    setCatalogueSize(localRes.catalogueSize);
+    if (opts.append) {
+      setMatchedSchemes((prev) => [...prev, ...localRes.matches]);
+    } else {
+      setMatchedSchemes(localRes.matches);
+    }
+    setIsSearchingCatalogue(false);
+    return localRes.matches;
+  };
+
+  const handleConfirmProfile = async (confirmedProfile: UserProfile) => {
     setUserProfile(confirmedProfile);
-    const matches = matchSchemes(confirmedProfile);
-    setMatchedSchemes(matches);
+    setLevelFilter('all');
+    setSearchRefineQuery('');
+    setCurrentStep('results');
+
+    const matches = await fetchCatalogueMatches(confirmedProfile, {
+      offset: 0,
+      limit: 5,
+      append: false,
+      level: 'all',
+      query: ''
+    });
+
     if (matches.length > 0) {
       setActiveSchemeForChat(matches[0].scheme);
     }
-    setCurrentStep('results');
+
+    // Record search summary into Firestore (or guest storage)
+    const needs = [
+      ...(confirmedProfile.supportType ? [confirmedProfile.supportType] : []),
+      ...(confirmedProfile.secondarySupportTypes || [])
+    ];
+    const summaryParts = [
+      confirmedProfile.studentStatus ? 'Student' : confirmedProfile.isFarmer ? 'Farmer' : confirmedProfile.isWidow ? 'Widow' : confirmedProfile.familySituation || 'Citizen',
+      confirmedProfile.age ? `Age ${confirmedProfile.age}` : null,
+      confirmedProfile.state || 'All India',
+      needs.length > 0 ? `Needs: ${needs.join(', ')}` : null
+    ].filter(Boolean);
+    trackSearch({
+      searchSummary: confirmedProfile.rawTranscript?.trim() || summaryParts.join(' • '),
+      state: confirmedProfile.state,
+      supportNeeds: needs,
+      matchedSchemeIds: matches.map((m) => m.scheme.id),
+      matchedSchemeNames: matches.map((m) => m.scheme.name),
+      totalMatched: matches.length
+    });
 
     if (voiceGuideEnabled) {
       const spokenCue =
         language === 'hi'
-          ? `आपके विवरण के आधार पर ${matches.length} योजनाएं मिली हैं।`
+          ? `आपके विवरण के आधार पर ${matches.length} प्रमुख योजनाएं मिली हैं।`
           : language === 'ta'
-          ? `உங்கள் விவரங்களின் அடிப்படையில் ${matches.length} நலத்திட்டங்கள் கண்டறியப்பட்டுள்ளன.`
+          ? `உங்கள் விவரங்களின் அடிப்படையில் ${matches.length} முக்கிய நலத்திட்டங்கள் கண்டறியப்பட்டுள்ளன.`
           : language === 'te'
           ? `మీ వివరాల ఆధారంగా ${matches.length} సంక్షేమ పథకాలు కనుగొనబడ్డాయి.`
           : language === 'ml'
@@ -180,7 +303,7 @@ export default function HomePage() {
           ? `ଆପଣଙ୍କ ବିବରଣୀ ଆଧାରରେ ${matches.length} ଯୋଜନା ମିଳିଛି।`
           : language === 'ur'
           ? `آپ کی تفصیلات کی بنیاد پر ${matches.length} فلاحی اسکیمیں مل گئی ہیں۔`
-          : `We found ${matches.length} matching welfare schemes for you.`;
+          : `We found ${matches.length} top matching welfare schemes for you.`;
       speakText(spokenCue, language);
     }
   };
@@ -194,7 +317,7 @@ export default function HomePage() {
     }, 200);
   };
 
-  const handleOpenActionPlan = async (scheme: Scheme) => {
+  const handleOpenActionPlan = async (scheme: Scheme, matchStatus?: string) => {
     if (!userProfile) return;
     const basePlan = generateActionPlan(scheme, userProfile);
 
@@ -221,40 +344,50 @@ export default function HomePage() {
     }
 
     setSelectedPlan(basePlan);
+    setSelectedSavedPlanMeta(null);
     setActiveSchemeForChat(scheme);
+
+    // Track view + persist new plan record cleanly in Firestore (or guest storage)
+    trackSchemeView(scheme, 'generated_plan', matchStatus || 'Generated Action Plan');
+    const savedRecord = await persistGeneratedPlan(basePlan);
+    if (savedRecord) {
+      setSelectedSavedPlanMeta({
+        planId: savedRecord.planId,
+        status: savedRecord.applicationStatus
+      });
+    }
   };
 
-  const handleQuickDownload = (scheme: Scheme) => {
+  const handleQuickDownload = (scheme: Scheme, matchStatus?: string) => {
     if (!userProfile) return;
     const plan = generateActionPlan(scheme, userProfile);
     generatePlanPDF(plan);
+    trackSchemeView(scheme, 'viewed_details', matchStatus || 'Downloaded PDF');
   };
 
-  const handleToggleSaveScheme = (schemeId: string) => {
-    setSavedSchemeIds((prev) =>
-      prev.includes(schemeId) ? prev.filter((id) => id !== schemeId) : [...prev, schemeId]
-    );
+  const handleToggleSaveScheme = async (match: SchemeMatch) => {
+    await toggleSaveScheme(match.scheme, match.status);
   };
 
-  const handleProfileUpdate = (updatedProfile: UserProfile) => {
+  const handleProfileUpdate = async (updatedProfile: UserProfile) => {
     setUserProfile(updatedProfile);
-    const newMatches = matchSchemes(updatedProfile);
-    setMatchedSchemes(newMatches);
+    const newMatches = await fetchCatalogueMatches(updatedProfile, {
+      offset: 0,
+      limit: 5,
+      append: false
+    });
     if (newMatches.length > 0 && (!activeSchemeForChat || !newMatches.some(m => m.scheme.id === activeSchemeForChat.id))) {
       setActiveSchemeForChat(newMatches[0].scheme);
     }
   };
 
-  const handleRequestMoreSchemes = () => {
+  const handleRequestMoreSchemes = async () => {
     if (!userProfile) return;
-    const currentIds = matchedSchemes.map((m) => m.scheme.id);
-    const additionalMatches = matchSchemes(userProfile, {
-      excludeSchemeIds: currentIds,
-      limit: 3
+    await fetchCatalogueMatches(userProfile, {
+      offset: matchedSchemes.length,
+      limit: 5,
+      append: true
     });
-    if (additionalMatches.length > 0) {
-      setMatchedSchemes((prev) => [...prev, ...additionalMatches]);
-    }
   };
 
   const handleClearConversation = () => {
@@ -262,9 +395,13 @@ export default function HomePage() {
     resetTranscript();
     setUserProfile(null);
     setMatchedSchemes([]);
+    setTotalMatched(0);
+    setHasMoreSchemes(false);
+    setLevelFilter('all');
+    setSearchRefineQuery('');
     setSelectedPlan(null);
+    setSelectedSavedPlanMeta(null);
     setActiveSchemeForChat(null);
-    setSavedSchemeIds([]);
     setCurrentStep('home');
   };
 
@@ -460,47 +597,130 @@ export default function HomePage() {
                 )}
               </div>
 
-              {/* Saved Schemes Counter if any */}
-              {savedSchemeIds.length > 0 && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
-                  <Bookmark className="w-3.5 h-3.5 fill-civic-teal-600 text-civic-teal-600" />
-                  <span>{savedSchemeIds.length} {t.results.savedScheme}</span>
+              {/* Saved Schemes Counter & Catalogue Search Controls */}
+              <div className="pt-3 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-slate-500 mr-1">
+                    Showing {matchedSchemes.length} of {totalMatched || matchedSchemes.length} matches ({catalogueSize.toLocaleString('en-IN')} schemes indexed):
+                  </span>
+                  {(['all', 'central', 'state'] as const).map((lvl) => (
+                    <button
+                      key={lvl}
+                      type="button"
+                      onClick={() => {
+                        setLevelFilter(lvl);
+                        if (userProfile) {
+                          fetchCatalogueMatches(userProfile, {
+                            offset: 0,
+                            limit: 5,
+                            append: false,
+                            level: lvl
+                          });
+                        }
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                        levelFilter === lvl
+                          ? 'bg-civic-navy text-white border-civic-navy'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                      }`}
+                    >
+                      {lvl === 'all' ? 'All Levels' : lvl === 'central' ? 'Central Govt' : `${userProfile.state || 'State / UT'}`}
+                    </button>
+                  ))}
+                  {savedSchemes.length > 0 && (
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+                      <Bookmark className="w-3.5 h-3.5 fill-civic-teal-600 text-civic-teal-600" />
+                      <span>{savedSchemes.length} {t.results.savedScheme}</span>
+                    </div>
+                  )}
                 </div>
-              )}
+
+                {/* Keyword Search Filter within Matched Schemes */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (userProfile) {
+                      fetchCatalogueMatches(userProfile, {
+                        offset: 0,
+                        limit: 5,
+                        append: false,
+                        query: searchRefineQuery
+                      });
+                    }
+                  }}
+                  className="flex items-center gap-1.5"
+                >
+                  <div className="relative flex-1 sm:w-52">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={searchRefineQuery}
+                      onChange={(e) => setSearchRefineQuery(e.target.value)}
+                      placeholder="Filter by keyword..."
+                      className="w-full pl-8 pr-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-civic-teal-600"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="px-3 py-1.5 rounded-xl bg-civic-teal-700 hover:bg-civic-teal-800 text-white text-xs font-bold transition-colors"
+                  >
+                    Filter
+                  </button>
+                </form>
+              </div>
             </div>
 
             {/* Scheme Cards List */}
             <div className="space-y-6">
-              {matchedSchemes.length > 0 ? (
+              {isSearchingCatalogue && matchedSchemes.length === 0 ? (
+                <div className="p-10 rounded-3xl border border-slate-200 bg-white text-center space-y-2">
+                  <Loader2 className="w-6 h-6 animate-spin text-civic-teal-600 mx-auto" />
+                  <p className="text-sm font-semibold text-slate-700">
+                    Searching across {catalogueSize.toLocaleString('en-IN')} Central &amp; State welfare schemes...
+                  </p>
+                </div>
+              ) : matchedSchemes.length > 0 ? (
                 <>
                   {matchedSchemes.map((match) => (
                     <SchemeCard
                       key={match.scheme.id}
                       match={match}
                       language={language}
-                      onSelectActionPlan={() => handleOpenActionPlan(match.scheme)}
+                      onSelectActionPlan={() => handleOpenActionPlan(match.scheme, match.status)}
                       onQuickAsk={(q) => {
                         setActiveSchemeForChat(match.scheme);
+                        trackSchemeView(match.scheme, 'opened_match', match.status);
                         const chatElem = document.getElementById('follow-up-chat');
                         chatElem?.scrollIntoView({ behavior: 'smooth' });
                       }}
-                      onQuickDownload={() => handleQuickDownload(match.scheme)}
-                      isSaved={savedSchemeIds.includes(match.scheme.id)}
-                      onToggleSave={() => handleToggleSaveScheme(match.scheme.id)}
+                      onQuickDownload={() => handleQuickDownload(match.scheme, match.status)}
+                      onInspectScheme={(activityType) => trackSchemeView(match.scheme, activityType, match.status)}
+                      isSaved={isSchemeSaved(match.scheme.id)}
+                      onToggleSave={() => handleToggleSaveScheme(match)}
                       isSenior={isSenior}
                     />
                   ))}
 
-                  {/* Load more matching schemes button */}
-                  <div className="text-center pt-2">
-                    <button
-                      type="button"
-                      onClick={handleRequestMoreSchemes}
-                      className="px-5 py-2.5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors shadow-2xs inline-flex items-center gap-2"
-                    >
-                      <span>🔍 Explore more matching welfare schemes</span>
-                    </button>
-                  </div>
+                  {/* Progressive Pagination Button */}
+                  {hasMoreSchemes && (
+                    <div className="text-center pt-2">
+                      <button
+                        type="button"
+                        disabled={isSearchingCatalogue}
+                        onClick={handleRequestMoreSchemes}
+                        className="px-5 py-2.5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition-colors shadow-2xs inline-flex items-center gap-2 disabled:opacity-60"
+                      >
+                        {isSearchingCatalogue ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Search className="w-3.5 h-3.5 text-civic-teal-700" />
+                        )}
+                        <span>
+                          Load more matching schemes ({matchedSchemes.length} of {totalMatched} shown)
+                        </span>
+                      </button>
+                    </div>
+                  )}
                 </>
               ) : (
                 <div className="p-8 rounded-3xl border border-slate-200 bg-white text-center space-y-3">
@@ -550,8 +770,14 @@ export default function HomePage() {
         <ActionPlanModal
           plan={selectedPlan}
           language={language}
-          onClose={() => setSelectedPlan(null)}
+          onClose={() => {
+            setSelectedPlan(null);
+            setSelectedSavedPlanMeta(null);
+          }}
           isSenior={isSenior}
+          savedPlanId={selectedSavedPlanMeta?.planId}
+          initialApplicationStatus={selectedSavedPlanMeta?.status}
+          onUpdateSavedPlanProgress={updateSavedPlanProgress}
         />
       )}
 

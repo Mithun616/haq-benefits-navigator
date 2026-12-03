@@ -8,10 +8,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "npx tsx tests/test-dynamic-navigator.ts"
+    "test": "npx tsx tests/test-dynamic-navigator.ts && npx tsx tests/test-large-catalogue.ts && npx tsx tests/test-accounts-and-guest.ts",
+    "ingest": "node scripts/ingest-schemes.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
+    "firebase": "^13.4.0",
     "jspdf": "^2.5.2",
     "lucide-react": "^0.453.0",
     "next": "^14.2.18",

@@ -37,10 +37,11 @@ Return a valid JSON object strictly matching this schema:
   "rationCardType": "antyodaya_aay" | "bpl" | "apl" | "none" | null,
   "housingType": "kutcha" | "pucca" | "homeless" | "rented" | null,
   "landHolding": string | null (e.g. "small farmer 2 acres", "landless", "none"),
-  "casteCategory": "sc" | "st" | "obc" | "general" | null,
+  "casteCategory": "sc" | "st" | "obc" | "mbc" | "minority" | "ews" | "general" | null,
   "existingBenefits": string[],
   "documentsAvailable": string[],
-  "supportType": "pension" | "healthcare" | "housing" | "ration" | "employment" | "scholarship" | "disability" | "agriculture" | "skill_training" | "women_empowerment" | "micro_business" | "general" | null,
+  "supportType": "pension" | "healthcare" | "housing" | "ration" | "employment" | "scholarship" | "disability" | "agriculture" | "skill_training" | "women_empowerment" | "micro_business" | "msme" | "fisheries" | "animal_husbandry" | "labour" | "sanitation" | "transport" | "disaster_relief" | "insurance" | "general" | null,
+  "secondarySupportTypes": string[],
   "gender": "male" | "female" | "other" | null,
   "isRural": boolean | null,
   "detectedCorrections": string[],
@@ -75,6 +76,9 @@ New User Transcript: "${transcript}"`;
           existingBenefits: Array.from(new Set([...(previousProfile?.existingBenefits || []), ...(parsed.existingBenefits || [])])),
           documentsAvailable: Array.from(new Set([...(previousProfile?.documentsAvailable || []), ...(parsed.documentsAvailable || [])])),
           supportType: parsed.supportType || previousProfile?.supportType || null,
+          secondarySupportTypes: Array.isArray(parsed.secondarySupportTypes)
+            ? Array.from(new Set([...(previousProfile?.secondarySupportTypes || []), ...parsed.secondarySupportTypes]))
+            : previousProfile?.secondarySupportTypes || [],
           gender: parsed.gender || previousProfile?.gender || null,
           isRural: typeof parsed.isRural === 'boolean' ? parsed.isRural : previousProfile?.isRural ?? null,
           occupation: parsed.occupation || previousProfile?.occupation || null,

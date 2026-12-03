@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ActionPlan, SupportedLanguage } from '../lib/types';
+import { ActionPlan, ApplicationProgressStatus, SavedActionPlanDocItem, SupportedLanguage } from '../lib/types';
 import { useTranslation } from '../lib/i18n/useTranslation';
 import { getLocalizedScheme } from '../lib/i18n/schemeTranslations';
 import { generatePlanPDF, generatePlanPlainText } from '../lib/pdfGenerator';
@@ -25,16 +25,39 @@ interface ActionPlanModalProps {
   language: SupportedLanguage;
   onClose: () => void;
   isSenior?: boolean;
+  savedPlanId?: string | null;
+  initialApplicationStatus?: ApplicationProgressStatus;
+  onUpdateSavedPlanProgress?: (
+    planId: string,
+    updates: {
+      applicationStatus?: ApplicationProgressStatus;
+      requiredDocuments?: SavedActionPlanDocItem[];
+    }
+  ) => Promise<boolean>;
 }
+
+const STATUS_OPTIONS: { value: ApplicationProgressStatus; label: string }[] = [
+  { value: 'not_started', label: 'Not Started' },
+  { value: 'gathering_documents', label: 'Gathering Documents' },
+  { value: 'submitted', label: 'Application Submitted' },
+  { value: 'under_review', label: 'Under Department Review' },
+  { value: 'approved', label: 'Approved / Active Benefit' },
+  { value: 'needs_action', label: 'Correction / Follow-up Needed' }
+];
 
 export function ActionPlanModal({
   plan,
   language,
   onClose,
-  isSenior = false
+  isSenior = false,
+  savedPlanId,
+  initialApplicationStatus = 'not_started',
+  onUpdateSavedPlanProgress
 }: ActionPlanModalProps) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const [appStatus, setAppStatus] = useState<ApplicationProgressStatus>(initialApplicationStatus);
+  const [savingProgress, setSavingProgress] = useState(false);
   const locScheme = getLocalizedScheme(plan.scheme, language);
 
   const [checkedDocs, setCheckedDocs] = useState<Record<string, boolean>>(() => {
@@ -45,8 +68,37 @@ export function ActionPlanModal({
     return initial;
   });
 
-  const toggleDoc = (name: string) => {
-    setCheckedDocs((prev) => ({ ...prev, [name]: !prev[name] }));
+  const buildUpdatedDocItems = (nextChecked: Record<string, boolean>): SavedActionPlanDocItem[] =>
+    plan.documentsToCollect.map((d) => ({
+      name: d.name,
+      nameHindi: d.nameHindi,
+      mandatory: d.mandatory,
+      description: d.description,
+      checked: Boolean(nextChecked[d.name])
+    }));
+
+  const toggleDoc = async (name: string) => {
+    const next = { ...checkedDocs, [name]: !checkedDocs[name] };
+    setCheckedDocs(next);
+    if (savedPlanId && onUpdateSavedPlanProgress) {
+      setSavingProgress(true);
+      await onUpdateSavedPlanProgress(savedPlanId, {
+        requiredDocuments: buildUpdatedDocItems(next)
+      });
+      setSavingProgress(false);
+    }
+  };
+
+  const handleStatusChange = async (nextStatus: ApplicationProgressStatus) => {
+    setAppStatus(nextStatus);
+    if (savedPlanId && onUpdateSavedPlanProgress) {
+      setSavingProgress(true);
+      await onUpdateSavedPlanProgress(savedPlanId, {
+        applicationStatus: nextStatus,
+        requiredDocuments: buildUpdatedDocItems(checkedDocs)
+      });
+      setSavingProgress(false);
+    }
   };
 
   const handleDownloadPDF = () => {
@@ -113,6 +165,32 @@ export function ActionPlanModal({
 
         {/* Scrollable Content */}
         <div className="p-6 overflow-y-auto space-y-6 text-sm">
+          {/* Application Progress Tracker (persisted to Firestore / Guest Storage) */}
+          {savedPlanId && onUpdateSavedPlanProgress && (
+            <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
+                  Application Progress Tracker
+                </span>
+                <p className="text-xs text-slate-500">
+                  {savingProgress ? 'Saving progress...' : 'Track your progress — updates sync to your account.'}
+                </p>
+              </div>
+              <select
+                value={appStatus}
+                onChange={(e) => handleStatusChange(e.target.value as ApplicationProgressStatus)}
+                aria-label="Application progress status"
+                className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-civic-navy focus:outline-none focus:border-civic-teal-600"
+              >
+                {STATUS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {/* Highlighted Immediate Next Action */}
           <div className="p-4 rounded-2xl border border-civic-teal-200 bg-civic-teal-50/60 space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-civic-teal-800">
@@ -133,7 +211,7 @@ export function ActionPlanModal({
             </div>
 
             <div className="space-y-2.5">
-              {locScheme.requiredDocuments.map((doc, idx) => {
+              {(savedPlanId ? plan.documentsToCollect : locScheme.requiredDocuments).map((doc, idx) => {
                 const isChecked = !!checkedDocs[doc.name];
                 return (
                   <div
@@ -148,6 +226,7 @@ export function ActionPlanModal({
                     <input
                       type="checkbox"
                       checked={isChecked}
+                      onClick={(e) => e.stopPropagation()}
                       onChange={() => toggleDoc(doc.name)}
                       className="w-4 h-4 mt-1 rounded text-civic-emerald-600 focus:ring-civic-emerald-500 cursor-pointer"
                     />

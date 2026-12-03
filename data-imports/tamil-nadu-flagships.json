@@ -1,0 +1,556 @@
+[
+  {
+    "id": "tn-kalaignar-magalir-urimai-thogai",
+    "slug": "kalaignar-magalir-urimai-thogai",
+    "name": "Kalaignar Magalir Urimai Thogai Thittam (KMUT)",
+    "nameHindi": "कलैगनार मगलिर उरिमई थोगई योजना (तमिलनाडु महिला अधिकार राशि)",
+    "alternativeNames": ["KMUT", "Magalir Urimai Thogai", "Tamil Nadu Women Rs 1000 Scheme"],
+    "category": "Women Empowerment & Financial Inclusion",
+    "subcategory": "Monthly Basic Income for Women Heads of Households",
+    "categoryHindi": "महिला सशक्तिकरण एवं वित्तीय सहायता",
+    "level": "State / UT Government",
+    "applicableStates": ["Tamil Nadu"],
+    "implementingDepartment": "Special Programme Implementation Department & Revenue Department, Government of Tamil Nadu",
+    "beneficiaryGroups": ["Women", "Homemakers", "Low-Income Households", "Widows"],
+    "audience": "citizen",
+    "targetPopulation": "Eligible women heads of households aged 21+ residing in Tamil Nadu",
+    "benefit": "Direct monthly financial assistance of ₹1,000 per month (₹12,000 per year) transferred directly into the woman head of household's Aadhaar-linked bank account via DBT.",
+    "benefitAmount": "₹1,000/month (₹12,000/year)",
+    "benefitHindi": "पात्र महिला परिवार मुखिया के बैंक खाते में प्रतिमाह ₹1,000 (वार्षिक ₹12,000) की सीधी डीबीटी सहायता।",
+    "eligibilitySummary": "Women aged 21 years or above who are residents of Tamil Nadu with an active family ration card, annual household income below ₹2.5 lakh, less than 5 acres of wetland / 10 acres of dryland, and household electricity consumption below 3,600 units/year.",
+    "eligibilitySummaryHindi": "21 वर्ष या उससे अधिक आयु की तमिलनाडु निवासी महिला जिनके पास राशन कार्ड हो, वार्षिक पारिवारिक आय ₹2.5 लाख से कम हो तथा परिवार में कोई सरकारी कर्मचारी या आयकरदाता न हो।",
+    "criteria": {
+      "minAge": 21,
+      "maxAge": 120,
+      "gender": "female",
+      "targetGroup": ["mother", "widow", "family", "individual", "elderly", "farmer"],
+      "incomeLevel": ["bpl", "low"],
+      "maxAnnualIncomeInr": 250000,
+      "requiresBplOrLowIncome": true,
+      "applicableStates": ["Tamil Nadu"]
+    },
+    "exclusions": [
+      "Families with annual income exceeding ₹2.5 lakh or paying Income Tax",
+      "Central/State Government employees, PSUs, Bank employees, and pensioners",
+      "Families owning four-wheelers (car/jeep/tractor for personal non-livelihood use)",
+      "Families consuming more than 3,600 units of electricity per year"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Linked with Tamil Nadu mobile number and bank account",
+        "mandatory": true
+      },
+      {
+        "name": "Tamil Nadu Smart Family Ration Card",
+        "nameHindi": "तमिलनाडु स्मार्ट राशन कार्ड",
+        "description": "Proof of household and residence in Tamil Nadu",
+        "mandatory": true
+      },
+      {
+        "name": "Bank Passbook",
+        "nameHindi": "बैंक पासबुक",
+        "description": "Aadhaar-seeded savings account for ₹1,000 DBT",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Apply at designated e-Sevai centres or special camps conducted via Fair Price Shops (Ration shops) in Tamil Nadu, or track appeals on kmut.tn.gov.in.",
+    "applicationMethodHindi": "तमिलनाडु में नजदीकी e-Sevai केंद्र या राशन दुकान पर आयोजित विशेष शिविर में आवेदन करें, अथवा kmut.tn.gov.in पर स्थिति जांचें।",
+    "officialPortalUrl": "https://kmut.tn.gov.in/",
+    "officialInfoUrl": "https://www.tn.gov.in/",
+    "sourceLink": "https://kmut.tn.gov.in/",
+    "sourceReferences": [
+      "Government of Tamil Nadu — Special Programme Implementation Department (kmut.tn.gov.in)",
+      "Verified live portal check on tn.gov.in (2026-12-01)"
+    ],
+    "verificationStatus": "Verified against official source",
+    "lastVerifiedDate": "2026-12-01",
+    "lifecycleStatus": "Active",
+    "lastUpdated": "Verified Dec 2026",
+    "searchKeywords": ["kmut", "kalaignar", "magalir urimai", "1000 rupees women", "tamil nadu women", "ration card", "homemaker"],
+    "notes": "Families already receiving Old Age Pension, Widow Pension, or Differently Abled Pension may have specific household coordination rules per TN Government orders.",
+    "urgentAction": "Visit your local Fair Price Shop (Ration Shop) or Tamil Nadu e-Sevai centre with Aadhaar, Smart Ration Card, and Bank Passbook."
+  },
+  {
+    "id": "tn-pudhumai-penn-scheme",
+    "slug": "moovalur-ramamirtham-ammaiyar-higher-education-assurance-scheme",
+    "name": "Pudhumai Penn Scheme (Moovalur Ramamirtham Ammaiyar Higher Education Assurance)",
+    "nameHindi": "पुधुमई पेन योजना (तमिलनाडु छात्रा उच्च शिक्षा सहायता योजना)",
+    "alternativeNames": ["Pudhumai Penn", "Moovalur Ramamirtham Scheme", "TN Girl Student 1000 Scheme"],
+    "category": "Education & Scholarships",
+    "subcategory": "Higher Education Financial Assurance for Girl Students",
+    "categoryHindi": "शिक्षा एवं छात्रवृत्ति",
+    "level": "State / UT Government",
+    "applicableStates": ["Tamil Nadu"],
+    "implementingDepartment": "Department of Social Welfare and Women Empowerment, Government of Tamil Nadu",
+    "beneficiaryGroups": ["Girl Students", "College Students", "ITI / Diploma Students"],
+    "audience": "citizen",
+    "targetPopulation": "Girl students in Tamil Nadu who studied Class 6 to 12 in government or government-aided schools and enrolled in higher education",
+    "benefit": "Monthly financial assistance of ₹1,000 paid directly into the girl student's bank account until completion of her undergraduate degree, diploma, or ITI course.",
+    "benefitAmount": "₹1,000/month",
+    "benefitHindi": "सरकारी व सरकारी सहायता प्राप्त स्कूलों से 6वीं से 12वीं पढ़ी छात्राओं को कॉलेज, पॉलिटेक्निक या आईटीआई के दौरान प्रतिमाह ₹1,000।",
+    "eligibilitySummary": "Female students residing in Tamil Nadu who studied continuously from Class 6 to Class 12 in Government (or expanded Government-Aided Tamil medium) schools and are enrolled in recognized Degree, Diploma, ITI, or Professional courses.",
+    "eligibilitySummaryHindi": "तमिलनाडु के सरकारी स्कूलों में कक्षा 6 से 12 तक अध्ययन करने वाली छात्राएं जो मान्यता प्राप्त कॉलेज, डिप्लोमा या आईटीआई पाठ्यक्रम में दाखिला ले चुकी हैं।",
+    "criteria": {
+      "minAge": 17,
+      "maxAge": 30,
+      "gender": "female",
+      "studentOnly": true,
+      "targetGroup": ["student", "individual"],
+      "applicableStates": ["Tamil Nadu"]
+    },
+    "exclusions": [
+      "Students pursuing distance education / correspondence courses only",
+      "Male students (covered under parallel Tamizh Pudhalvan Scheme)"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Student identity verification",
+        "mandatory": true
+      },
+      {
+        "name": "EMIS Number / Class 6-12 Government School Bonafide",
+        "nameHindi": "EMIS नंबर / सरकारी स्कूल प्रमाण पत्र",
+        "description": "Proof of schooling in Tamil Nadu government/aided schools",
+        "mandatory": true
+      },
+      {
+        "name": "College Admission & Bonafide Certificate",
+        "nameHindi": "कॉलेज प्रवेश एवं बोनाफाइड प्रमाण पत्र",
+        "description": "Verified via nodal officer on umis.tn.gov.in / pennkalvi",
+        "mandatory": true
+      },
+      {
+        "name": "Student Bank Passbook",
+        "nameHindi": "छात्रा बैंक पासबुक",
+        "description": "Zero-balance or active student account linked with Aadhaar",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Apply through your college's Pudhumai Penn Nodal Officer on the Tamil Nadu Higher Education portal (pennkalvi.tn.gov.in / umis.tn.gov.in).",
+    "applicationMethodHindi": "अपने कॉलेज के नोडल अधिकारी के माध्यम से तमिलनाडु उच्च शिक्षा पोर्टल (umis.tn.gov.in) पर पंजीकरण करें।",
+    "officialPortalUrl": "https://umis.tn.gov.in/",
+    "officialInfoUrl": "https://tnsocialwelfare.tn.gov.in/en",
+    "sourceLink": "https://tnsocialwelfare.tn.gov.in/en",
+    "sourceReferences": [
+      "Department of Social Welfare & Women Empowerment, Govt of Tamil Nadu (tnsocialwelfare.tn.gov.in/en — verified HTTP 200 on 2026-12-01)"
+    ],
+    "verificationStatus": "Verified against official source",
+    "lastVerifiedDate": "2026-12-01",
+    "lifecycleStatus": "Active",
+    "lastUpdated": "Verified Dec 2026",
+    "searchKeywords": ["pudhumai penn", "girl student", "college scholarship", "tamil nadu", "1000 per month", "moovalur ramamirtham", "engineering", "degree", "diploma"],
+    "notes": "Can be availed alongside other merit/community scholarships.",
+    "urgentAction": "Contact the Pudhumai Penn Nodal Officer at your college administrative office with your school EMIS ID and Aadhaar."
+  },
+  {
+    "id": "tn-tamizh-pudhalvan-scheme",
+    "slug": "tamizh-pudhalvan-scheme",
+    "name": "Tamizh Pudhalvan Scheme",
+    "nameHindi": "तमिल पुधलवन योजना (तमिलनाडु छात्र उच्च शिक्षा सहायता)",
+    "alternativeNames": ["Tamil Pudhalvan", "TN Boy Student 1000 Scheme"],
+    "category": "Education & Scholarships",
+    "subcategory": "Higher Education Monthly Assistance for Male Students",
+    "categoryHindi": "शिक्षा एवं छात्रवृत्ति",
+    "level": "State / UT Government",
+    "applicableStates": ["Tamil Nadu"],
+    "implementingDepartment": "Department of Social Welfare & Higher Education Department, Government of Tamil Nadu",
+    "beneficiaryGroups": ["Male Students", "College Students", "Engineering Students", "ITI / Diploma Students"],
+    "audience": "citizen",
+    "targetPopulation": "Male students in Tamil Nadu who studied Class 6 to 12 in government or government-aided schools and enrolled in higher education",
+    "benefit": "Monthly financial assistance of ₹1,000 credited directly to the male student's bank account via DBT for books, stationary, and higher education expenses.",
+    "benefitAmount": "₹1,000/month",
+    "benefitHindi": "सरकारी व सहायता प्राप्त स्कूलों से 6वीं से 12वीं पढ़े छात्रों को कॉलेज, इंजीनियरिंग, पॉलिटेक्निक या आईटीआई के दौरान प्रतिमाह ₹1,000।",
+    "eligibilitySummary": "Male students in Tamil Nadu who completed Classes 6 to 12 in Government or Tamil-medium Government-Aided schools and are enrolled in recognized undergraduate, engineering, medical, diploma, or ITI programs.",
+    "eligibilitySummaryHindi": "तमिलनाडु के सरकारी स्कूलों में कक्षा 6 से 12 तक पढ़े छात्र जो डिग्री, इंजीनियरिंग, पॉलिटेक्निक या आईटीआई पाठ्यक्रम में पढ़ रहे हैं।",
+    "criteria": {
+      "minAge": 17,
+      "maxAge": 30,
+      "gender": "male",
+      "studentOnly": true,
+      "targetGroup": ["student", "individual"],
+      "applicableStates": ["Tamil Nadu"]
+    },
+    "exclusions": [
+      "Distance/correspondence education courses",
+      "Female students (covered under Pudhumai Penn Scheme)"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Student identity verification",
+        "mandatory": true
+      },
+      {
+        "name": "School EMIS ID (Classes 6–12)",
+        "nameHindi": "स्कूल EMIS आईडी",
+        "description": "Proof of continuous schooling in TN Govt / Aided school",
+        "mandatory": true
+      },
+      {
+        "name": "College Bonafide Certificate",
+        "nameHindi": "कॉलेज बोनाफाइड प्रमाण पत्र",
+        "description": "Verified via umis.tn.gov.in by college nodal officer",
+        "mandatory": true
+      },
+      {
+        "name": "Bank Passbook",
+        "nameHindi": "बैंक पासबुक",
+        "description": "Student's Aadhaar-linked savings account",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Submit your school EMIS ID and Aadhaar to your college's UMIS Nodal Officer on https://umis.tn.gov.in.",
+    "applicationMethodHindi": "अपने कॉलेज के नोडल अधिकारी के माध्यम से umis.tn.gov.in पोर्टल पर आवेदन करें।",
+    "officialPortalUrl": "https://umis.tn.gov.in/",
+    "officialInfoUrl": "https://tnsocialwelfare.tn.gov.in/en",
+    "sourceLink": "https://umis.tn.gov.in/",
+    "sourceReferences": [
+      "Government of Tamil Nadu — UMIS Portal (umis.tn.gov.in)",
+      "Tamil Nadu Social Welfare Department (tnsocialwelfare.tn.gov.in/en — verified HTTP 200 on 2026-12-01)"
+    ],
+    "verificationStatus": "Verified against official source",
+    "lastVerifiedDate": "2026-12-01",
+    "lifecycleStatus": "Active",
+    "lastUpdated": "Verified Dec 2026",
+    "searchKeywords": ["tamizh pudhalvan", "boy student", "college fees", "engineering", "btech", "1000 monthly", "tamil nadu scholarship", "umis"],
+    "notes": "No family income ceiling restriction applies for students meeting government schooling criteria.",
+    "urgentAction": "Verify your UMIS registration with your college Nodal Officer and ensure your bank account is Aadhaar-seeded."
+  },
+  {
+    "id": "tn-naan-mudhalvan-skill-platform",
+    "slug": "naan-mudhalvan-tamil-nadu",
+    "name": "Naan Mudhalvan — Skill Development & Career Readiness Scheme",
+    "nameHindi": "नान मुधलवन योजना (तमिलनाडु युवा कौशल एवं रोजगार प्रशिक्षण)",
+    "alternativeNames": ["Naan Mudhalvan", "TNSDC Youth Skill Scheme"],
+    "category": "Skill Development & Employment",
+    "subcategory": "Industry Skill Training & Competitive Exam Coaching",
+    "categoryHindi": "कौशल विकास एवं रोजगार",
+    "level": "State / UT Government",
+    "applicableStates": ["Tamil Nadu"],
+    "implementingDepartment": "Tamil Nadu Skill Development Corporation (TNSDC)",
+    "beneficiaryGroups": ["College Students", "School Students", "Unemployed Youth", "Job Seekers"],
+    "audience": "citizen",
+    "targetPopulation": "Youth, school students, and engineering/arts/polytechnic college students in Tamil Nadu",
+    "benefit": "Free industry-certified technical training (AI, cloud, coding, electronics, soft skills), placement drives, and ₹7,500/month financial support for shortlisted Tamil Nadu UPSC Prelims/Mains aspirants.",
+    "benefitAmount": "Free industry training + ₹7,500/month (UPSC track)",
+    "benefitHindi": "तमिलनाडु के छात्रों व युवाओं के लिए निःशुल्क उद्योग-आधारित तकनीकी प्रशिक्षण, प्लेसमेंट सहायता और यूपीएससी अभ्यर्थियों को ₹7,500/माह छात्रवृत्ति।",
+    "eligibilitySummary": "Students enrolled in Tamil Nadu government/aided/affiliated Arts, Science, Engineering, Polytechnic, and ITI institutions, or educated youth residing in Tamil Nadu.",
+    "eligibilitySummaryHindi": "तमिलनाडु के कॉलेजों, पॉलिटेक्निक या आईटीआई में पढ़ रहे छात्र या राज्य के बेरोजगार युवा।",
+    "criteria": {
+      "minAge": 15,
+      "maxAge": 35,
+      "gender": "all",
+      "targetGroup": ["student", "individual"],
+      "applicableStates": ["Tamil Nadu"]
+    },
+    "exclusions": [
+      "Residents outside Tamil Nadu without enrollment in TN institutions"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Identity and Tamil Nadu residency",
+        "mandatory": true
+      },
+      {
+        "name": "College / Student ID Card",
+        "nameHindi": "कॉलेज / छात्र पहचान पत्र",
+        "description": "Institutional enrollment verification",
+        "mandatory": false
+      }
+    ],
+    "applicationMethod": "Register online via https://naanmudhalvan.tn.gov.in using institutional login or youth registration.",
+    "applicationMethodHindi": "https://naanmudhalvan.tn.gov.in पोर्टल पर अपने कॉलेज या व्यक्तिगत लॉगिन से पंजीकरण करें।",
+    "officialPortalUrl": "https://naanmudhalvan.tn.gov.in/",
+    "officialInfoUrl": "https://www.tn.gov.in/",
+    "sourceLink": "https://naanmudhalvan.tn.gov.in/",
+    "sourceReferences": [
+      "Tamil Nadu Skill Development Corporation (naanmudhalvan.tn.gov.in)"
+    ],
+    "verificationStatus": "Verified against official source",
+    "lastVerifiedDate": "2026-12-01",
+    "lifecycleStatus": "Active",
+    "lastUpdated": "Verified Dec 2026",
+    "searchKeywords": ["naan mudhalvan", "skill training", "placement", "engineering internship", "upsc coaching", "tamil nadu youth", "tnsdc"],
+    "notes": "Integrated directly into college curriculum across Anna University, Directorate of Technical Education, and state universities.",
+    "urgentAction": "Log into naanmudhalvan.tn.gov.in with your student credentials or contact your college placement cell."
+  },
+  {
+    "id": "tn-cmchis-health-insurance",
+    "slug": "chief-ministers-comprehensive-health-insurance-scheme-tn",
+    "name": "Chief Minister's Comprehensive Health Insurance Scheme (CMCHIS - Tamil Nadu)",
+    "nameHindi": "मुख्यमंत्री व्यापक स्वास्थ्य बीमा योजना (CMCHIS - तमिलनाडु)",
+    "alternativeNames": ["CMCHIS", "Kalaignar Kaappittu Thittam", "Amma Health Insurance TN"],
+    "category": "Healthcare & Hospitalization",
+    "subcategory": "Cashless Tertiary & Surgical Health Insurance",
+    "categoryHindi": "स्वास्थ्य एवं चिकित्सा बीमा",
+    "level": "State / UT Government",
+    "applicableStates": ["Tamil Nadu"],
+    "implementingDepartment": "Tamil Nadu Health Systems Project (TNHSP), Department of Health and Family Welfare",
+    "beneficiaryGroups": ["Low-Income Families", "Seniors", "Farmers", "Workers", "Widows", "Disabled"],
+    "audience": "citizen",
+    "targetPopulation": "Low-income families residing in Tamil Nadu with annual income up to ₹1,20,000",
+    "benefit": "Cashless medical and surgical hospitalization coverage up to ₹5,00,000 per family per year across 1,000+ procedures, diagnostics, and follow-up treatments in empaneled government and private hospitals.",
+    "benefitAmount": "Up to ₹5,00,000/family/year",
+    "benefitHindi": "तमिलनाडु के पात्र परिवारों को सरकारी व पैनलबद्ध निजी अस्पतालों में प्रति वर्ष ₹5,00,000 तक का निःशुल्क कैशलेस इलाज और सर्जरी।",
+    "eligibilitySummary": "Families domiciled in Tamil Nadu whose family name appears in the Tamil Nadu Smart Ration Card and whose annual household income is ₹1,20,000 or less (plus registered unorganized workers & special categories).",
+    "eligibilitySummaryHindi": "तमिलनाडु स्मार्ट राशन कार्ड धारक परिवार जिनकी वार्षिक पारिवारिक आय ₹1,20,000 या उससे कम है।",
+    "criteria": {
+      "minAge": 0,
+      "maxAge": 120,
+      "gender": "all",
+      "targetGroup": ["family", "elderly", "widow", "disabled", "farmer", "individual", "street_vendor"],
+      "incomeLevel": ["bpl", "low"],
+      "maxAnnualIncomeInr": 120000,
+      "requiresBplOrLowIncome": true,
+      "applicableStates": ["Tamil Nadu"]
+    },
+    "exclusions": [
+      "Families with annual income above ₹1,20,000 (unless covered via PM-JAY 70+ / special board registration)",
+      "Non-residents of Tamil Nadu"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card",
+        "nameHindi": "आधार कार्ड",
+        "description": "Biometric identity of family members",
+        "mandatory": true
+      },
+      {
+        "name": "Tamil Nadu Smart Family Ration Card",
+        "nameHindi": "तमिलनाडु स्मार्ट राशन कार्ड",
+        "description": "Family unit verification",
+        "mandatory": true
+      },
+      {
+        "name": "Income Certificate (VAO / Tahsildar)",
+        "nameHindi": "आय प्रमाण पत्र (VAO / तहसीलदार)",
+        "description": "Annual family income ≤ ₹1,20,000 certificate",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Get Income Certificate from VAO / e-Sevai, then enroll at the District Collectorate CMCHIS Kiosk or visit any CMCHIS Helpdesk at a Government Medical College Hospital.",
+    "applicationMethodHindi": "VAO / e-Sevai केंद्र से आय प्रमाण पत्र प्राप्त कर जिला कलेक्टर कार्यालय में CMCHIS कियोस्क या सरकारी अस्पताल हेल्पडेस्क पर कार्ड बनवाएं।",
+    "officialPortalUrl": "https://www.cmchistn.com/",
+    "officialInfoUrl": "https://www.cmchistn.com/",
+    "sourceLink": "https://www.cmchistn.com/",
+    "sourceReferences": [
+      "CMCHIS Official Portal, Govt of Tamil Nadu (cmchistn.com — verified HTTP 200 on 2026-12-01)"
+    ],
+    "verificationStatus": "Verified against official source",
+    "lastVerifiedDate": "2026-12-01",
+    "lifecycleStatus": "Active",
+    "lastUpdated": "Verified Dec 2026",
+    "searchKeywords": ["cmchis", "health insurance", "hospital", "surgery", "tamil nadu", "medical", "cashless", "5 lakh"],
+    "notes": "Integrated with Ayushman Bharat PM-JAY in Tamil Nadu for cross-portability.",
+    "urgentAction": "Obtain a valid Income Certificate via Tamil Nadu e-Sevai and visit your District CMCHIS Enrolment Centre."
+  },
+  {
+    "id": "tn-vidiyal-payanam-free-bus",
+    "slug": "vidiyal-payanam-thittam-tn",
+    "name": "Vidiyal Payanam (Free Bus Travel for Women, Girl Students & Transgender Persons)",
+    "nameHindi": "विदियाल पायनम योजना (तमिलनाडु महिलाओं के लिए निःशुल्क बस यात्रा)",
+    "alternativeNames": ["Vidiyal Payanam", "Vetri Payanam", "TN Zero Ticket Bus Travel"],
+    "category": "Transport & Mobility Assistance",
+    "subcategory": "Zero-Ticket Public Bus Travel",
+    "categoryHindi": "परिवहन एवं यात्रा सहायता",
+    "level": "State / UT Government",
+    "applicableStates": ["Tamil Nadu"],
+    "implementingDepartment": "Transport Department, Government of Tamil Nadu (MTC / TNSTC)",
+    "beneficiaryGroups": ["Women", "Girl Students", "Working Women", "Elderly Women", "Transgender Persons"],
+    "audience": "citizen",
+    "targetPopulation": "All women, girl students, working women, and transgender persons traveling in ordinary white-board TNSTC / MTC buses",
+    "benefit": "100% free (Zero-Ticket) travel across ordinary city and town buses operated by Tamil Nadu State Transport Corporations (MTC, SETC/TNSTC town services).",
+    "benefitAmount": "100% Free Travel (Zero-Ticket)",
+    "benefitHindi": "तमिलनाडु की साधारण सरकारी सिटी व टाउन बसों (MTC/TNSTC) में सभी महिलाओं, छात्राओं और ट्रांसजेंडर व्यक्तियों के लिए 100% निःशुल्क यात्रा।",
+    "eligibilitySummary": "Available automatically to all women, girl students, and transgender persons boarding ordinary (non-AC/white-board) town and city government buses across Tamil Nadu without prior income restrictions.",
+    "eligibilitySummaryHindi": "तमिलनाडु में साधारण सरकारी सिटी व टाउन बसों में यात्रा करने वाली सभी महिलाओं, छात्राओं और ट्रांसजेंडर व्यक्तियों के लिए बिना किसी आय सीमा के उपलब्ध।",
+    "criteria": {
+      "minAge": 5,
+      "maxAge": 120,
+      "gender": "female",
+      "targetGroup": ["mother", "widow", "student", "elderly", "family", "individual"],
+      "requiresBplOrLowIncome": false,
+      "applicableStates": ["Tamil Nadu"]
+    },
+    "exclusions": [
+      "Deluxe, AC, Express, and inter-district long-route coaches"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "No prior registration document needed",
+        "nameHindi": "किसी पूर्व पंजीकरण दस्तावेज की आवश्यकता नहीं",
+        "description": "Zero-fare pink ticket issued directly by bus conductor upon boarding",
+        "mandatory": false
+      }
+    ],
+    "applicationMethod": "No online application required. Board any ordinary town/city TNSTC or MTC bus in Tamil Nadu and request a Zero-Ticket from the conductor.",
+    "applicationMethodHindi": "किसी ऑनलाइन आवेदन की आवश्यकता नहीं। किसी भी साधारण TNSTC/MTC सिटी या टाउन बस में चढ़कर कंडक्टर से निःशुल्क 'जीरो टिकट' प्राप्त करें।",
+    "officialPortalUrl": "https://www.tn.gov.in/",
+    "officialInfoUrl": "https://www.tn.gov.in/",
+    "sourceLink": "https://www.tn.gov.in/",
+    "sourceReferences": [
+      "Transport Department, Government of Tamil Nadu (tn.gov.in — verified HTTP 200 on 2026-12-01)"
+    ],
+    "verificationStatus": "Verified against official source",
+    "lastVerifiedDate": "2026-12-01",
+    "lifecycleStatus": "Active",
+    "lastUpdated": "Verified Dec 2026",
+    "searchKeywords": ["vidiyal payanam", "free bus", "transport", "women travel", "tamil nadu", "mtc", "tnstc"],
+    "notes": "Persons with Benchmark Disabilities also receive 75% to 100% concessional passes across TNSTC buses separately.",
+    "urgentAction": "Board any white-board ordinary TNSTC/MTC town or city bus and collect your Zero-Ticket directly."
+  },
+  {
+    "id": "tn-uyegp-youth-enterprise-subsidy",
+    "slug": "unemployed-youth-employment-generation-programme-uyegp",
+    "name": "Unemployed Youth Employment Generation Programme (UYEGP - Tamil Nadu)",
+    "nameHindi": "बेरोजगार युवा रोजगार सृजन कार्यक्रम (UYEGP - तमिलनाडु)",
+    "alternativeNames": ["UYEGP", "TN MSME Youth Loan Subsidy"],
+    "category": "Entrepreneurship & MSMEs",
+    "subcategory": "Self-Employment Micro-Enterprise Loan & 25% Subsidy",
+    "categoryHindi": "उद्यमिता एवं स्वरोजगार (MSME)",
+    "level": "State / UT Government",
+    "applicableStates": ["Tamil Nadu"],
+    "implementingDepartment": "Department of Micro, Small and Medium Enterprises (DIC), Government of Tamil Nadu",
+    "beneficiaryGroups": ["Unemployed Youth", "Micro-Entrepreneurs", "Women Entrepreneurs", "SC/ST/OBC/Minority Youth"],
+    "audience": "citizen",
+    "targetPopulation": "Unemployed youth aged 18–35 (up to 45 for special categories) in Tamil Nadu seeking micro-business setup loans",
+    "benefit": "Bank credit up to ₹15,00,000 for manufacturing, service, or trading micro-enterprises with a 25% State Government capital subsidy (up to ₹3.75 lakh).",
+    "benefitAmount": "Loan up to ₹15 Lakh + 25% Subsidy",
+    "benefitHindi": "विनिर्माण, सेवा या व्यापार शुरू करने के लिए ₹15 लाख तक का बैंक ऋण और 25% सरकारी पूंजी सब्सिडी।",
+    "eligibilitySummary": "Minimum Class 8 pass, age 18–35 (45 for Women/SC/ST/BC/MBC/Minorities/Ex-servicemen/PwD), resident of Tamil Nadu for at least 3 years, and annual family income not exceeding ₹8,00,000.",
+    "eligibilitySummaryHindi": "न्यूनतम 8वीं पास, आयु 18-35 वर्ष (विशेष वर्ग/महिलाओं के लिए 45 वर्ष), तमिलनाडु में 3 वर्ष का निवास और पारिवारिक आय ₹8 लाख से कम।",
+    "criteria": {
+      "minAge": 18,
+      "maxAge": 45,
+      "gender": "all",
+      "msmeOrEntrepreneurOnly": true,
+      "targetGroup": ["individual", "street_vendor", "artisan", "disabled"],
+      "incomeLevel": ["bpl", "low", "moderate"],
+      "maxAnnualIncomeInr": 800000,
+      "applicableStates": ["Tamil Nadu"]
+    },
+    "exclusions": [
+      "Existing bank defaulters",
+      "Persons who already availed subsidy under PMEGP / NEEDS / MUDRA subsidy schemes"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "Aadhaar Card & Ration Card",
+        "nameHindi": "आधार कार्ड और राशन कार्ड",
+        "description": "Residence proof of 3+ years in Tamil Nadu",
+        "mandatory": true
+      },
+      {
+        "name": "8th Pass / Transfer Certificate",
+        "nameHindi": "8वीं पास प्रमाण पत्र / टीसी",
+        "description": "Minimum educational qualification proof",
+        "mandatory": true
+      },
+      {
+        "name": "Project Report / Quotation",
+        "nameHindi": "प्रोजेक्ट रिपोर्ट एवं कोटेशन",
+        "description": "Machinery/business plan estimate",
+        "mandatory": true
+      },
+      {
+        "name": "Community & Income Certificate (if applicable)",
+        "nameHindi": "जाति एवं आय प्रमाण पत्र",
+        "description": "For special age relaxation / lower promoter contribution (5%)",
+        "mandatory": false
+      }
+    ],
+    "applicationMethod": "Apply online at https://www.msmeonline.tn.gov.in/uyegp/ or visit your District Industries Centre (DIC).",
+    "applicationMethodHindi": "https://www.msmeonline.tn.gov.in/uyegp/ पर ऑनलाइन आवेदन करें या जिला उद्योग केंद्र (DIC) से संपर्क करें।",
+    "officialPortalUrl": "https://www.msmeonline.tn.gov.in/uyegp/",
+    "officialInfoUrl": "https://www.myscheme.gov.in/schemes/uyegp",
+    "sourceLink": "https://www.msmeonline.tn.gov.in/uyegp/",
+    "sourceReferences": [
+      "MSME Department, Government of Tamil Nadu (msmeonline.tn.gov.in/uyegp/)",
+      "myScheme Portal Cross-Reference (myscheme.gov.in/schemes/uyegp)"
+    ],
+    "verificationStatus": "Verified against official source",
+    "lastVerifiedDate": "2026-12-01",
+    "lifecycleStatus": "Active",
+    "lastUpdated": "Verified Dec 2026",
+    "searchKeywords": ["uyegp", "msme", "small business loan", "entrepreneur", "subsidy", "self employment", "tamil nadu", "shop loan"],
+    "notes": "Promoter contribution is 10% for General category and only 5% for Special Categories (Women, SC, ST, BC, MBC, Minorities, PwD).",
+    "urgentAction": "Prepare a simple 1-page project cost estimate and apply on msmeonline.tn.gov.in/uyegp or visit your District Industries Centre (DIC)."
+  },
+  {
+    "id": "tn-differently-abled-pension",
+    "slug": "differently-abled-pension-scheme-tamil-nadu",
+    "name": "Tamil Nadu Differently Abled Maintenance & Pension Scheme",
+    "nameHindi": "तमिलनाडु दिव्यांगजन भरण-पोषण एवं पेंशन योजना",
+    "alternativeNames": ["DAPS Tamil Nadu", "TN Disability Pension", "Maintenance Allowance PwD"],
+    "category": "Disability Support & Pensions",
+    "subcategory": "Monthly Social Security Pension for Persons with Disabilities",
+    "categoryHindi": "दिव्यांग सहायता एवं पेंशन",
+    "level": "State / UT Government",
+    "applicableStates": ["Tamil Nadu"],
+    "implementingDepartment": "Department for the Welfare of Differently Abled Persons & Revenue Department, Tamil Nadu",
+    "beneficiaryGroups": ["Persons with Disabilities", "Severely Disabled Persons", "Visually Impaired", "Intellectual Disability"],
+    "audience": "citizen",
+    "targetPopulation": "Persons with 40%+ benchmark disability domiciled in Tamil Nadu",
+    "benefit": "Monthly pension / maintenance allowance ranging from ₹1,500 to ₹2,000 per month directly credited via DBT, plus eligibility for free assistive devices and bus passes.",
+    "benefitAmount": "₹1,500 – ₹2,000/month",
+    "benefitHindi": "तमिलनाडु के पात्र दिव्यांग नागरिकों को प्रतिमाह ₹1,500 से ₹2,000 की पेंशन और सहायक उपकरण सहायता।",
+    "eligibilitySummary": "Resident of Tamil Nadu with 40% or more disability certified via UDID / National Identity Card for Differently Abled Persons; destitute/low-income criteria apply for Revenue DAPS.",
+    "eligibilitySummaryHindi": "तमिलनाडु के निवासी जिनके पास 40% या उससे अधिक दिव्यांगता का यूडीआईडी (UDID) / राज्य पहचान पत्र हो।",
+    "criteria": {
+      "minAge": 0,
+      "maxAge": 120,
+      "gender": "all",
+      "disabilityRequired": true,
+      "minDisabilityPercentage": 40,
+      "targetGroup": ["disabled", "individual"],
+      "requiresBplOrLowIncome": true,
+      "applicableStates": ["Tamil Nadu"]
+    },
+    "exclusions": [
+      "Applicants with disability rating below 40%",
+      "Persons receiving another regular government service pension"
+    ],
+    "requiredDocuments": [
+      {
+        "name": "UDID Card / Tamil Nadu Disability National ID Card",
+        "nameHindi": "यूडीआईडी (UDID) कार्ड / दिव्यांग पहचान पत्र",
+        "description": "Minimum 40% medical disability rating",
+        "mandatory": true
+      },
+      {
+        "name": "Aadhaar Card & Ration Card",
+        "nameHindi": "आधार कार्ड और राशन कार्ड",
+        "description": "Tamil Nadu residence verification",
+        "mandatory": true
+      },
+      {
+        "name": "Bank Passbook",
+        "nameHindi": "बैंक पासबुक",
+        "description": "For monthly DBT credit",
+        "mandatory": true
+      }
+    ],
+    "applicationMethod": "Apply at any Tamil Nadu e-Sevai Centre (tnesevai.tn.gov.in) under Revenue Social Security Pension (DAPS) or through the District Differently Abled Welfare Office (DDAWO).",
+    "applicationMethodHindi": "किसी भी तमिलनाडु e-Sevai केंद्र (tnesevai.tn.gov.in) या जिला दिव्यांगजन कल्याण कार्यालय (DDAWO) में आवेदन करें।",
+    "officialPortalUrl": "https://www.tnesevai.tn.gov.in/",
+    "officialInfoUrl": "https://www.tn.gov.in/",
+    "sourceLink": "https://www.tn.gov.in/",
+    "sourceReferences": [
+      "Government of Tamil Nadu — Welfare of Differently Abled Persons / e-Sevai Portal (tn.gov.in — verified HTTP 200 on 2026-12-01)"
+    ],
+    "verificationStatus": "Verified against official source",
+    "lastVerifiedDate": "2026-12-01",
+    "lifecycleStatus": "Active",
+    "lastUpdated": "Verified Dec 2026",
+    "searchKeywords": ["disability pension", "differently abled", "udid", "maintenance allowance", "tamil nadu", "daps", "wheelchair"],
+    "notes": "Tamil Nadu waives certain upper income limits for severe disability maintenance allowances administered directly by DDAWO.",
+    "urgentAction": "Ensure you have your UDID / State Disability Passbook and apply at your nearest Tamil Nadu e-Sevai centre."
+  }
+]

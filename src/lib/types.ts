@@ -19,12 +19,28 @@ export interface SchemeDocument {
   mandatory: boolean;
 }
 
+export type VerificationStatus =
+  | 'Verified against official source'
+  | 'Partially verified'
+  | 'Unverified'
+  | 'Outdated'
+  | 'Inactive or discontinued';
+
+export type LifecycleStatus =
+  | 'Active'
+  | 'Verification pending'
+  | 'Inactive or discontinued'
+  | 'Unknown';
+
+export type AudienceType = 'citizen' | 'institution' | 'mixed';
+
 export interface SchemeCriteria {
   minAge?: number;
   maxAge?: number;
   targetGroup?: string[];
   gender?: 'male' | 'female' | 'other' | 'all';
   incomeLevel?: string[];
+  maxAnnualIncomeInr?: number | null;
   existingBenefitsAllowed?: string[];
   disabilityRequired?: boolean;
   minDisabilityPercentage?: number;
@@ -32,11 +48,15 @@ export interface SchemeCriteria {
   ruralOnly?: boolean;
   urbanOnly?: boolean;
   applicableStates?: string[];
+  casteCategories?: ('sc' | 'st' | 'obc' | 'mbc' | 'minority' | 'ews' | 'general')[];
   occupation?: string[];
   studentOnly?: boolean;
   farmerOnly?: boolean;
   streetVendorOnly?: boolean;
   widowOnly?: boolean;
+  fisheriesOnly?: boolean;
+  msmeOrEntrepreneurOnly?: boolean;
+  labourWorkerOnly?: boolean;
   landHoldingMaxAcres?: number;
   housingConditionRequired?: ('kutcha' | 'homeless' | 'kutcha_or_homeless')[];
   exclusions?: string[];
@@ -44,14 +64,21 @@ export interface SchemeCriteria {
 
 export interface Scheme {
   id: string;
+  slug?: string;
   name: string;
   nameHindi: string;
   alternativeNames?: string[];
   category: string;
+  subcategory?: string;
   categoryHindi: string;
-  level: string; // e.g. "Central", "State", "Central & State"
+  level: string; // e.g. "Central Government", "State / UT Government", "Central & State"
+  applicableStates?: string[];
+  implementingDepartment?: string;
+  beneficiaryGroups?: string[];
+  audience?: AudienceType;
   targetPopulation?: string;
   benefit: string;
+  benefitAmount?: string;
   benefitHindi: string;
   eligibilitySummary: string;
   eligibilitySummaryHindi: string;
@@ -63,12 +90,17 @@ export interface Scheme {
   officialInfoUrl?: string;
   sourceLink: string;
   sourceReferences?: string[];
+  verificationStatus?: VerificationStatus;
+  lastVerifiedDate?: string;
+  lifecycleStatus?: LifecycleStatus;
   lastUpdated: string;
   statePortals?: Record<string, string>;
   exclusions?: string[];
+  searchKeywords?: string[];
   notes: string;
   urgentAction: string;
   isSaved?: boolean;
+  extensibleMeta?: Record<string, unknown>;
 }
 
 export type IncomeLevel = 'bpl' | 'low' | 'moderate' | 'high' | 'none';
@@ -97,6 +129,14 @@ export type SupportType =
   | 'skill_training'
   | 'women_empowerment'
   | 'micro_business'
+  | 'msme'
+  | 'fisheries'
+  | 'animal_husbandry'
+  | 'labour'
+  | 'sanitation'
+  | 'transport'
+  | 'disaster_relief'
+  | 'insurance'
   | 'general';
 
 export interface UserProfile {
@@ -110,6 +150,7 @@ export interface UserProfile {
   existingBenefits: string[];
   documentsAvailable: string[];
   supportType: SupportType | null;
+  secondarySupportTypes?: SupportType[];
   gender: 'male' | 'female' | 'other' | null;
   isRural: boolean | null;
   occupation: string | null;
@@ -122,7 +163,7 @@ export interface UserProfile {
   rationCardType: 'antyodaya_aay' | 'bpl' | 'apl' | 'none' | null;
   housingType: 'kutcha' | 'pucca' | 'homeless' | 'rented' | null;
   landHolding: string | null;
-  casteCategory: 'sc' | 'st' | 'obc' | 'general' | null;
+  casteCategory: 'sc' | 'st' | 'obc' | 'mbc' | 'minority' | 'ews' | 'general' | null;
   familySize?: number | null;
   rawTranscript: string;
   language: SupportedLanguage;
@@ -221,4 +262,92 @@ export interface SessionContext {
   previouslySuggestedSchemeIds: string[];
   activeFollowUpQuestion: any | null;
   lastIntent: string | null;
+}
+
+// ==========================================
+// Firebase User Accounts & History Models
+// ==========================================
+
+export type ApplicationProgressStatus =
+  | 'not_started'
+  | 'gathering_documents'
+  | 'submitted'
+  | 'under_review'
+  | 'approved'
+  | 'needs_action';
+
+export type RecentActivityType = 'viewed_details' | 'viewed_eligibility' | 'opened_match' | 'generated_plan';
+
+export interface UserProfileDoc {
+  uid: string;
+  displayName: string;
+  email: string;
+  photoURL: string | null;
+  preferredLanguage: SupportedLanguage;
+  createdAt: string;
+  lastLoginAt: string;
+  updatedAt: string;
+}
+
+export interface RecentSchemeRecord {
+  schemeId: string;
+  schemeName: string;
+  category: string;
+  state: string;
+  level?: string;
+  officialPortalUrl?: string;
+  activityType: RecentActivityType;
+  eligibilityStatus: string;
+  viewedAt: string;
+  viewCount?: number;
+}
+
+export interface SavedSchemeRecord {
+  schemeId: string;
+  schemeName: string;
+  category: string;
+  state: string;
+  level?: string;
+  benefit?: string;
+  officialPortalUrl?: string;
+  eligibilityStatus?: string;
+  savedAt: string;
+  notes?: string;
+}
+
+export interface SavedActionPlanDocItem {
+  name: string;
+  nameHindi?: string;
+  mandatory: boolean;
+  description?: string;
+  checked: boolean;
+}
+
+export interface SavedActionPlanRecord {
+  planId: string;
+  schemeId: string;
+  schemeName: string;
+  category: string;
+  state: string;
+  portalUrl: string;
+  offlineOffice: string;
+  immediateNextAction: string;
+  requiredDocuments: SavedActionPlanDocItem[];
+  actionSteps: ActionPlanStep[];
+  eligibilityDetailsToConfirm: string[];
+  warningsAndLimitations: string[];
+  applicationStatus: ApplicationProgressStatus;
+  generatedAt: string;
+  updatedAt: string;
+}
+
+export interface SearchHistoryRecord {
+  searchId: string;
+  searchSummary: string;
+  state?: string | null;
+  supportNeeds?: string[];
+  matchedSchemeIds: string[];
+  matchedSchemeNames?: string[];
+  totalMatched: number;
+  searchedAt: string;
 }

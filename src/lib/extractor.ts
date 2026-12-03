@@ -488,8 +488,8 @@ export function extractProfileFromText(
     isRural = false;
   }
 
-  // 11. Type of Support Requested
-  let supportType: SupportType | null = previousProfile?.supportType ?? null;
+  // 11. Multi-Need Intent Extraction (supports multiple simultaneous needs!)
+  const detectedNeeds: SupportType[] = [];
   if (
     norm.includes('pension') ||
     norm.includes('old age') ||
@@ -498,8 +498,9 @@ export function extractProfileFromText(
     norm.includes('ஓய்வூதியம்') ||
     norm.includes('పెన్షన్')
   ) {
-    supportType = 'pension';
-  } else if (
+    detectedNeeds.push('pension');
+  }
+  if (
     norm.includes('health') ||
     norm.includes('hospital') ||
     norm.includes('medical') ||
@@ -512,19 +513,22 @@ export function extractProfileFromText(
     norm.includes('மருத்துவ') ||
     norm.includes('ఆరోగ్య')
   ) {
-    supportType = 'healthcare';
-  } else if (
+    detectedNeeds.push('healthcare');
+  }
+  if (
     norm.includes('scholarship') ||
     norm.includes('college fees') ||
     norm.includes('school fees') ||
+    norm.includes('fee assistance') ||
     norm.includes('study') ||
     norm.includes('education') ||
     norm.includes('छात्रवृत्ति') ||
     norm.includes('கல்வி உதவித்தொகை') ||
     norm.includes('స్కాలర్‌షిప్')
   ) {
-    supportType = 'scholarship';
-  } else if (
+    detectedNeeds.push('scholarship');
+  }
+  if (
     norm.includes('house') ||
     norm.includes('housing') ||
     norm.includes('makan') ||
@@ -534,19 +538,44 @@ export function extractProfileFromText(
     norm.includes('வீடு') ||
     norm.includes('ఇల్లు')
   ) {
-    supportType = 'housing';
-  } else if (
+    detectedNeeds.push('housing');
+  }
+  if (
+    norm.includes('fisherman') ||
+    norm.includes('fishermen') ||
+    norm.includes('fisheries') ||
+    norm.includes('fishing boat') ||
+    norm.includes('aquaculture') ||
+    norm.includes('matsya') ||
+    norm.includes('மீனவர்')
+  ) {
+    detectedNeeds.push('fisheries');
+  }
+  if (
+    norm.includes('dairy') ||
+    norm.includes('cattle') ||
+    norm.includes('goat') ||
+    norm.includes('sheep') ||
+    norm.includes('poultry') ||
+    norm.includes('livestock') ||
+    norm.includes('animal husbandry')
+  ) {
+    detectedNeeds.push('animal_husbandry');
+  }
+  if (
     norm.includes('farmer') ||
     norm.includes('kisan') ||
     norm.includes('farming') ||
     norm.includes('crop') ||
     norm.includes('fasal') ||
+    norm.includes('agricult') ||
     norm.includes('कृषि') ||
     norm.includes('விவசாயம்') ||
     norm.includes('వ్యవసాయ')
   ) {
-    supportType = 'agriculture';
-  } else if (
+    detectedNeeds.push('agriculture');
+  }
+  if (
     norm.includes('ration') ||
     norm.includes('food') ||
     norm.includes('grain') ||
@@ -557,53 +586,107 @@ export function extractProfileFromText(
     norm.includes('ரேஷன்') ||
     norm.includes('రేషన్')
   ) {
-    supportType = 'ration';
-  } else if (
+    detectedNeeds.push('ration');
+  }
+  if (
     norm.includes('skill') ||
     norm.includes('training') ||
     norm.includes('course') ||
     norm.includes('learn trade') ||
     norm.includes('hunar') ||
+    norm.includes('apprentice') ||
     norm.includes('कौशल') ||
     norm.includes('திறன் பயிற்சி')
   ) {
-    supportType = 'skill_training';
-  } else if (
+    detectedNeeds.push('skill_training');
+  }
+  if (
+    norm.includes('msme') ||
+    norm.includes('startup') ||
+    norm.includes('enterprise') ||
+    norm.includes('business loan') ||
+    norm.includes('small business') ||
+    norm.includes('shop loan') ||
+    norm.includes('subsidy') ||
+    norm.includes('uyegp')
+  ) {
+    detectedNeeds.push('msme');
+  }
+  if (
     norm.includes('vendor') ||
     norm.includes('thela') ||
     norm.includes('rehri') ||
     norm.includes('micro loan') ||
-    norm.includes('business loan') ||
+    norm.includes('working capital') ||
     norm.includes('स्वनिधि')
   ) {
-    supportType = 'micro_business';
-  } else if (
+    detectedNeeds.push('micro_business');
+  }
+  if (
+    norm.includes('construction worker') ||
+    norm.includes('labour') ||
+    norm.includes('labor') ||
+    norm.includes('mazdoor') ||
+    norm.includes('migrant worker') ||
+    norm.includes('unorganised worker')
+  ) {
+    detectedNeeds.push('labour');
+  }
+  if (
     norm.includes('shg') ||
     norm.includes('self help') ||
     norm.includes('gas') ||
     norm.includes('cylinder') ||
     norm.includes('ujjwala') ||
-    norm.includes('lakhpati didi')
+    norm.includes('lakhpati didi') ||
+    norm.includes('magalir') ||
+    norm.includes('maternity') ||
+    norm.includes('pregnant')
   ) {
-    supportType = 'women_empowerment';
-  } else if (
+    detectedNeeds.push('women_empowerment');
+  }
+  if (
     norm.includes('job') ||
     norm.includes('employment') ||
-    norm.includes('work') ||
     norm.includes('nrega') ||
     norm.includes('mgnrega') ||
     norm.includes('kam') ||
     norm.includes('काम') ||
     norm.includes('रोजगार')
   ) {
-    supportType = 'employment';
-  } else if (
+    detectedNeeds.push('employment');
+  }
+  if (
     norm.includes('disability') ||
     norm.includes('wheelchair') ||
-    norm.includes('assistive')
+    norm.includes('assistive') ||
+    norm.includes('differently abled') ||
+    norm.includes('udid')
   ) {
-    supportType = 'disability';
+    detectedNeeds.push('disability');
   }
+  if (norm.includes('insurance') || norm.includes('bima') || norm.includes('accident cover')) {
+    detectedNeeds.push('insurance');
+  }
+  if (norm.includes('bus pass') || norm.includes('free bus') || norm.includes('transport') || norm.includes('tricycle')) {
+    detectedNeeds.push('transport');
+  }
+  if (norm.includes('flood') || norm.includes('cyclone') || norm.includes('disaster') || norm.includes('drought')) {
+    detectedNeeds.push('disaster_relief');
+  }
+
+  let supportType: SupportType | null = detectedNeeds[0] || previousProfile?.supportType || null;
+  const secondarySupportTypes: SupportType[] = Array.from(
+    new Set([...(previousProfile?.secondarySupportTypes || []), ...detectedNeeds.slice(1)])
+  );
+
+  let casteCategory: UserProfile['casteCategory'] = previousProfile?.casteCategory ?? null;
+  if (/\b(?:scheduled caste|sc category|sc community|adi dravidar|dalit)\b/i.test(norm)) casteCategory = 'sc';
+  else if (/\b(?:scheduled tribe|st category|st community|tribal|adivasi)\b/i.test(norm)) casteCategory = 'st';
+  else if (/\b(?:most backward|mbc)\b/i.test(norm)) casteCategory = 'mbc';
+  else if (/\b(?:obc|other backward)\b/i.test(norm)) casteCategory = 'obc';
+  else if (/\b(?:minority|muslim|christian|sikh|jain|buddhist|parsi)\b/i.test(norm)) casteCategory = 'minority';
+  else if (/\b(?:ews|economically weaker section)\b/i.test(norm)) casteCategory = 'ews';
 
   // 12. Gender
   let gender: 'male' | 'female' | 'other' | null = previousProfile?.gender ?? null;
@@ -659,6 +742,7 @@ export function extractProfileFromText(
     existingBenefits: Array.from(new Set(existingBenefits)),
     documentsAvailable: Array.from(new Set(documentsAvailable)),
     supportType,
+    secondarySupportTypes,
     gender,
     isRural,
     occupation: isFarmer ? 'Farmer' : studentStatus ? 'Student' : isStreetVendor ? 'Street Vendor' : previousProfile?.occupation ?? null,
@@ -671,7 +755,7 @@ export function extractProfileFromText(
     rationCardType: previousProfile?.rationCardType ?? null,
     housingType,
     landHolding,
-    casteCategory: previousProfile?.casteCategory ?? null,
+    casteCategory,
     rawTranscript: text,
     language: currentLanguage
   };

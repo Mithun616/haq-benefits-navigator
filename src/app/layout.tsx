@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { TranslationProvider } from '../lib/i18n/useTranslation';
+import { AuthProvider } from '../components/AuthProvider';
+import { GlobalAccountOverlays } from '../components/GlobalAccountOverlays';
 
 export const metadata: Metadata = {
   title: 'HAQ - Voice-First Welfare Benefits Navigator for India',
@@ -24,7 +26,10 @@ export default function RootLayout({
     <html lang="en">
       <body className="min-h-screen bg-white text-slate-900 selection:bg-teal-100">
         <TranslationProvider initialLanguage="en">
-          {children}
+          <AuthProvider>
+            {children}
+            <GlobalAccountOverlays />
+          </AuthProvider>
         </TranslationProvider>
       </body>
     </html>
