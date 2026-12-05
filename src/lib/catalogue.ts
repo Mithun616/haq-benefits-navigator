@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { Scheme, UserProfile } from './types';
 import { searchAndMatchSchemes, MatchOptions, SchemeSearchResult, ALL_SCHEMES } from './matcher';
 
@@ -8,15 +9,25 @@ let cachedMeta: Record<string, any> | null = null;
 
 /**
  * Loads the ingested 2,035+ scheme catalogue into server memory once.
- * Falls back safely to curated flagship `ALL_SCHEMES` if the JSON file is absent.
+ * Prefers the tracked compressed bundle (`schemes-catalogue.json.gz`),
+ * falls back to local `schemes-catalogue.json`, then curated `ALL_SCHEMES`.
  */
 export function getFullCatalogue(): Scheme[] {
   if (cachedCatalogue) return cachedCatalogue;
 
-  const cataloguePath = path.join(process.cwd(), 'src', 'data', 'schemes-catalogue.json');
+  const dataDir = path.join(process.cwd(), 'src', 'data');
+  const gzipCataloguePath = path.join(dataDir, 'schemes-catalogue.json.gz');
+  const jsonCataloguePath = path.join(dataDir, 'schemes-catalogue.json');
+
   try {
-    if (fs.existsSync(cataloguePath)) {
-      const raw = fs.readFileSync(cataloguePath, 'utf8');
+    let raw: string | null = null;
+    if (fs.existsSync(gzipCataloguePath)) {
+      raw = zlib.gunzipSync(fs.readFileSync(gzipCataloguePath)).toString('utf8');
+    } else if (fs.existsSync(jsonCataloguePath)) {
+      raw = fs.readFileSync(jsonCataloguePath, 'utf8');
+    }
+
+    if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
         cachedCatalogue = parsed as Scheme[];
@@ -24,7 +35,7 @@ export function getFullCatalogue(): Scheme[] {
       }
     }
   } catch (err: any) {
-    console.warn('Failed to load schemes-catalogue.json, using flagship fallback:', err?.message);
+    console.warn('Failed to load scheme catalogue, using flagship fallback:', err?.message);
   }
 
   cachedCatalogue = ALL_SCHEMES;

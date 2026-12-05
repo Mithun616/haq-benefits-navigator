@@ -34,4 +34,4 @@ Place any UTF-8 `.csv` file inside `data-imports/custom/` with columns:
 ```bash
 npm run ingest
 ```
-This rebuilds `src/data/schemes-catalogue.json` and `src/data/catalogue-meta.json` automatically.
+This rebuilds `src/data/schemes-catalogue.json.gz` (tracked), `src/data/schemes-catalogue.json` (local untracked copy), and `src/data/catalogue-meta.json` automatically.

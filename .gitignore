@@ -37,3 +37,6 @@ next-env.d.ts
 
 # raw ingestion source download caches
 /data-imports/sources/
+
+# uncompressed local scheme catalogue (tracked via schemes-catalogue.json.gz)
+/src/data/schemes-catalogue.json

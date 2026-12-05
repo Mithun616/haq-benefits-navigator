@@ -129,11 +129,11 @@ Rather than exposing raw database tables or generating ungrounded chatbot replie
 | 11 | Odia | ଓଡ଼ିଆ | `or` | LTR | Complete (`or.ts`) | `or-IN` |
 | 12 | Urdu | اردو | `ur` | **RTL** | Complete (`ur.ts`) | `ur-IN` |
 
-*Localization Note:* Core navigation, microphone prompts, confirmation labels, results cards, and flagship scheme summaries are translated across all 12 languages. Bulk-ingested myScheme entries (`schemes-catalogue.json`), Auth Modal labels, and User Dashboard tabs currently display English labels (while honoring Urdu `dir="rtl"` layout mirroring and AI responses in the selected language when online).
+*Localization Note:* Core navigation, microphone prompts, confirmation labels, results cards, and flagship scheme summaries are translated across all 12 languages. Bulk-ingested myScheme entries (`schemes-catalogue.json.gz`), Auth Modal labels, and User Dashboard tabs currently display English labels (while honoring Urdu `dir="rtl"` layout mirroring and AI responses in the selected language when online).
 
 ### Scheme Catalogue Coverage (Verified in `src/data/catalogue-meta.json`)
 
-The server-side catalogue (`src/data/schemes-catalogue.json`) currently indexes **2,035 deduplicated schemes**:
+The server-side catalogue (`src/data/schemes-catalogue.json.gz`) currently indexes **2,035 deduplicated schemes**:
 
 | Metric | Verified Count | Notes |
 |---|---:|---|
@@ -153,7 +153,7 @@ The server-side catalogue (`src/data/schemes-catalogue.json`) currently indexes 
 
 ## 5. System Architecture
 
-HAQ uses a unified Next.js 14 App Router architecture keeping the 14 MB scheme catalogue and external LLM keys strictly on the server while keeping browser bundles responsive and offline-capable.
+HAQ uses a unified Next.js 14 App Router architecture keeping the compressed 2,035-scheme server catalogue (`schemes-catalogue.json.gz`, 1.55 MiB compressed / 13.51 MiB uncompressed) and external LLM keys strictly on the server while keeping browser bundles responsive and offline-capable.
 
 ```mermaid
 flowchart LR
@@ -166,7 +166,7 @@ flowchart LR
     Extract --> Confirm["Confirmation & Smart Follow-Up"]
     Confirm --> MatchAPI["/api/schemes/match & /api/schemes/search"]
 
-    MatchAPI --> Catalogue["Server Cache (catalogue.ts)\n2,035 Schemes (schemes-catalogue.json)"]
+    MatchAPI --> Catalogue["Server Cache (catalogue.ts)\n2,035 Schemes (schemes-catalogue.json.gz)"]
     MatchAPI --> Matcher["Deterministic Filter & Ranking Engine\n(matcher.ts)"]
     Matcher --> Results["Ranked Scheme Results & Action Plans"]
 
@@ -181,9 +181,9 @@ flowchart LR
 ### Component Roles & Fallback Behavior
 - **Frontend Client (`src/app/page.tsx`, `src/app/dashboard/page.tsx`, `src/components/*`):** Manages multi-step voice/text onboarding, confirmation chips, progressive scheme cards, interactive checklists, PDF export (`jsPDF`), and Firebase Auth/Dashboard views.
 - **Context Extraction (`src/app/api/gemini/extract` & `src/lib/extractor.ts`):** Uses Gemini JSON mode (`gemini-3.5-flash-lite` primary with fallback model chain) to extract structured profile fields and simultaneous needs; falls back seamlessly to local multilingual pattern matching if API keys are missing or unreachable.
-- **Scheme Retrieval & Matching (`src/lib/catalogue.ts`, `src/lib/matcher.ts`, `/api/schemes/match`):** Loads `schemes-catalogue.json` once into server memory, runs deterministic exclusion checks and multi-need scoring in milliseconds, and automatically falls back on the client to the bundled 19 flagship schemes (`src/data/schemes.json`) if the match endpoint is offline.
+- **Scheme Retrieval & Matching (`src/lib/catalogue.ts`, `src/lib/matcher.ts`, `/api/schemes/match`):** Decompresses `schemes-catalogue.json.gz` once into server memory, runs deterministic exclusion checks and multi-need scoring in milliseconds, and automatically falls back on the client to the bundled 19 flagship schemes (`src/data/schemes.json`) if the match endpoint is offline.
 - **Grounded AI Explanation (`src/app/api/gemini/chat`, `src/app/api/gemini/plan`, `src/app/api/grok`):** Accepts only retrieved schemes (capped at 6) plus user profile context; falls back from Grok → Gemini → deterministic `src/lib/faqHelper.ts`.
-- **Ingestion Pipeline (`scripts/ingest-schemes.mjs`):** Normalizes Central flagships, Tamil Nadu flagships, `gov_myscheme_data.json`, `india_schemes_register.csv`, and drop-in files under `data-imports/custom/` into `src/data/schemes-catalogue.json` and `src/data/catalogue-meta.json`.
+- **Ingestion Pipeline (`scripts/ingest-schemes.mjs`):** Normalizes Central flagships, Tamil Nadu flagships, `gov_myscheme_data.json`, `india_schemes_register.csv`, and drop-in files under `data-imports/custom/` into `src/data/schemes-catalogue.json.gz` (plus a gitignored local `schemes-catalogue.json`) and `src/data/catalogue-meta.json`.
 
 ---
 
@@ -383,7 +383,7 @@ haq-benefits-navigator/
 │   │   └── VoiceMicButton.tsx         # Accessible waveform microphone button
 │   ├── data/
 │   │   ├── catalogue-meta.json        # Precomputed scheme counts & source attribution
-│   │   ├── schemes-catalogue.json     # Normalized 2,035-scheme server catalogue
+│   │   ├── schemes-catalogue.json.gz  # Compressed 2,035-scheme server catalogue
 │   │   └── schemes.json               # 19 curated Central flagship schemes (offline fallback)
 │   └── lib/
 │       ├── firebase/
@@ -396,7 +396,7 @@ haq-benefits-navigator/
 │       │   ├── translations/          # Modular translation bundles (en, hi, ta, te, ml, kn, bn, mr, gu, pa, or, ur)
 │       │   ├── types.ts               # Translation schema interfaces
 │       │   └── useTranslation.tsx     # TranslationProvider + document lang/dir RTL sync
-│       ├── catalogue.ts               # Server-side cached loader for schemes-catalogue.json
+│       ├── catalogue.ts               # Server-side cached loader for schemes-catalogue.json.gz
 │       ├── extractor.ts               # Pattern extractor, correction parser & smart follow-ups
 │       ├── faqHelper.ts               # Deterministic offline scheme Q&A across 12 languages
 │       ├── geminiClient.ts            # Resilient Gemini REST client with timeout & fallbacks

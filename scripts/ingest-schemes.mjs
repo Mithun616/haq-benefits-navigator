@@ -16,6 +16,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -25,6 +26,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SOURCES_DIR = path.join(ROOT, 'data-imports', 'sources');
 const CUSTOM_DIR = path.join(ROOT, 'data-imports', 'custom');
 const OUT_CATALOGUE = path.join(ROOT, 'src', 'data', 'schemes-catalogue.json');
+const OUT_CATALOGUE_GZ = path.join(ROOT, 'src', 'data', 'schemes-catalogue.json.gz');
 const OUT_META = path.join(ROOT, 'src', 'data', 'catalogue-meta.json');
 
 const MYSCHEME_DATASET_URL =
@@ -785,7 +787,9 @@ async function run() {
     }
   }
 
+  const minifiedJson = JSON.stringify(allSchemes);
   fs.writeFileSync(OUT_CATALOGUE, JSON.stringify(allSchemes, null, 2), 'utf8');
+  fs.writeFileSync(OUT_CATALOGUE_GZ, zlib.gzipSync(Buffer.from(minifiedJson, 'utf8'), { level: 9 }));
   fs.writeFileSync(OUT_META, JSON.stringify(meta, null, 2), 'utf8');
 
   console.log('\n=== CATALOGUE BUILD COMPLETE ===');
@@ -793,7 +797,7 @@ async function run() {
   console.log(`Central: ${meta.centralCount} | State/UT: ${meta.stateUtCount} | Tamil Nadu: ${meta.tamilNaduCount}`);
   console.log(`Citizen-facing: ${meta.citizenSchemesCount} | Institution-only: ${meta.institutionSchemesCount}`);
   console.log('Verification Statuses:', meta.verificationBreakdown);
-  console.log(`Written to: ${OUT_CATALOGUE}`);
+  console.log(`Written to: ${OUT_CATALOGUE_GZ} (and local ${OUT_CATALOGUE})`);
 }
 
 run().catch((err) => {

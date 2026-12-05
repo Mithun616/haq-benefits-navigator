@@ -4,7 +4,7 @@ const nextConfig = {
   output: 'standalone',
   experimental: {
     outputFileTracingIncludes: {
-      '/api/**': ['./src/data/schemes-catalogue.json', './src/data/catalogue-meta.json']
+      '/api/**': ['./src/data/schemes-catalogue.json.gz', './src/data/catalogue-meta.json']
     }
   }
 };
